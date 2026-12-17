@@ -1,26 +1,26 @@
-# Requirement traceability (initial planned matrix)
+# iOS requirement traceability
 
-Status: all tests **not run**; this is a specification package, not app code. Agent adds source paths, commit, test artifacts and actual status after implementation. iOS tasks refer to plan 01, W tasks plan 02.
+Host tests exercise deterministic behavior, native SQL statements against an in-memory host SQLite database, and React Native components. The native simulator evidence and remaining physical-device/owner gates are in [the RC report](release/ios-rc.md). Only the listed slices are verified by host tests.
 
-| Requirement | Task | Tests | Status |
+| Requirement | Implementation | Test / verified slice | Remaining gate |
 |---|---|---|---|
-| R01 | 4 | T01 | not run |
-| R02 | 4 | T01 | not run |
-| R03 | 2,6 | T02 | not run |
-| R04 | 2,5 | T03,T04,T05 | not run |
-| R05 | 3,5 | T04,T05 | not run |
-| R06 | 6,9 | T06,T16 | not run |
-| R07 | 2,7 | T07 | not run |
-| R08 | 8 | T08 | not run |
-| R09 | 2,8 | T02,T09 | not run |
-| R10 | 4,10 | T01,T17 | not run |
-| R11 | 3,10 | T05,T10 | not run |
-| R12 | 9 | T11 | not run |
-| R13 | 4,9,10,W2,W3 | T12 | not run |
-| R14 | 1,10 | T13 | not run |
-| R15 | W1–W4 | T14 | not run |
-| R16 | 1,10,W3 | T15 | not run |
-| R17 | 3,5,9 | T10,T11,T18 | not run |
-| R18 | 3,9,10 | T06,T11,T16 | not run |
-| R19 | 2,4,10 | T17 | not run |
-| R20 | 10,W4 | T17 + checklist | not run |
+| R01 | `AppProvider.tsx`, `app/welcome.tsx`, `shell.tsx` | T01 `shell.test.tsx`, decline and assent controls | Signed-device launch, direct links and offline regression |
+| R02 | `app/home.tsx`, `shell.tsx` | T01 `shell.test.tsx`, every Home entry | Signed-device smoke |
+| R03 | `check-in.tsx`, domain recommendation and validation | T02 `core.test.ts`, `check-in-perspective.test.tsx` | Signed-device accessibility |
+| R04 | `thought-editor.tsx`, `application/waiting-room.ts`, domain revisit and validation | T03–T05 `core.test.ts`, `waiting.test.tsx`, `repository.test.ts` | Device date picker, DST display and failed-write recovery |
+| R05 | `waiting.tsx`, `waiting-room/`, storage adapter | T04–T05 `core.test.ts`, `repository.test.ts`, Due boundary, ordering, update and delete | Signed-device list actions and confirmation |
+| R06 | `perspective.tsx`, `app/experience/perspective.tsx` | T06 `check-in-perspective.test.tsx`, in-memory draft reset and alternate exercise | Verify genuine background and VoiceOver on device |
+| R07 | `slow.tsx`, `app/experience/slow.tsx`, domain timer | T07 `core.test.ts`, `slow.test.tsx` | Check actual lock/foreground, clock change and announcements |
+| R08 | `app/experience/enough.tsx`, reusable Waiting Room editor | T08 `enough-finish.test.tsx`, explicit next-local-morning save | Signed-device skip and save |
+| R09 | `finish.tsx`, `application/session.ts` and SQLCipher adapter | T02/T09 `core.test.ts`, `enough-finish.test.tsx`, `repository.test.ts`, including inclusive zero and retry | Verify signed-device skip and consent |
+| R10 | Expo Router core routes, `app/help.tsx`, bundled content and SQLCipher | T01/T17 `shell.test.tsx`, `content.test.ts` and local route smoke | Airplane mode and Help across all routes on device |
+| R11 | `storage/sqlite.ios.ts`, `key.ios.ts`, `repository.ts`, `migrations.ts` | T05/T10 `repository.test.ts`, actual SQL and injected boundary failures; simulator probe in RC report | Physical Keychain lock, encryption, protection and backup verification |
+| R12 | `app/settings.tsx`, `settings.tsx`, `AppProvider.tsx`, native wipe | T11 `repository.test.ts`, `settings.test.tsx`, restart recovery and confirmation | Physical wipe/termination/reinstall |
+| R13 | `ui/primitives.tsx`, `AppProvider.tsx`, screens | T12 `shell.test.tsx`, `settings.test.tsx`, accessibility roles and motion control | VoiceOver, maximum Dynamic Type, contrast and Reduce Motion on physical devices |
+| R14 | `app.config.ts`, `src/config/variant.ts`, `eas.json` | T13 `config.test.ts` and generated config evidence | Authorized signed staging/production builds installed together |
+| R15 | iOS RC gate and `plans/02_WEB_IMPLEMENTATION.md` | T14 deferred | Implement only after iOS RC and owner approval |
+| R16 | Dependency lock, iOS app config, Help links | T15 dependency/config inspection; runtime proxy test pending | Verify real signed binary and manifest/data disclosure |
+| R17 | `domain/errors.ts`, `AppProvider.tsx`, `repository.ts`, save/retry views | T10/T11/T18 `repository.test.ts`, `waiting.test.tsx`, write error and fail-closed retry | Device disk error/lock and device performance |
+| R18 | `modules/unrush-privacy/ios/UnrushPrivacyModule.swift`, `AppProvider.tsx`, keyed draft/list views | T06/T11/T16 `check-in-perspective.test.tsx`, `repository.test.ts`; native module compiles | Switcher snapshots, protection attributes, backup and locked device |
+| R19 | `content/experiences.en.json`, `validate.ts`, `settings.tsx` | T17 `content.test.ts`, version and structural validation | Version/hash and written expert review; real support contact |
+| R20 | RC report, content release check and specification checklist | T17 draft deliberately fails `validate:content -- --release` | Owner acceptance, legal policy/privacy labels, signing and no unresolved P0/P1 |

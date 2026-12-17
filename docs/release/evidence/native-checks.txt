@@ -1,0 +1,44 @@
+Native checks on the functional iOS baseline before the visual refresh
+iPhone 18 Pro simulator, iOS 27.2, embedded bundle, local Metro stopped
+Development bundle com.unrush.app.dev
+
+Xcode Release (Simulator): BUILD SUCCEEDED
+Maestro core: PASS (decline, assent, Home, check-in, Perspective, Enough, finish)
+Maestro waiting: PASS (save, force stop, reopen, handle, reopen thought, confirm delete)
+Maestro slow: PASS (start, pause, resume, end early, finish)
+Maestro wipe: PASS (cancel, confirm, Welcome, stop and relaunch, Welcome)
+Simulator storage probe: initialized database has an encrypted header and SQLite rejects an unkeyed schema read.
+
+Attached iPhone 17 Pro, iOS 27.2.1
+Unsigned generic iOS target: BUILD SUCCEEDED
+Development provisioning: first attempt rejected by Apple login, owner reauthenticated
+Signed Release (development identity): BUILD SUCCEEDED
+Signature verified. Application identifier matches embedded profile.
+The embedded development profile includes the attached iPhone.
+Device install: app installed (com.unrush.app.dev).
+First launch: iOS required device trust. Subsequent launch succeeded.
+Private database directory metadata: unrush.db present, 28 KB.
+No device data or encryption key was copied. The automatic permission review rejected copying the entire physical database because it might contain private records.
+
+Native visual refresh
+Original bundled lake artwork, paper/pine themes, editable-scale headline, adaptive experience cards,
+local Feather font, route/artwork fades and live timer progress guarded by Reduce Motion.
+The iPhone development update was installed over USB and the redesigned app launched.
+Viewed native Home at standard text in light and dark appearance. The largest Dynamic Type setting
+prompted a heading-size adjustment while maintaining system text scaling and single-column cards.
+
+Visual refresh regression
+Source for the light and dark simulator previews: b6124ba.
+Signed phone build and final Dynamic Type refinement: 2bed7d8.
+Embedded-bundle native regression on the redesigned iPhone 18 Pro simulator, iOS 27.2:
+  core PASS
+  waiting PASS
+  slow PASS
+  wipe PASS
+  Simulator SQLCipher probe rejected an unkeyed schema read.
+Final simulator and signed iPhone builds: BUILD SUCCEEDED.
+Final development update installed on iPhone 17 Pro. Launch succeeded.
+Final largest Dynamic Type check: launched Home at standard text size, switched the simulator to
+dark appearance and the largest accessibility text setting, and visually verified intact heading
+words in the scrollable layout. Restored simulator text size and appearance afterwards.
+Physical VoiceOver, touch-target, file protection, backup, and app-switcher gates remain open.

@@ -1,16 +1,16 @@
 # iOS implementation checklist
 
-Follow [the iOS plan](../../plans/01_IOS_IMPLEMENTATION.md) in this order. Check a milestone only when its implementation and local verification are recorded. Device and owner gates are tracked in the release report.
+Follow [the iOS plan](../../plans/01_IOS_IMPLEMENTATION.md) in this order. Checked items have a local implementation and host tests. Platform evidence and acceptance are tracked separately in the [release report](ios-rc.md).
 
-1. [ ] Foundation, isolated configuration and CI
-2. [ ] Pure domain and bundled content validation
-3. [ ] SQLCipher repository, device-only key and recoverable wipe
-4. [ ] Accessible shell, adult attestation, Home and Help
-5. [ ] Waiting Room editor, list and detail
-6. [ ] Optional check-in and Perspective
-7. [ ] Life in Slow Motion and timer lifecycle
-8. [ ] Enough and explicit rating pair
-9. [ ] Settings and native privacy controls
-10. [ ] iOS RC verification and owner acceptance
+1. [x] Foundation, isolated configuration and CI
+2. [x] Pure domain and bundled content validation
+3. [x] SQLCipher repository, device-only key and recoverable wipe
+4. [x] Accessible shell, adult attestation, Home and Help
+5. [x] Waiting Room editor, list and detail
+6. [x] Optional check-in and Perspective
+7. [x] Life in Slow Motion and timer lifecycle
+8. [x] Enough and explicit rating pair
+9. [x] Settings and native privacy controls
+10. [ ] Verify physical-device privacy and accessibility, obtain review and owner acceptance, then authorize phase 2
 
 The web plan remains gated on the final item.

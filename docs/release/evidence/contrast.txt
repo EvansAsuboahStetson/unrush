@@ -1,0 +1,18 @@
+Light
+  body on background: 11.32:1 (threshold 4.5:1)
+  card text: 12.13:1 (threshold 4.5:1)
+  muted text on background: 5.89:1 (threshold 4.5:1)
+  card icon on surface: 6.31:1 (threshold 3:1)
+  primary button text: 9.22:1 (threshold 4.5:1)
+  error on background: 6.98:1 (threshold 4.5:1)
+  input border on surface: 3.77:1 (threshold 3:1)
+  selection border on background: 3.51:1 (threshold 3:1)
+Dark
+  body on background: 14.89:1 (threshold 4.5:1)
+  card text: 12.24:1 (threshold 4.5:1)
+  muted text on background: 10.50:1 (threshold 4.5:1)
+  card icon on surface: 8.63:1 (threshold 3:1)
+  primary button text: 9.69:1 (threshold 4.5:1)
+  error on background: 10.00:1 (threshold 4.5:1)
+  input border on surface: 5.51:1 (threshold 3:1)
+  selection border on background: 6.70:1 (threshold 3:1)

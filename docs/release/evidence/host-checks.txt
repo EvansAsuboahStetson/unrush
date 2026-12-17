@@ -1,0 +1,46 @@
+Local verification, December 17, 2026
+Branch: codex/unrush-ios
+
+Clean temporary checkout with pinned Node 24.24.0 and npm 11.11.0:
+npm ci --no-audit --no-fund
+  added 1416 packages in 33s
+npm run lint
+  exit 0
+npm run format:check
+  All matched files use Prettier code style!
+npm run typecheck
+  exit 0
+npm run test:ci
+  Test Suites: 10 passed, 10 total
+  Tests:       22 passed, 22 total
+npm run validate:content
+  Bundled content 1.0.0-draft.1 passed structural validation.
+npx --no-install expo export --platform ios --max-workers 4
+  iOS Bundled 12137ms node_modules/expo-router/entry.js (1227 modules)
+  Exported: dist
+npx --no-install expo-doctor
+  20/20 checks passed. No issues detected!
+npm run validate:content -- --release
+  Expert content review is pending.
+  exit 1 (release gate)
+
+APP_VARIANT=development expo config:
+  Unrush Dev com.unrush.app.dev unrush-dev ./assets/icon-dev.png OTA enabled: false
+APP_VARIANT=staging expo config:
+  Unrush Staging com.unrush.app.staging unrush-staging ./assets/icon-stage.png OTA enabled: false
+APP_VARIANT=production expo config:
+  Unrush com.unrush.app unrush ./assets/icon-app.png OTA enabled: false
+Missing APP_VARIANT:
+  Set APP_VARIANT to development, staging, or production.
+
+npm audit: 1 low, 22 moderate, 0 high, 0 critical.
+npm audit --omit=dev: 0 low, 20 moderate, 0 high, 0 critical.
+The working tree credential-pattern check returned no tracked matches.
+
+After the visual refresh and accessibility adjustment (2bed7d8):
+  ESLint, Prettier, strict TypeScript, all 22 tests, and structural content validation passed.
+  Expo Doctor with local icon dependencies passed 20/20.
+  package-lock.json SHA-256:
+    ba781d577ffc99e4f58e80ce00f25ec18174ac13f2fba86e59645a9273ceff9f
+  content/experiences.en.json SHA-256:
+    a635a807c45dc27bea5e7a8925388886c3f402a4542f554bf65a1aeffd8415e1
