@@ -14,7 +14,8 @@ export function resolveRevisit(choice: RevisitChoice, nowMs: number, custom?: IS
     if (custom && isInstant(custom) && Date.parse(custom) > nowMs) return custom;
     throw new AppError('VALIDATION', 'Choose a future date and time.');
   }
-  const later = Math.min(nowMs + 7200000, nextDay.getTime() - 60000);
+  const afterTwoHours = nowMs + 7200000;
+  const later = afterTwoHours < nextDay.getTime() ? afterTwoHours : nextDay.getTime() - 60000;
   if (later <= nowMs) throw new AppError('VALIDATION', 'Choose tomorrow or another future time.');
   return new Date(later).toISOString();
 }

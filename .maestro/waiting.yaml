@@ -1,0 +1,36 @@
+appId: com.unrush.app.dev
+---
+- launchApp:
+    clearState: true
+- tapOn: I am 18 or older
+- tapOn: Continue
+- tapOn: My waiting room
+- tapOn: Add a thought
+- tapOn: Thought
+- inputText: Synthetic paper task
+- hideKeyboard
+- scrollUntilVisible:
+    element: Save thought
+- tapOn: Save thought
+- assertVisible: Set down for now.
+- tapOn: Back to waiting room
+- assertVisible: Synthetic paper task
+- stopApp
+- launchApp
+- tapOn: My waiting room
+- tapOn: Synthetic paper task
+- scrollUntilVisible:
+    element: Mark handled
+- tapOn: Mark handled
+- tapOn: Show handled thoughts
+- tapOn: Synthetic paper task
+- scrollUntilVisible:
+    element: Reopen thought
+- tapOn: Reopen thought
+- tapOn: Show open thoughts
+- tapOn: Synthetic paper task
+- scrollUntilVisible:
+    element: Delete thought
+- tapOn: Delete thought
+- tapOn: Delete thought
+- assertVisible: Nothing waiting right now.
