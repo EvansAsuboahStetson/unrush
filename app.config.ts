@@ -19,6 +19,7 @@ const config: ExpoConfig = {
   updates: { enabled: variant.updatesEnabled },
   plugins: [
     'expo-router',
+    './plugins/with-simulator-keychain.cjs',
     ['expo-dev-client', { launchMode: 'most-recent', addGeneratedScheme: false }],
     ['expo-build-properties', { ios: { deploymentTarget: '17.0' } }],
     ['expo-secure-store', { faceIDPermission: false }],

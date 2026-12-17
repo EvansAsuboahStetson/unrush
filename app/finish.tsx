@@ -1,9 +1,9 @@
-import { router, useIsFocused } from 'expo-router';
+import { useIsFocused } from 'expo-router';
 import { useRef } from 'react';
 import { completeSession } from '../src/application/session';
 import { FinishView } from '../src/features/finish';
 import { useApp } from '../src/providers/AppProvider';
-import { openHelp } from '../src/ui/route';
+import { openHelp, returnHome } from '../src/ui/route';
 
 export default function Finish() {
   const app = useApp();
@@ -17,7 +17,7 @@ export default function Finish() {
       help={openHelp}
       home={() => {
         app.endSession();
-        router.dismissTo('/home');
+        returnHome();
       }}
       save={async (rating) => {
         const now = attemptAt.current ?? app.deps.clock.nowMs();

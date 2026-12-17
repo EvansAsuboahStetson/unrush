@@ -3,7 +3,8 @@ import { useRef } from 'react';
 import { Alert } from 'react-native';
 
 export const openHelp = () => router.push('/help');
-export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+export const returnHome = () => (router.canDismiss() ? router.dismissAll() : router.replace('/'));
 export const finishExercise = () => router.replace('/finish');
 export const openExperience = (experience: 'waiting' | 'perspective' | 'slow' | 'enough') =>
   router.push(`/experience/${experience}`);
