@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   useColorScheme,
+  useWindowDimensions,
   View,
   type TextInputProps,
 } from 'react-native';
@@ -106,6 +107,7 @@ export function Screen({
   focus?: boolean;
 }) {
   const colors = useColors();
+  const compactType = useWindowDimensions().fontScale >= 2.1;
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   useEffect(() => {
@@ -137,7 +139,11 @@ export function Screen({
               {back ? (
                 <Button label="Back" quiet onPress={back} />
               ) : brand ? (
-                <Text style={[styles.brand, { color: colors.text }]}>unrush.</Text>
+                <Text
+                  style={[styles.brand, compactType && { fontSize: 20 }, { color: colors.text }]}
+                >
+                  unrush.
+                </Text>
               ) : (
                 <View />
               )}
@@ -148,7 +154,7 @@ export function Screen({
             ref={heading}
             accessibilityRole="header"
             accessibilityLabel={title}
-            style={[styles.title, { color: colors.text }]}
+            style={[styles.title, compactType && { fontSize: 27 }, { color: colors.text }]}
           >
             {displayTitle ?? title}
           </Text>
@@ -240,7 +246,11 @@ export function Button({
     >
       <Text
         accessible={false}
-        style={[styles.label, { color: primary ? colors.onPrimary : colors.text }]}
+        style={[
+          styles.label,
+          primary && { textAlign: 'center' },
+          { color: primary ? colors.onPrimary : colors.text },
+        ]}
       >
         {selected ? '✓  ' : ''}
         {label}
