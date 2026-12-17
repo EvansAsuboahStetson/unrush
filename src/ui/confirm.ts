@@ -5,7 +5,7 @@ export function confirmWipe(deletion: () => void) {
     'This deletes saved thoughts, ratings and settings from this device.',
     [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete all local data', style: 'destructive', onPress: deletion },
+      { text: 'Confirm deletion', style: 'destructive', onPress: deletion },
     ],
   );
 }

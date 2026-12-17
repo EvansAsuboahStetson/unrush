@@ -14,7 +14,7 @@ appId: com.unrush.app.dev
 - tapOn: Cancel
 - assertVisible: Delete all local data
 - tapOn: Delete all local data
-- tapOn: Delete all local data
+- tapOn: Confirm deletion
 - assertVisible: I am 18 or older
 - stopApp
 - launchApp

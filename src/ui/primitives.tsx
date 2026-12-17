@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
   findNodeHandle,
+  Keyboard,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -67,6 +68,7 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 104, textAlignVertical: 'top' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   group: { gap: 8 },
+  keyboardControls: { alignItems: 'flex-end', paddingHorizontal: 24, paddingBottom: 8 },
 });
 
 export function Screen({
@@ -84,6 +86,15 @@ export function Screen({
 }) {
   const colors = useColors();
   const heading = useRef<ComponentRef<typeof Text>>(null);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
   useEffect(() => {
     if (!focus) return;
     const timer = setTimeout(() => {
@@ -95,7 +106,11 @@ export function Screen({
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
           {(back || help) && (
             <View style={styles.bar}>
               {back ? <Button label="Back" onPress={back} /> : <View />}
@@ -111,6 +126,11 @@ export function Screen({
           </Text>
           {children}
         </ScrollView>
+        {keyboardVisible && focus && (
+          <View style={styles.keyboardControls}>
+            <Button label="Done typing" onPress={Keyboard.dismiss} />
+          </View>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

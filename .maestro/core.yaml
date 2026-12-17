@@ -10,8 +10,9 @@ appId: com.unrush.app.dev
 - assertVisible: What would help right now?
 - tapOn: I need a moment
 - tapOn: I'm upset
-- scrollUntilVisible:
-    element: Continue
+- swipe:
+    direction: UP
+    duration: 450
 - tapOn: Continue
 - tapOn: See it differently
 - tapOn: A friend

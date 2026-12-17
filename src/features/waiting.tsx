@@ -280,7 +280,7 @@ function Detail({ id }: { id: string }) {
                 [
                   { text: 'Cancel', style: 'cancel' },
                   {
-                    text: 'Delete thought',
+                    text: 'Confirm deletion',
                     style: 'destructive',
                     onPress: () => void mutate(() => deleteThought(id, app.deps)),
                   },

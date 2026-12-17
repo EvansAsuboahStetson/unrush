@@ -9,7 +9,7 @@ appId: com.unrush.app.dev
 - tapOn:
     id: thought-input
 - inputText: Synthetic paper task
-- hideKeyboard
+- tapOn: Done typing
 - scrollUntilVisible:
     element: Save thought
 - tapOn: Save thought
@@ -33,5 +33,5 @@ appId: com.unrush.app.dev
 - scrollUntilVisible:
     element: Delete thought
 - tapOn: Delete thought
-- tapOn: Delete thought
+- tapOn: Confirm deletion
 - assertVisible: Nothing waiting right now.
