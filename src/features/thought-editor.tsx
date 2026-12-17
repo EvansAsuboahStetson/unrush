@@ -95,6 +95,7 @@ export function ThoughtEditor({
         <>
           <Field
             label="Thought"
+            testID="thought-input"
             multiline
             value={text}
             editable={!busy}

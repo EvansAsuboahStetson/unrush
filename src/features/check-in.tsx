@@ -29,7 +29,6 @@ export function CheckInView({
     >
       {suggested && match ? (
         <>
-          <Section>{experienceNames[match]}</Section>
           <Copy>{getContent().recommendationReasons[suggested]}</Copy>
           <Button
             primary

@@ -1,0 +1,29 @@
+appId: com.unrush.app.dev
+---
+- launchApp:
+    clearState: true
+- tapOn: Decline
+- assertVisible: Unrush is for adults
+- tapOn: Return to welcome
+- tapOn: I am 18 or older
+- tapOn: Continue
+- assertVisible: What would help right now?
+- tapOn: I need a moment
+- tapOn: I'm upset
+- scrollUntilVisible:
+    element: Continue
+- tapOn: Continue
+- tapOn: See it differently
+- tapOn: A friend
+- assertVisible: You don't have to explain.
+- scrollUntilVisible:
+    element: Finish
+- tapOn: Finish
+- assertVisible: A moment for yourself.
+- tapOn: Return home
+- tapOn: Close my day
+- scrollUntilVisible:
+    element: Close my day
+- tapOn: Close my day
+- assertVisible: A moment for yourself.
+- tapOn: Return home

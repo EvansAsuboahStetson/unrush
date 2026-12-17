@@ -6,7 +6,8 @@ appId: com.unrush.app.dev
 - tapOn: Continue
 - tapOn: My waiting room
 - tapOn: Add a thought
-- tapOn: Thought
+- tapOn:
+    id: thought-input
 - inputText: Synthetic paper task
 - hideKeyboard
 - scrollUntilVisible:

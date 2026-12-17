@@ -43,6 +43,16 @@ private final class ProtectedFiles {
     try root().appendingPathComponent("wipe-pending")
   }
 
+  private func exists(_ url: URL) throws -> Bool {
+    do {
+      _ = try fm.attributesOfItem(atPath: url.path)
+      return true
+    } catch let error as CocoaError
+      where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
+      return false
+    }
+  }
+
   private func secureDirectory(_ input: URL) throws {
     var url = input
     try fm.createDirectory(at: url, withIntermediateDirectories: true, attributes: attributes)
@@ -64,12 +74,12 @@ private final class ProtectedFiles {
 
   func inspect() throws -> [String: Bool] {
     let directory = try databaseDirectory()
-    let entries = fm.fileExists(atPath: directory.path)
-      ? try fm.contentsOfDirectory(atPath: directory.path) : []
+    let directoryExists = try exists(directory)
+    let entries = directoryExists ? try fm.contentsOfDirectory(atPath: directory.path) : []
     return [
       "dbExists": entries.contains("unrush.db"),
       "remnants": entries.contains { $0 != "unrush.db" },
-      "wipePending": fm.fileExists(atPath: try marker().path),
+      "wipePending": try exists(marker()),
     ]
   }
 
@@ -91,12 +101,12 @@ private final class ProtectedFiles {
 
   func removeFiles() throws {
     let directory = try databaseDirectory()
-    if fm.fileExists(atPath: directory.path) { try fm.removeItem(at: directory) }
+    if try exists(directory) { try fm.removeItem(at: directory) }
   }
 
   func clearWipe() throws {
     let file = try marker()
-    if fm.fileExists(atPath: file.path) { try fm.removeItem(at: file) }
+    if try exists(file) { try fm.removeItem(at: file) }
   }
 }
 

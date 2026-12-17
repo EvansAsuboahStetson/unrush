@@ -182,7 +182,13 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const colors = useColors();
   return (
     <View style={styles.group}>
-      <Copy>{label}</Copy>
+      <Text
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.body, { color: colors.text }]}
+      >
+        {label}
+      </Text>
       <TextInput
         {...props}
         accessibilityLabel={label}
