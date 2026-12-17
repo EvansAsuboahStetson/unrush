@@ -1,0 +1,68 @@
+import { moods } from '../domain/recommendation';
+
+const perspectives = ['friend', 'observer', 'future', 'name'];
+const invitations = ['warm-drink', 'sky', 'texture', 'sounds', 'light', 'unoccupied'];
+const evidence = /^E0[1-8]$/;
+const object = (value: unknown): Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+const nonempty = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
+const refs = (value: unknown): boolean =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  new Set(value).size === value.length &&
+  value.every((id) => typeof id === 'string' && evidence.test(id));
+const hasCopy = (value: unknown) => {
+  const item = object(value);
+  return nonempty(item.title) && nonempty(item.prompt) && refs(item.evidenceIds);
+};
+const hasItems = (value: unknown, ids: string[]) =>
+  Array.isArray(value) &&
+  value.length === ids.length &&
+  ids.every((id) => value.filter((item) => object(item).id === id).length === 1) &&
+  value.every(hasCopy);
+
+export function validateContent(raw: unknown, release = false): string[] {
+  const data = object(raw);
+  const reasons = object(data.recommendationReasons);
+  const errors: string[] = [];
+  if (
+    data.schemaVersion !== 1 ||
+    data.locale !== 'en-US' ||
+    typeof data.contentVersion !== 'string' ||
+    !/^\d+\.\d+\.\d+(?:-draft\.\d+)?$/.test(data.contentVersion)
+  ) {
+    errors.push('Invalid content version or locale.');
+  }
+  if (data.reviewStatus !== 'draft_review_required' && data.reviewStatus !== 'approved') {
+    errors.push('Invalid content review status.');
+  }
+  if (release && data.reviewStatus !== 'approved') errors.push('Expert content review is pending.');
+  if (
+    Object.keys(reasons).length !== moods.length ||
+    !moods.every((mood) => nonempty(reasons[mood]))
+  ) {
+    errors.push('Invalid recommendation reasons.');
+  }
+  if (!hasItems(data.perspectives, perspectives)) errors.push('Invalid perspectives.');
+  if (!hasItems(data.invitations, invitations)) errors.push('Invalid invitations.');
+  if (!hasCopy(data.waiting) || !nonempty(object(data.waiting).safety))
+    errors.push('Invalid waiting copy.');
+  if (
+    !hasCopy(data.enough) ||
+    !nonempty(object(data.enough).safety) ||
+    !nonempty(object(data.enough).closing)
+  ) {
+    errors.push('Invalid closure copy.');
+  }
+  if (
+    !Array.isArray(data.durationsSeconds) ||
+    JSON.stringify(data.durationsSeconds) !== '[60,180,300,null]'
+  ) {
+    errors.push('Invalid durations.');
+  }
+  if (!refs(data.checkInEvidenceIds) || !nonempty(data.globalSafety))
+    errors.push('Invalid shared content.');
+  return errors;
+}
