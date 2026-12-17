@@ -167,7 +167,7 @@ function useAppModel() {
     reduceMotion: settings.reduceMotion || systemMotion,
     session,
     startSession,
-    endSession: () => setSession(null),
+    endSession: useCallback(() => setSession(null), []),
     setSavedSettings,
     accept,
     wipe,
