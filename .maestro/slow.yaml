@@ -1,0 +1,18 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Notice the moment
+- scrollUntilVisible:
+    element: Start
+- tapOn: Start
+- tapOn: Pause
+- tapOn: Resume
+- tapOn: End early
+- assertVisible: A moment for yourself.
+- tapOn: Return home
