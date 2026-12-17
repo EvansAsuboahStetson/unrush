@@ -34,7 +34,7 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
   const id = useRef<string | null>(null);
-  const permitLeave = useLeaveGuard(dirty);
+  const permitLeave = useLeaveGuard(dirty, () => setDirty(false));
   const content = getContent();
   async function save(input: ThoughtInput, at: number) {
     id.current ??= app.deps.ids.next();
@@ -209,7 +209,7 @@ function Detail({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [editorBusy, setEditorBusy] = useState(false);
   const [retry, setRetry] = useState(0);
-  const permitLeave = useLeaveGuard(dirty);
+  const permitLeave = useLeaveGuard(dirty, () => setDirty(false));
   const pending = useRef(false);
   useEffect(() => {
     if (!app.canSave) return;

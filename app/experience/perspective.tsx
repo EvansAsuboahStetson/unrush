@@ -13,7 +13,7 @@ function PerspectiveRoute() {
   const app = useApp();
   const focus = useIsFocused();
   const [dirty, setDirty] = useState(false);
-  const permit = useLeaveGuard(dirty);
+  const permit = useLeaveGuard(dirty, () => setDirty(false));
   return (
     <PerspectiveView
       backgrounds={app.backgrounds}
