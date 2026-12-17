@@ -111,38 +111,44 @@ export function ThoughtEditor({
           />
         </>
       )}
-      <Section>When to revisit</Section>
-      {choices.map(({ value, label }) => (
-        <Button
-          key={value}
-          label={label}
-          selected={choice === value}
-          disabled={busy}
-          onPress={() => {
-            if (value === 'custom' && choice !== 'custom') setCustom(new Date(now() + 3600000));
-            setChoice(value);
-            if (value !== 'custom' || choice !== 'custom') setKeepDate(false);
-            changed();
-          }}
-        />
-      ))}
-      {choice === 'custom' && (
+      {tomorrow ? (
+        <Copy>Revisit tomorrow at 9:00 AM.</Copy>
+      ) : (
         <>
-          <Copy>
-            {localDateTime(custom)} · {offsetLabel(custom)}
-          </Copy>
-          <DateTimePicker
-            accessibilityLabel="Revisit date and time"
-            value={custom}
-            mode="datetime"
-            display="spinner"
-            onValueChange={(_, selected) => {
-              if (busy) return;
-              setCustom(selected);
-              setKeepDate(false);
-              changed();
-            }}
-          />
+          <Section>When to revisit</Section>
+          {choices.map(({ value, label }) => (
+            <Button
+              key={value}
+              label={label}
+              selected={choice === value}
+              disabled={busy}
+              onPress={() => {
+                if (value === 'custom' && choice !== 'custom') setCustom(new Date(now() + 3600000));
+                setChoice(value);
+                if (value !== 'custom' || choice !== 'custom') setKeepDate(false);
+                changed();
+              }}
+            />
+          ))}
+          {choice === 'custom' && (
+            <>
+              <Copy>
+                {localDateTime(custom)} · {offsetLabel(custom)}
+              </Copy>
+              <DateTimePicker
+                accessibilityLabel="Revisit date and time"
+                value={custom}
+                mode="datetime"
+                display="spinner"
+                onValueChange={(_, selected) => {
+                  if (busy) return;
+                  setCustom(selected);
+                  setKeepDate(false);
+                  changed();
+                }}
+              />
+            </>
+          )}
         </>
       )}
       <Copy muted>

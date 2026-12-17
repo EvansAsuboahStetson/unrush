@@ -25,6 +25,7 @@ function Routes() {
         <Stack.Screen name="check-in" />
         <Stack.Screen name="experience/perspective" />
         <Stack.Screen name="experience/slow" />
+        <Stack.Screen name="experience/enough" />
         <Stack.Screen name="finish" />
         <Stack.Screen name="experience/waiting" />
         <Stack.Screen name="waiting-room/index" />
