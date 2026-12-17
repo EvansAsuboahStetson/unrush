@@ -19,7 +19,7 @@ The [local Swift fixture](../../../scripts/fixtures/ios-device-privacy-probe.swi
 
 ## Perspective draft confirmation
 
-The owner reported a repeated discard alert on the iPhone after tapping Finish with a synthetic reflection. The embedded-bundle simulator reproduced the loop. After the fix, Keep editing returned to Perspective and a single Leave action reached the finish screen. The Perspective draft and Waiting Room Maestro flows passed. Lint, format check, type check, and all 22 host tests passed. Both Xcode Release builds succeeded, and the updated signed development app installed, launched, and displayed Home on the iPhone. The iPhone confirmation retest is pending.
+The owner reported a repeated discard alert on the iPhone after tapping Finish with a synthetic reflection. The embedded-bundle simulator reproduced the loop. After the fix, Keep editing returned to Perspective and a single Leave action reached the finish screen. The Perspective draft and Waiting Room Maestro flows passed. Lint, format check, type check, and all 22 host tests passed. Both Xcode Release builds succeeded, and the updated signed development app installed, launched, and displayed Home on the iPhone. The owner repeated the test with synthetic text on the iPhone and confirmed that one tap on Leave reached the finish screen.
 
 The simulator [background regression](../../../.maestro/perspective-background.yaml) passed. It typed a synthetic draft with the keyboard open, pressed Home, and reopened Unrush without stopping it. Finish went directly to the finish screen. App-switcher masking, foreground draft clearing, live locked-device behavior, and deletion remain to be verified on the physical device.
 
