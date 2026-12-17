@@ -205,6 +205,7 @@ function Detail({ id }: { id: string }) {
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [editorBusy, setEditorBusy] = useState(false);
   const [retry, setRetry] = useState(0);
   const permitLeave = useLeaveGuard(dirty);
   const pending = useRef(false);
@@ -253,6 +254,7 @@ function Detail({ id }: { id: string }) {
             now={app.deps.clock.nowMs}
             canSave={!busy}
             onDirty={setDirty}
+            onBusyChange={setEditorBusy}
             save={async (value) => {
               await editThought(id, value, app.deps);
               permitLeave(goBack);
@@ -260,7 +262,7 @@ function Detail({ id }: { id: string }) {
             cancel={goBack}
           />
           <Button
-            disabled={busy}
+            disabled={busy || editorBusy}
             label={item.status === 'open' ? 'Mark handled' : 'Reopen thought'}
             onPress={() =>
               void mutate(() =>
@@ -269,7 +271,7 @@ function Detail({ id }: { id: string }) {
             }
           />
           <Button
-            disabled={busy}
+            disabled={busy || editorBusy}
             label="Delete thought"
             onPress={() => {
               Alert.alert(

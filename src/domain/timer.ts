@@ -19,6 +19,8 @@ export function transitionTimer(state: TimerState, { type, nowMs }: TimerAction)
       ? { status: 'running', duration, elapsedMs: 0, startedAtMs: nowMs }
       : state;
   }
+  if (type === 'start' || (status === 'running' && type === 'resume')) return state;
+  if (status === 'paused' && (type === 'tick' || type === 'pause')) return state;
   const elapsedMs = elapsed(state, nowMs);
   if (duration !== null && elapsedMs >= duration * 1000) {
     return { status: 'finished', duration, elapsedMs: duration * 1000, reason: 'elapsed' };

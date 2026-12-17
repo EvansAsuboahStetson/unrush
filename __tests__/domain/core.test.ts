@@ -26,6 +26,7 @@ test('T03: validates Unicode, trims and preserves literal text', () => {
     expect(() => normalizeThought({ text }, 0)).toThrow();
   });
   expect(() => normalizeThought({ text: 'sample', nextStep: '🌿'.repeat(301) }, 0)).toThrow();
+  expect(() => normalizeThought({ text: 'sample', nextStep: '\r' }, 0)).toThrow();
 });
 
 test('T04: calendar dates, exact due boundary and unchanged overdue edits', () => {

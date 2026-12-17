@@ -33,6 +33,7 @@ export function ThoughtEditor({
   cancel,
   canSave,
   onDirty,
+  onBusyChange,
   allowText = true,
 }: {
   initial?: Thought;
@@ -42,6 +43,7 @@ export function ThoughtEditor({
   cancel: () => void;
   canSave: boolean;
   onDirty?: (value: boolean) => void;
+  onBusyChange?: (value: boolean) => void;
   allowText?: boolean;
 }) {
   const [text, setText] = useState(initial?.text ?? '');
@@ -75,6 +77,7 @@ export function ThoughtEditor({
       attempt.current ??= { input, at };
       pending.current = true;
       setBusy(true);
+      onBusyChange?.(true);
       setError('');
       await save(attempt.current.input, attempt.current.at);
     } catch (cause) {
@@ -82,6 +85,7 @@ export function ThoughtEditor({
     } finally {
       pending.current = false;
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -151,10 +155,10 @@ export function ThoughtEditor({
           )}
         </>
       )}
+      {error.length > 0 && <InlineError message={error} />}
       <Copy muted>
         {canSave ? storageNotice : 'Local storage is unavailable. Your thought will not be saved.'}
       </Copy>
-      {error.length > 0 && <InlineError message={error} />}
       {busy && <Busy />}
       <Button
         primary

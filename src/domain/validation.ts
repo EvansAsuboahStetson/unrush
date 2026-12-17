@@ -23,7 +23,7 @@ export function normalizeThought(input: ThoughtInput, nowMs: number, previous?: 
   if (!text || [...text].length > 1000 || forbidden.test(input.text)) {
     throw new AppError('VALIDATION', 'Enter a thought with 1 to 1,000 characters.');
   }
-  if (nextStep && ([...nextStep].length > 300 || forbidden.test(input.nextStep ?? ''))) {
+  if (forbidden.test(input.nextStep ?? '') || (nextStep && [...nextStep].length > 300)) {
     throw new AppError('VALIDATION', 'Enter a next step with up to 300 characters.');
   }
   if (

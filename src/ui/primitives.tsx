@@ -201,8 +201,16 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 }
 export function InlineError({ message }: { message: string }) {
   const colors = useColors();
+  const alert = useRef<ComponentRef<typeof Text>>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const handle = findNodeHandle(alert.current);
+      if (handle) AccessibilityInfo.setAccessibilityFocus(handle);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [message]);
   return (
-    <Text accessibilityRole="alert" style={[styles.body, { color: colors.error }]}>
+    <Text ref={alert} accessibilityRole="alert" style={[styles.body, { color: colors.error }]}>
       {message}
     </Text>
   );
