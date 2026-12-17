@@ -1,5 +1,35 @@
 import { Stack } from 'expo-router';
+import { AppProvider, useApp } from '../src/providers/AppProvider';
+import { useColors } from '../src/ui/primitives';
 
+function Routes() {
+  const { accepted, reduceMotion } = useApp();
+  const colors = useColors();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        gestureEnabled: true,
+        animation: reduceMotion ? 'none' : 'default',
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="index" />
+      <Stack.Screen name="help" />
+      <Stack.Screen name="privacy" />
+      <Stack.Protected guard={!accepted}>
+        <Stack.Screen name="welcome" />
+      </Stack.Protected>
+      <Stack.Protected guard={accepted}>
+        <Stack.Screen name="home" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 export default function Layout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AppProvider>
+      <Routes />
+    </AppProvider>
+  );
 }

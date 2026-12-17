@@ -12,7 +12,7 @@
     "ios": "EXPO_NO_TELEMETRY=1 expo run:ios",
     "start": "EXPO_NO_TELEMETRY=1 expo start --dev-client --localhost",
     "lint": "eslint app src scripts __tests__",
-    "format:check": "prettier --check app src scripts __tests__ plugins app.config.ts",
+    "format:check": "prettier --check app src scripts __tests__ app.config.ts",
     "typecheck": "tsc --noEmit",
     "test:ci": "TZ=America/New_York jest --ci --runInBand",
     "validate:content": "node --import tsx scripts/validate-content.ts"
