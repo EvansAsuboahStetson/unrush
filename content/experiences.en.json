@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.0.0-draft.1",
+  "locale": "en-US",
+  "reviewStatus": "draft_review_required",
+  "recommendationReasons": {
+    "rushed": "Giving one thought a time of its own may make space for this moment.",
+    "overthinking": "You can choose when to return to one unfinished thought.",
+    "upset": "A different point of view might help. You can choose something else.",
+    "drained": "You can choose a gentle stopping point.",
+    "disconnected": "Try noticing one ordinary thing around you.",
+    "unsure": "A small ordinary moment is a place to start."
+  },
+  "perspectives": [
+    {
+      "id": "friend",
+      "title": "A friend",
+      "prompt": "If someone you care about were in this situation, what might you say to them?",
+      "evidenceIds": [
+        "E02"
+      ]
+    },
+    {
+      "id": "observer",
+      "title": "An outside observer",
+      "prompt": "Describe what happened as if you were an observer. You do not need to judge or explain it.",
+      "evidenceIds": [
+        "E02"
+      ]
+    },
+    {
+      "id": "future",
+      "title": "A little distance in time",
+      "prompt": "What might you want to remember about this situation a month from now? You do not have to decide today.",
+      "evidenceIds": [
+        "E02"
+      ]
+    },
+    {
+      "id": "name",
+      "title": "Speak to yourself kindly",
+      "prompt": "Using your own name instead of “I,” ask what you might need right now.",
+      "evidenceIds": [
+        "E02"
+      ]
+    }
+  ],
+  "invitations": [
+    {
+      "id": "warm-drink",
+      "title": "Taste your moment",
+      "prompt": "If you have a drink nearby, notice its temperature, smell or taste without needing to do anything else.",
+      "evidenceIds": [
+        "E03",
+        "E05"
+      ]
+    },
+    {
+      "id": "sky",
+      "title": "Look toward the sky",
+      "prompt": "If it is safe, look toward a window or outside. Notice the light or shapes. You do not need to feel anything special.",
+      "evidenceIds": [
+        "E03",
+        "E07"
+      ]
+    },
+    {
+      "id": "texture",
+      "title": "Notice a texture",
+      "prompt": "Notice the feel of an ordinary object, your clothes or the chair beneath you.",
+      "evidenceIds": [
+        "E03",
+        "E05"
+      ]
+    },
+    {
+      "id": "sounds",
+      "title": "Listen to what is here",
+      "prompt": "Notice one sound around you, or simply the quiet. You can choose a visual detail instead.",
+      "evidenceIds": [
+        "E03",
+        "E05"
+      ]
+    },
+    {
+      "id": "light",
+      "title": "Follow the light",
+      "prompt": "Notice a patch of light or shadow. If vision is not comfortable, notice a sensation instead.",
+      "evidenceIds": [
+        "E03",
+        "E05"
+      ]
+    },
+    {
+      "id": "unoccupied",
+      "title": "An unoccupied moment",
+      "prompt": "If you are somewhere safe, put the phone down and spend a moment without adding another task.",
+      "evidenceIds": [
+        "E05"
+      ]
+    }
+  ],
+  "waiting": {
+    "title": "Set something down",
+    "prompt": "Choose one thought and, if helpful, a specific time or next step to return to it.",
+    "safety": "If something needs your attention now, you can leave this exercise.",
+    "evidenceIds": [
+      "E01"
+    ]
+  },
+  "enough": {
+    "title": "Close my day",
+    "prompt": "Is there one unfinished thing you would like to make a plan for tomorrow? You can also leave this blank.",
+    "closing": "You can stop here, even if things are unfinished.",
+    "safety": "If something needs your attention now, you can leave this exercise.",
+    "evidenceIds": [
+      "E01",
+      "E04"
+    ]
+  },
+  "checkInEvidenceIds": [
+    "E06",
+    "E08"
+  ],
+  "durationsSeconds": [
+    60,
+    180,
+    300,
+    null
+  ],
+  "globalSafety": "Only try an activity when it is safe to do so. Stop or choose another whenever you want. Do not use the app while driving."
+}

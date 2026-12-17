@@ -1,0 +1,26 @@
+# UX flow and screen specification
+
+## Navigation
+Expo Router routes: `/` startup gate, `/welcome`, `/home`, `/check-in`, `/experience/waiting`, `/waiting-room`, `/waiting-room/[id]`, `/experience/perspective`, `/experience/slow`, `/experience/enough`, `/finish`, `/settings`, `/help`, `/privacy`. Use a simple stack, not persistent tabs. Home links to Settings and Help; exercise header has Back/Exit and Help. Native back and browser back must not save a draft. All core routes are guarded by the 18+ welcome acceptance, including direct links; Help and Privacy remain accessible. On direct entry, invalid ID or missing session, route safely to Home/list; no private text in URL, route params, titles or browser history. Only opaque record ID where needed on iOS, on web use in-memory selected ID or ephemeral opaque ID. Screen changes focus title; restore focus on return. Preserve only non-sensitive route metadata.
+
+## Screen inventory (copy in quotes is intended UI)
+| Screen | Content / actions / empty states |
+|---|---|
+| Welcome | Brand, “A little less rushing. A little more living.” Brief 18+ and wellness statement; checkbox “I am 18 or older”; “Continue” enabled on assent; privacy link and decline. Explain iOS notes stored on device; web notes disappear on reload. |
+| Home | “What would help right now?” primary “I need a moment”; four quiet text cards: “Set something down”, “See it differently”, “Notice the moment”, “Close my day”. Secondary “My waiting room”; settings/help. |
+| Check-in | “What are you carrying right now?” states: “I'm rushed”, “I'm overthinking”, “I'm upset”, “I'm drained”, “I feel disconnected”, “I'm not sure”. “Skip” maps to unsure. Optional slider/stepper starts unset, never default saved; labels 0 “Not rushed” and 10 “Extremely rushed”. Ask “How rushed do you feel right now?” “Continue”; show recommendation and why; all experiences selectable. |
+| Waiting editor | “You can give this thought a time of its own.” thought, optional next step, revisit choice, save/cancel. Native date picker with date and time, web keyboard-editable native controls. “Saved on this device. No reminder will be sent.” (web: “Available until you reload or close this tab.”) On save, show “Set down for now.” |
+| Waiting room list | Empty: “Nothing waiting right now.” Sections Ready to revisit / Later / No date; handled toggle. Row actions with accessible names. No notification badge. Detail opens edit; delete requires clear confirmation. |
+| Perspective | “Would another point of view help?” four prompts; optional reflection with no saving. “You don't have to explain.” Choice to switch to neutral slow invitation or leave. |
+| Slow | “Let one ordinary moment be enough.” Invitation picker, optional duration; start -> running -> paused/resume -> end. “You can put your phone down.” End early is equally valid. Optional gentle haptic only if user explicitly enables later; no haptic in MVP. |
+| Enough | “What can wait until tomorrow?” optional thought -> save for tomorrow explicitly or skip. “You can stop here, even if things are unfinished.” “Close my day”. No compulsory reflection. |
+| Finish | “A moment for yourself.” Optional post-rating when pre exists; `Save privately` saves pair, `Skip` discards. No “you improved” statement; same completion if user feels worse. “Return home” and “You're free to put your phone down.” |
+| Settings | “Your space, your choices.” Data location and no sync, content version, reduce motion setting, privacy, help, “Delete all local data”. Confirm by destructive button separate from Cancel; no typing required. |
+| Help | Wellness boundaries, support links and emergency help; see privacy/safety. No chat or implied monitoring. |
+| Privacy | Bundled actual privacy policy; no network required to read. Public link for store listing. |
+
+## Behavior details
+Revisit rules in data contract. Drafts are only in component memory, never autosaved. Exiting a nonempty unsaved draft asks “Leave without saving?” with Keep editing / Leave; do not trap if app is backgrounded or force quit. Perspective text immediately clears on background; other unsaved drafts clear on background for privacy. On background dismiss keyboard and obscure sensitive UI. A session holds pre-rating and selected experience in memory only; background clears drafts but retains non-text timer/session state in memory unless process ends. If app killed, no session recovery. Saving a thought from a guided session proceeds to Finish; direct list editing returns to list. Do not attach a thought ID to a rating.
+
+## Accessibility and emotional tone
+No clinical labels in UI, forced positivity, deadlines, or “failed” sessions. Do not say every problem can wait. A visible “If something needs your attention now, you can leave this exercise.” appears in waiting and closure. No discouragement from seeking human support. No animated mandatory breathing. All meaningful icons accompanied by text or screen-reader names. Reduce Motion removes decorative transitions; no timer announced every second (announce start/pause/end). Date errors beside input with focus; preserve draft on failure. Keyboard and screen-reader order match visual order. No visual-only status.

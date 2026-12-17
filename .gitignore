@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+ios/
+dist/
+coverage/
+.env*
+!.env.example
+.DS_Store

@@ -1,0 +1,11 @@
+# Roadmap and non-MVP concepts
+
+1. **iOS 1.0**: four experiences, encrypted local storage, validated usability, TestFlight and approved App Store release.
+2. **Web 1.0**: shared flows, accessible responsive browser version, session-only data, separate staging/prod. No parity claims for persistence. May ship after iOS RC acceptance if owner chooses, but no product implementation before gate.
+3. **Quiet Together** (separate design and consent): anonymous 1/3/5-minute shared silence; real aggregate presence only; no profiles, likes, rankings, chat, location or fake counts. Hypothesis: shared quiet can feel less lonely; test against solo. Avoid exposing tiny group sizes; show “Taking a moment” without number below approved threshold. Short-lived server-issued ephemeral tokens, heartbeat/TTL, anti-abuse/rate limits, no mental notes, no long-term attendance. Design privacy/security, accessibility, moderation and outage behavior before implementation. No fabricated participation.
+4. **Between Moments / Doing Nothing**: optional real-world transitions, no push pressure; evaluate after core. Optional reminders only with explicit opt-in and easy disable, no private note in lock screen. App shortcuts after testing.
+5. **Optional cloud sync**: owner approval, accounts/delete/export, privacy review, explicit opt-in, data minimization, encryption threat model (consider client-side E2EE), no mandatory sync. Separate API auth, scoped authorization, rate limits, migration, backups and deletion. Web persistent storage also separate security design; never add plaintext cache silently.
+6. **Monetization**: test willingness to pay; possible optional premium personalization or organizational license, never paywall basic relief/deletion/help. No employer visibility into personal notes, states or individual sessions. Apple in-app purchase rules and web billing review before implementation. No revenue assumptions validated.
+7. **Android**: only after iOS/web feedback; verify encryption, backup/KeyStore lifecycle, accessibility and release requirements independently. AI is not needed unless a clear validated need emerges; separate safety/privacy evaluation.
+
+Every future item is explicitly out of current implementation scope. Don't prebuild its backend, migrations, SDKs or navigation. Shared modules should be clean, not speculative.

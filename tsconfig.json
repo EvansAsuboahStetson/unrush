@@ -1,0 +1,5 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": { "strict": true, "noEmit": true, "resolveJsonModule": true },
+  "include": ["app.config.ts", "app/**/*.tsx", "src/**/*.ts", "src/**/*.tsx", "scripts/**/*.ts", "__tests__/**/*.ts", "__tests__/**/*.tsx"]
+}
