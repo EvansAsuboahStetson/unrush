@@ -31,11 +31,12 @@ function useAppModel() {
   const [session, setSession] = useState<Session | null>(null);
   const [systemMotion, setSystemMotion] = useState(false);
   const [active, setActive] = useState(true);
+  const [resumeRequest, setResumeRequest] = useState(0);
+  const resumed = useRef(0);
   const [backgrounds, setBackgrounds] = useState(0);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const statusRef = useRef(status);
-  statusRef.current = status;
   const updateStatus = (value: Status) => {
     statusRef.current = value;
     setStatus(value);
@@ -44,9 +45,9 @@ function useAppModel() {
   const restore = useCallback(async () => {
     if (pending.current || statusRef.current === 'wipe') return;
     pending.current = true;
-    setBusy(true);
     try {
       await nativePrivacy().startCover();
+      setBusy(true);
       setPrivateUI(true);
       const fs = await nativePrivacy().inspect();
       if (fs.dbExists || fs.remnants || fs.wipePending) {
@@ -74,7 +75,7 @@ function useAppModel() {
   }, []);
 
   useEffect(() => {
-    void restore();
+    const initial = requestAnimationFrame(() => void restore());
     const app = AppState.addEventListener('change', (state) => {
       setActive(state === 'active');
       if (state === 'background') {
@@ -82,15 +83,22 @@ function useAppModel() {
         setBackgrounds((value) => value + 1);
         void store.suspend().catch(() => undefined);
       }
-      if (state === 'active' && statusRef.current !== 'wipe') void restore();
+      if (state === 'active') setResumeRequest((value) => value + 1);
     });
     void AccessibilityInfo.isReduceMotionEnabled().then(setSystemMotion);
     const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', setSystemMotion);
     return () => {
+      cancelAnimationFrame(initial);
       app.remove();
       motion.remove();
     };
   }, [restore]);
+
+  useEffect(() => {
+    if (!active || busy || resumed.current === resumeRequest) return;
+    resumed.current = resumeRequest;
+    if (!ephemeral && statusRef.current !== 'wipe') void restore();
+  }, [active, busy, ephemeral, restore, resumeRequest]);
 
   useEffect(() => {
     if (!privateUI || !active) return;

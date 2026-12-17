@@ -192,3 +192,36 @@ test('T11: interrupted wipe locks access and completes before next open', async 
   expect(await restarted.getThought(fixture.id)).toBeNull();
   expect(await restarted.getSettings()).toEqual({ onboardingAccepted: false, reduceMotion: false });
 });
+
+test('T18: 1,000 synthetic thoughts and rating pairs fit and paginate without truncation', async () => {
+  const { boundary, file } = harness();
+  const repository = createEncryptedRepository(boundary);
+  await repository.init();
+  for (let index = 0; index < 1000; index++) {
+    const id = String(index).padStart(4, '0');
+    await repository.insertThought({ ...fixture, id });
+    await repository.saveRatingPair({
+      id,
+      experience: 'slow',
+      before: 0,
+      after: 10,
+      contentVersion: '1.0.0-draft.1',
+      createdAt: stamp,
+    });
+  }
+  const seen: string[] = [];
+  let offset: number | null = 0;
+  while (offset !== null) {
+    const page: { items: Thought[]; nextOffset: number | null } = await repository.listThoughts({
+      status: 'open',
+      offset,
+      limit: 50,
+    });
+    expect(page.items).toHaveLength(50);
+    seen.push(...page.items.map((thought) => thought.id));
+    offset = page.nextOffset;
+  }
+  expect(new Set(seen).size).toBe(1000);
+  expect(seen.at(-1)).toBe('0999');
+  expect(file.prepare('SELECT count(*) AS total FROM rating_pairs').get()?.total).toBe(1000);
+});

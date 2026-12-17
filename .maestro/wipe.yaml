@@ -1,0 +1,21 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Settings
+- scrollUntilVisible:
+    element: Delete all local data
+- tapOn: Delete all local data
+- tapOn: Cancel
+- assertVisible: Delete all local data
+- tapOn: Delete all local data
+- tapOn: Delete all local data
+- assertVisible: I am 18 or older
+- stopApp
+- launchApp
+- assertVisible: I am 18 or older

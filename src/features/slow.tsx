@@ -109,7 +109,9 @@ export function SlowView({
       )}
       {(status === 'running' || status === 'paused') && (
         <>
-          <TimerDisplay remaining={remainingSeconds(state, now())} />
+          <TimerDisplay
+            remaining={remainingSeconds(state, state.status === 'running' ? state.startedAtMs : 0)}
+          />
           <Button
             label={status === 'running' ? 'Pause' : 'Resume'}
             primary

@@ -83,6 +83,11 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
 
 export function WaitingList() {
   const app = useApp();
+  return <WaitingListView key={app.backgrounds} />;
+}
+
+function WaitingListView() {
+  const app = useApp();
   const focused = useIsFocused();
   const [status, setStatus] = useState<ThoughtStatus>('open');
   const [rows, setRows] = useState<Thought[]>([]);
@@ -112,16 +117,17 @@ export function WaitingList() {
     },
     [app.deps, status],
   );
+  const invalidate = useCallback(() => {
+    request.current++;
+  }, []);
   useEffect(() => {
-    if (focused && app.canSave) void load();
-    else {
-      setRows([]);
-      setNext(null);
-    }
+    if (!focused || !app.canSave) return;
+    const scheduled = requestAnimationFrame(() => void load());
     return () => {
-      request.current++;
+      cancelAnimationFrame(scheduled);
+      invalidate();
     };
-  }, [app.canSave, focused, load]);
+  }, [app.canSave, focused, invalidate, load]);
   const now = app.deps.clock.nowMs();
   const sections =
     status === 'handled'

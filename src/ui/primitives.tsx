@@ -168,7 +168,10 @@ export function Button({
         },
       ]}
     >
-      <Text style={[styles.label, { color: primary ? colors.onPrimary : colors.text }]}>
+      <Text
+        accessible={false}
+        style={[styles.label, { color: primary ? colors.onPrimary : colors.text }]}
+      >
         {selected ? '✓  ' : ''}
         {label}
       </Text>

@@ -22,7 +22,7 @@ function PerspectiveDraft({ grounding, finish, allowText, back, help, focus, onD
   const option = options.find((prompt) => prompt.id === promptId);
   return (
     <Screen title="Would another point of view help?" back={back} help={help} focus={focus}>
-      <Copy>You don't have to explain.</Copy>
+      <Copy>{"You don't have to explain."}</Copy>
       {options.map(({ id, title }) => (
         <Button key={id} label={title} selected={id === promptId} onPress={() => setPromptId(id)} />
       ))}

@@ -18,7 +18,12 @@ export default function Home() {
       focused={focused}
       ephemeral={app.status === 'unavailable'}
       open={(destination) => {
-        if (destination === 'help' || destination === 'waiting-room' || destination === 'check-in')
+        if (
+          destination === 'help' ||
+          destination === 'waiting-room' ||
+          destination === 'check-in' ||
+          destination === 'settings'
+        )
           router.push(`/${destination}`);
       }}
       choose={(experience) => {

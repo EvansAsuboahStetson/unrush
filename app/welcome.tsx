@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { confirmWipe } from '../src/ui/confirm';
 import { router } from 'expo-router';
 import { WelcomeView } from '../src/features/shell';
 import { useApp } from '../src/providers/AppProvider';
@@ -63,5 +65,3 @@ function StorageRecovery({ help }: { help: () => void }) {
     </Screen>
   );
 }
-import { useState } from 'react';
-import { confirmWipe } from '../src/ui/confirm';

@@ -59,7 +59,7 @@ export function FinishView({
           <Button label="Skip" onPress={home} disabled={busy} />
         </>
       )}
-      <Copy>You're free to put your phone down.</Copy>
+      <Copy>{"You're free to put your phone down."}</Copy>
       <Button primary={!isRating(before)} label="Return home" onPress={home} disabled={busy} />
     </Screen>
   );
