@@ -1,0 +1,40 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: See it differently
+- assertVisible: Exit
+- assertNotVisible:
+    id: perspective-reflection
+- tapOn: An outside observer
+- assertVisible: Exit
+- assertVisible: Describe what happened as if you were an observer. You do not need to judge or explain it.
+- assertVisible: Write for a moment
+- assertNotVisible:
+    id: perspective-reflection
+- tapOn: Finish
+- assertVisible: A moment for yourself.
+- assertVisible: Exit
+- assertNotVisible: Save privately
+- tapOn: Return home
+- assertVisible: What would help right now?
+- tapOn: See it differently
+- tapOn: Exit
+- assertVisible: What would help right now?
+- tapOn: See it differently
+- tapOn: A friend
+- tapOn: Write for a moment
+- assertVisible: Exit
+- tapOn: Exit
+- assertVisible: What would help right now?
+- tapOn: See it differently
+- tapOn: Try a grounding activity
+- assertVisible: Notice a texture
+- assertVisible: Exit
+- tapOn: Exit
+- assertVisible: What would help right now?

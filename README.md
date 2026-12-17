@@ -1,6 +1,6 @@
 # Unrush iOS
 
-A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan.
+A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one bundled prompt at a time. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
 
 ## Run locally
 
@@ -48,6 +48,9 @@ xcrun simctl install "${UNRUSH_SIMULATOR_ID}" \
   "${UNRUSH_DERIVED_DATA}/Build/Products/Release-iphonesimulator/UnrushDev.app"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/core.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-draft.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-background.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/waiting.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/slow.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml

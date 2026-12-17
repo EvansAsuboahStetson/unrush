@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
     maxWidth: 680,
     alignSelf: 'center',
   },
+  fixedBar: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingHorizontal: 24 },
   bar: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -94,6 +95,8 @@ export function Screen({
   displayTitle,
   brand = false,
   back,
+  exit,
+  exitDisabled,
   help,
   children,
   focus = true,
@@ -102,6 +105,8 @@ export function Screen({
   displayTitle?: string;
   brand?: boolean;
   back?: () => void;
+  exit?: () => void;
+  exitDisabled?: boolean;
   help?: () => void;
   children: ReactNode;
   focus?: boolean;
@@ -126,30 +131,31 @@ export function Screen({
     }, 120);
     return () => clearTimeout(timer);
   }, [title, focus]);
+  const controls = (back || exit || help || brand) && (
+    <View style={[styles.bar, exit && styles.fixedBar]}>
+      {back ? (
+        <Button label="Back" quiet onPress={back} />
+      ) : brand ? (
+        <Text style={[styles.brand, compactType && { fontSize: 20 }, { color: colors.text }]}>
+          unrush.
+        </Text>
+      ) : (
+        <View />
+      )}
+      {help && <Button label="Help" quiet onPress={help} />}
+      {exit && <Button label="Exit" quiet onPress={exit} disabled={exitDisabled} />}
+    </View>
+  );
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]}>
+      {exit && controls}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-          {(back || help || brand) && (
-            <View style={styles.bar}>
-              {back ? (
-                <Button label="Back" quiet onPress={back} />
-              ) : brand ? (
-                <Text
-                  style={[styles.brand, compactType && { fontSize: 20 }, { color: colors.text }]}
-                >
-                  unrush.
-                </Text>
-              ) : (
-                <View />
-              )}
-              {help && <Button label="Help" quiet onPress={help} />}
-            </View>
-          )}
+          {!exit && controls}
           <Text
             ref={heading}
             accessibilityRole="header"
@@ -258,17 +264,23 @@ export function Button({
     </Pressable>
   );
 }
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  hideLabel,
+  ...props
+}: TextInputProps & { label: string; hideLabel?: boolean }) {
   const colors = useColors();
   return (
     <View style={styles.group}>
-      <Text
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={[styles.body, { color: colors.text }]}
-      >
-        {label}
-      </Text>
+      {!hideLabel && (
+        <Text
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.body, { color: colors.text }]}
+        >
+          {label}
+        </Text>
+      )}
       <TextInput
         {...props}
         accessibilityLabel={label}

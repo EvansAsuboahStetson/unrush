@@ -15,8 +15,9 @@ appId: com.unrush.app.dev
     duration: 450
 - tapOn: Continue
 - tapOn: See it differently
-- tapOn: A friend
 - assertVisible: You don't have to explain.
+- tapOn: A friend
+- assertVisible: If someone you care about were in this situation, what might you say to them?
 - scrollUntilVisible:
     element: Finish
 - tapOn: Finish

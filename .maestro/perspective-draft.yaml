@@ -8,9 +8,10 @@ appId: com.unrush.app.dev
       - tapOn: I am 18 or older
       - tapOn: Continue
 - tapOn: See it differently
-- scrollUntilVisible:
-    element: Reflection (optional)
-- tapOn: Reflection (optional)
+- tapOn: A friend
+- tapOn: Write for a moment
+- tapOn:
+    id: perspective-reflection
 - inputText: Synthetic privacy check
 - tapOn: Done typing
 - scrollUntilVisible:
@@ -23,3 +24,16 @@ appId: com.unrush.app.dev
 - tapOn: Leave
 - assertVisible: A moment for yourself.
 - assertNotVisible: Leave without saving?
+- tapOn: Return home
+- tapOn: See it differently
+- tapOn: A friend
+- tapOn: Write for a moment
+- assertNotVisible: Synthetic privacy check
+- tapOn:
+    id: perspective-reflection
+- inputText: Synthetic exit check
+- assertVisible: Exit
+- tapOn: Exit
+- assertVisible: Leave without saving?
+- tapOn: Leave
+- assertVisible: What would help right now?

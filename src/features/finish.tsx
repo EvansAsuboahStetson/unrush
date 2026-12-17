@@ -9,6 +9,7 @@ export function FinishView({
   save,
   canSave,
   help,
+  showExit = false,
   focus = true,
 }: {
   before: number | null;
@@ -16,6 +17,7 @@ export function FinishView({
   save: (rating: number) => Promise<void>;
   canSave: boolean;
   help?: () => void;
+  showExit?: boolean;
   focus?: boolean;
 }) {
   const [rating, setRating] = useState<number | null>(null);
@@ -38,7 +40,14 @@ export function FinishView({
     }
   }
   return (
-    <Screen title="A moment for yourself." help={help} focus={focus}>
+    <Screen
+      title="A moment for yourself."
+      brand={showExit}
+      exit={showExit ? home : undefined}
+      exitDisabled={busy}
+      help={help}
+      focus={focus}
+    >
       {isRating(before) && (
         <>
           <RatingControl

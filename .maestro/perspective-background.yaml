@@ -8,14 +8,19 @@ appId: com.unrush.app.dev
       - tapOn: I am 18 or older
       - tapOn: Continue
 - tapOn: See it differently
-- scrollUntilVisible:
-    element: Reflection (optional)
-- tapOn: Reflection (optional)
+- tapOn: A friend
+- tapOn: Write for a moment
+- tapOn:
+    id: perspective-reflection
 - inputText: Synthetic background test
 - pressKey: Home
 - launchApp:
     stopApp: false
 - assertVisible: Would another point of view help?
+- tapOn: A friend
+- tapOn: Write for a moment
+- assertNotVisible: Synthetic background test
+- tapOn: Discard and return
 - scrollUntilVisible:
     element: Finish
 - tapOn: Finish
