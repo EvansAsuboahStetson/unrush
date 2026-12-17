@@ -14,7 +14,7 @@ import { getContent } from '../content/registry';
 import { isDue } from '../domain/revisit';
 import { useApp } from '../providers/AppProvider';
 import { unsaved } from '../ui/copy';
-import { Busy, Button, Copy, InlineError, Screen, Section } from '../ui/primitives';
+import { Busy, Button, Copy, InlineError, MomentPanel, Screen, Section } from '../ui/primitives';
 import { finishExercise, goBack, openHelp, useLeaveGuard } from '../ui/route';
 import { ThoughtEditor, localDateTime } from './thought-editor';
 
@@ -60,9 +60,11 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
         />
       ) : (
         <>
-          <Copy>{tomorrow ? content.enough.prompt : content.waiting.prompt}</Copy>
-          <Copy>{tomorrow ? content.enough.safety : content.waiting.safety}</Copy>
-          {tomorrow && <Copy>{content.enough.closing}</Copy>}
+          <MomentPanel>
+            <Copy>{tomorrow ? content.enough.prompt : content.waiting.prompt}</Copy>
+            <Copy muted>{tomorrow ? content.enough.safety : content.waiting.safety}</Copy>
+            {tomorrow && <Copy muted>{content.enough.closing}</Copy>}
+          </MomentPanel>
           <ThoughtEditor
             now={app.deps.clock.nowMs}
             save={save}

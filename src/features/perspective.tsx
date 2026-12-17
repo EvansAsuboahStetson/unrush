@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getContent } from '../content/registry';
-import { Button, Copy, Field, Screen } from '../ui/primitives';
+import { Button, Copy, Field, MomentPanel, Screen } from '../ui/primitives';
 
 type Props = {
   backgrounds: number;
@@ -26,7 +26,11 @@ function PerspectiveDraft({ grounding, finish, allowText, back, help, focus, onD
       {options.map(({ id, title }) => (
         <Button key={id} label={title} selected={id === promptId} onPress={() => setPromptId(id)} />
       ))}
-      {option && <Copy>{option.prompt}</Copy>}
+      {option && (
+        <MomentPanel>
+          <Copy editorial>{option.prompt}</Copy>
+        </MomentPanel>
+      )}
       {allowText && (
         <Field
           label="Reflection (optional)"

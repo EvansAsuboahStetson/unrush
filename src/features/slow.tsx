@@ -1,9 +1,18 @@
 import { useEffect, useReducer, useState } from 'react';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import type { Duration, TimerState } from '../../contracts/domain';
 import { getContent } from '../content/registry';
 import { remainingSeconds, transitionTimer } from '../domain/timer';
-import { Button, Copy, Screen, Section, useColors } from '../ui/primitives';
+import { useReducedMotion } from '../ui/motion';
+import {
+  Button,
+  Copy,
+  editorialFont,
+  MomentPanel,
+  Screen,
+  Section,
+  useColors,
+} from '../ui/primitives';
 
 type Command = { type: 'duration'; duration: Duration } | Parameters<typeof transitionTimer>[1];
 function reduce(state: TimerState, action: Command): TimerState {
@@ -14,21 +23,73 @@ function reduce(state: TimerState, action: Command): TimerState {
       : state;
 }
 
-function TimerDisplay({ remaining }: { remaining: number | null }) {
-  const { text } = useColors();
-  if (remaining === null) return <Copy>Untimed</Copy>;
-  const minutes = Math.floor(remaining / 60);
-  const seconds = remaining % 60;
+function TimerDisplay({ remaining, duration }: { remaining: number | null; duration: Duration }) {
+  const colors = useColors();
+  const reduceMotion = useReducedMotion();
+  const fraction = duration && remaining !== null ? 1 - remaining / duration : 0;
+  const [progress] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduceMotion) {
+      progress.setValue(fraction);
+      return;
+    }
+    const transition = Animated.timing(progress, {
+      toValue: fraction,
+      duration: 500,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    transition.start();
+    return () => transition.stop();
+  }, [fraction, progress, reduceMotion]);
+  const minutes = Math.floor((remaining ?? 0) / 60);
+  const seconds = (remaining ?? 0) % 60;
   return (
-    <Text
-      accessibilityLiveRegion="none"
-      accessibilityLabel={`${minutes} minutes ${seconds} seconds remaining`}
-      style={{ color: text, fontSize: 34, fontVariant: ['tabular-nums'] }}
-    >
-      {minutes}:{String(seconds).padStart(2, '0')}
-    </Text>
+    <MomentPanel>
+      {remaining === null ? (
+        <Copy editorial>Untimed</Copy>
+      ) : (
+        <>
+          <Text
+            accessibilityLiveRegion="none"
+            accessibilityLabel={`${minutes} minutes ${seconds} seconds remaining`}
+            style={[timerStyles.value, { color: colors.text }]}
+          >
+            {minutes}:{String(seconds).padStart(2, '0')}
+          </Text>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[timerStyles.track, { backgroundColor: colors.muted }]}
+          >
+            <Animated.View
+              style={[
+                timerStyles.progress,
+                {
+                  backgroundColor: colors.primary,
+                  transform: [{ scaleX: progress }],
+                },
+              ]}
+            />
+          </View>
+        </>
+      )}
+    </MomentPanel>
   );
 }
+
+const timerStyles = StyleSheet.create({
+  value: {
+    fontFamily: editorialFont,
+    textAlign: 'center',
+    fontSize: 56,
+    letterSpacing: -2,
+    fontVariant: ['tabular-nums'],
+  },
+  track: { height: 3, borderRadius: 2, overflow: 'hidden' },
+  progress: { height: '100%', width: '100%', transformOrigin: 'left center' },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});
 
 export function SlowView({
   active,
@@ -83,26 +144,30 @@ export function SlowView({
           ))}
         </>
       )}
-      <Section>{chosen.title}</Section>
-      <Copy>{chosen.prompt}</Copy>
-      <Copy>You can put your phone down.</Copy>
+      <MomentPanel>
+        <Section>{chosen.title}</Section>
+        <Copy>{chosen.prompt}</Copy>
+        <Copy muted>You can put your phone down.</Copy>
+      </MomentPanel>
       {status === 'idle' && (
         <>
           <Section>Duration</Section>
-          {content.durationsSeconds.map((duration) => (
-            <Button
-              key={String(duration)}
-              label={
-                duration === null
-                  ? 'Untimed'
-                  : duration === 60
-                    ? '1 minute'
-                    : `${duration / 60} minutes`
-              }
-              selected={state.duration === duration}
-              onPress={() => dispatch({ type: 'duration', duration })}
-            />
-          ))}
+          <View accessibilityRole="radiogroup" style={timerStyles.options}>
+            {content.durationsSeconds.map((duration) => (
+              <Button
+                key={String(duration)}
+                label={
+                  duration === null
+                    ? 'Untimed'
+                    : duration === 60
+                      ? '1 minute'
+                      : `${duration / 60} minutes`
+                }
+                selected={state.duration === duration}
+                onPress={() => dispatch({ type: 'duration', duration })}
+              />
+            ))}
+          </View>
           <Button label="Start" primary onPress={() => control('start', 'Moment started.')} />
           <Button label="Skip" onPress={finish} />
         </>
@@ -110,6 +175,7 @@ export function SlowView({
       {(status === 'running' || status === 'paused') && (
         <>
           <TimerDisplay
+            duration={state.duration}
             remaining={remainingSeconds(state, state.status === 'running' ? state.startedAtMs : 0)}
           />
           <Button

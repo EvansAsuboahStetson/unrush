@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Experience } from '../../contracts/domain';
-import { wellness, experienceNames } from '../ui/copy';
-import { Button, Copy, Screen } from '../ui/primitives';
+import { Atmosphere } from '../ui/atmosphere';
+import { wellness } from '../ui/copy';
+import { ExperienceCard } from '../ui/experience-card';
+import { Button, Copy, Screen, Section } from '../ui/primitives';
 
 export function WelcomeView({
   busy,
@@ -27,7 +30,8 @@ export function WelcomeView({
     );
   return (
     <Screen title="unrush." help={help}>
-      <Copy>A little less rushing. A little more living.</Copy>
+      <Copy editorial>A little less rushing. A little more living.</Copy>
+      <Atmosphere />
       <Copy>{wellness}</Copy>
       <Copy>
         Saved thoughts and settings stay encrypted on this device. There is no account or sync.
@@ -50,13 +54,14 @@ export function WelcomeView({
         onPress={accept}
       />
       <Button
+        quiet
         label="Decline"
         onPress={() => {
           setAssent(false);
           setDeclined(true);
         }}
       />
-      {privacy && <Button label="Privacy" onPress={privacy} />}
+      {privacy && <Button label="Privacy" quiet onPress={privacy} />}
     </Screen>
   );
 }
@@ -72,16 +77,39 @@ export function HomeView({
   ephemeral?: boolean;
   focused?: boolean;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const columns = width >= 360 && fontScale <= 1.3;
   return (
-    <Screen title="What would help right now?" help={() => open('help')} focus={focused}>
-      <Copy muted>unrush.</Copy>
+    <Screen
+      title="What would help right now?"
+      displayTitle={columns ? 'What would help\nright now?' : undefined}
+      brand
+      help={() => open('help')}
+      focus={focused}
+    >
       {ephemeral && <Copy>Not saved. Local storage is currently unavailable.</Copy>}
-      <Button label="I need a moment" onPress={() => open('check-in')} primary />
-      {Object.entries(experienceNames).map(([key, label]) => (
-        <Button key={key} label={label} onPress={() => choose(key as Experience)} />
-      ))}
-      <Button label="My waiting room" onPress={() => open('waiting-room')} />
-      <Button label="Settings" onPress={() => open('settings')} />
+      <Atmosphere immersive>
+        <Button label="I need a moment" onPress={() => open('check-in')} primary />
+      </Atmosphere>
+      <Section>Choose a moment</Section>
+      <View style={styles.grid}>
+        {(['waiting', 'perspective', 'slow', 'enough'] as const).map((experience) => (
+          <View key={experience} style={columns ? styles.half : styles.full}>
+            <ExperienceCard experience={experience} onPress={() => choose(experience)} />
+          </View>
+        ))}
+      </View>
+      <View style={styles.links}>
+        <Button label="My waiting room" quiet onPress={() => open('waiting-room')} />
+        <Button label="Settings" quiet onPress={() => open('settings')} />
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  half: { flexBasis: '47%', flexGrow: 1 },
+  full: { width: '100%' },
+  links: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' },
+});

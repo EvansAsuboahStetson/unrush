@@ -17,53 +17,70 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const light = {
-  background: '#F6F5EF',
-  surface: '#FFFFFF',
-  muted: '#E8EBE1',
-  text: '#253A30',
-  secondary: '#526459',
-  primary: '#365642',
-  onPrimary: '#FFFFFF',
-  border: '#748478',
+  background: '#F5F1E8',
+  surface: '#FCF9F1',
+  muted: '#E9EADC',
+  text: '#20372D',
+  secondary: '#4E6155',
+  primary: '#294B3B',
+  onPrimary: '#FCF9F1',
+  border: '#738478',
+  hairline: '#D3D9CA',
+  accent: '#C2CFB7',
+  photoVeil: '#182D261F',
   error: '#922F2F',
 };
 const dark = {
-  background: '#14241F',
-  surface: '#20332B',
-  muted: '#294138',
-  text: '#EEF1E8',
+  background: '#111F1A',
+  surface: '#1C3027',
+  muted: '#273F34',
+  text: '#F2F0E6',
   secondary: '#C0CFC4',
-  primary: '#C3D8B7',
-  onPrimary: '#20332B',
-  border: '#8CA396',
+  primary: '#C6D8BA',
+  onPrimary: '#172D24',
+  border: '#91A89B',
+  hairline: '#40584B',
+  accent: '#B9CDB0',
+  photoVeil: '#10251F66',
   error: '#FFB4A9',
 };
+export const editorialFont = 'Georgia';
 export const useColors = () => (useColorScheme() === 'dark' ? dark : light);
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: {
     paddingHorizontal: 24,
-    paddingTop: 20,
+    paddingTop: 12,
     paddingBottom: 40,
-    gap: 16,
+    gap: 18,
     width: '100%',
     maxWidth: 680,
     alignSelf: 'center',
   },
-  bar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
-  title: { fontSize: 32, fontWeight: '600', marginBottom: 6 },
+  bar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  brand: { fontFamily: editorialFont, fontSize: 27, letterSpacing: -1.2 },
+  title: { fontFamily: editorialFont, fontSize: 38, letterSpacing: -1.5, marginBottom: 2 },
   body: { fontSize: 17 },
-  section: { fontSize: 23, fontWeight: '600' },
+  section: { fontFamily: editorialFont, fontSize: 24, letterSpacing: -0.5 },
   button: {
     minHeight: 44,
     minWidth: 44,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 16,
+    borderRadius: 20,
     justifyContent: 'center',
     borderWidth: 1,
   },
-  label: { fontSize: 17, fontWeight: '600' },
+  label: { fontSize: 16, fontWeight: '600' },
+  primary: { minHeight: 52, borderRadius: 28, alignItems: 'center' },
+  panel: { borderRadius: 22, borderWidth: 1, padding: 19, gap: 12 },
+  editorial: { fontSize: 25, fontFamily: editorialFont, letterSpacing: -0.5 },
   field: { minHeight: 52, borderWidth: 1, borderRadius: 12, gap: 6, padding: 12, fontSize: 17 },
   multiline: { minHeight: 104, textAlignVertical: 'top' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
@@ -73,12 +90,16 @@ const styles = StyleSheet.create({
 
 export function Screen({
   title,
+  displayTitle,
+  brand = false,
   back,
   help,
   children,
   focus = true,
 }: {
   title: string;
+  displayTitle?: string;
+  brand?: boolean;
   back?: () => void;
   help?: () => void;
   children: ReactNode;
@@ -111,18 +132,25 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-          {(back || help) && (
+          {(back || help || brand) && (
             <View style={styles.bar}>
-              {back ? <Button label="Back" onPress={back} /> : <View />}
-              {help && <Button label="Help" onPress={help} />}
+              {back ? (
+                <Button label="Back" quiet onPress={back} />
+              ) : brand ? (
+                <Text style={[styles.brand, { color: colors.text }]}>unrush.</Text>
+              ) : (
+                <View />
+              )}
+              {help && <Button label="Help" quiet onPress={help} />}
             </View>
           )}
           <Text
             ref={heading}
             accessibilityRole="header"
+            accessibilityLabel={title}
             style={[styles.title, { color: colors.text }]}
           >
-            {title}
+            {displayTitle ?? title}
           </Text>
           {children}
         </ScrollView>
@@ -136,10 +164,26 @@ export function Screen({
   );
 }
 
-export function Copy({ children, muted = false }: { children: ReactNode; muted?: boolean }) {
+export function Copy({
+  children,
+  muted = false,
+  editorial = false,
+}: {
+  children: ReactNode;
+  muted?: boolean;
+  editorial?: boolean;
+}) {
   const colors = useColors();
   return (
-    <Text style={[styles.body, { color: muted ? colors.secondary : colors.text }]}>{children}</Text>
+    <Text
+      style={[
+        styles.body,
+        editorial && styles.editorial,
+        { color: muted ? colors.secondary : colors.text },
+      ]}
+    >
+      {children}
+    </Text>
   );
 }
 export function Section({ children }: { children: ReactNode }) {
@@ -154,6 +198,7 @@ export function Button({
   label,
   onPress,
   primary = false,
+  quiet = false,
   disabled = false,
   selected,
   checkbox = false,
@@ -161,11 +206,13 @@ export function Button({
   label: string;
   onPress: () => void;
   primary?: boolean;
+  quiet?: boolean;
   disabled?: boolean;
   selected?: boolean;
   checkbox?: boolean;
 }) {
   const colors = useColors();
+  const controlBorder = selected === undefined ? colors.hairline : colors.border;
   return (
     <Pressable
       accessibilityRole={checkbox ? 'checkbox' : selected !== undefined ? 'radio' : 'button'}
@@ -177,14 +224,17 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        primary && styles.primary,
         {
           opacity: disabled ? 0.65 : 1,
           backgroundColor: primary
             ? colors.primary
             : pressed || selected
               ? colors.muted
-              : colors.surface,
-          borderColor: selected || primary ? colors.primary : colors.border,
+              : quiet
+                ? 'transparent'
+                : colors.surface,
+          borderColor: selected || primary ? colors.primary : quiet ? 'transparent' : controlBorder,
         },
       ]}
     >
@@ -239,6 +289,14 @@ export function InlineError({ message }: { message: string }) {
     <Text ref={alert} accessibilityRole="alert" style={[styles.body, { color: colors.error }]}>
       {message}
     </Text>
+  );
+}
+export function MomentPanel({ children }: { children: ReactNode }) {
+  const colors = useColors();
+  return (
+    <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+      {children}
+    </View>
   );
 }
 export function Busy() {
