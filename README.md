@@ -58,6 +58,8 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
 
+The quiet perspective flow was verified on an isolated iPhone 18 Pro simulator (iOS 27.2) using the embedded development bundle from Xcode 27.2. The direct Home → See it differently → prompt → Finish → Return home flow left the initialized encrypted QA database and transaction files byte-for-byte unchanged. All seven documented Maestro flows and the unkeyed SQLite rejection check passed. The iOS bundle exported successfully and all 27 host tests passed with Node 24.24.0 and npm 11.11.0. The redesigned flow still needs a physical-device accessibility and backgrounding check.
+
 ## Repository map
 
 ```text
