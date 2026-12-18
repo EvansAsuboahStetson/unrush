@@ -56,7 +56,7 @@ final class Soundscape: NSObject {
   }
 
   func configure(
-    _ phase: String, _ weather: String, _ music: Bool, _ ink: Bool,
+    _ phase: String, _ weather: String, _ music: Bool, _ ink: Bool, _ world: String,
     completion: @escaping (String) -> Void
   ) throws {
     guard music || ink, UIApplication.shared.applicationState == .active else {
@@ -71,11 +71,11 @@ final class Soundscape: NSObject {
       activated = true
     }
     drawing = ink
-    if !ink {
+    if !ink || (!music && !mix.isEmpty) {
       notes.forEach { $0.stop() }
       notes = []
     }
-    let key = music ? phase + weather : ""
+    let key = music ? phase + weather + world : ""
     if key == mix && (!music || (bed?.isPlaying == true && (bed?.currentTime ?? 0) > 0)) {
       completion(status())
       return
@@ -94,7 +94,7 @@ final class Soundscape: NSObject {
       return
     }
     renderer.async { [weak self] in
-      let data = Score.sky(phase, weather)
+      let data = Score.sky(phase, weather, world)
       DispatchQueue.main.async {
         guard let self, self.generation == token, UIApplication.shared.applicationState == .active
         else {
@@ -140,7 +140,17 @@ final class Soundscape: NSObject {
   }
   func sound(_ scene: String, _ pitch: Int, _ length: Double, _ pan: Double) throws {
     guard activated, UIApplication.shared.applicationState == .active else { return }
-    if scene == "ink" {
+    if scene.hasPrefix("world:") {
+      guard !mix.isEmpty else { return }
+      let instrument = String(scene.dropFirst(6))
+      let player = try AVAudioPlayer(data: Score.worldTone(instrument, pitch, length))
+      notes.removeAll { !$0.isPlaying }
+      if notes.count >= 8 { notes.removeFirst().stop() }
+      player.pan = Float(pan)
+      player.volume = 0.63
+      notes.append(player)
+      guard player.play() else { throw PlaybackFailure.unavailable }
+    } else if scene == "ink" {
       guard drawing, let player = try? AVAudioPlayer(data: Score.note(pitch, length)) else {
         throw PlaybackFailure.unavailable
       }

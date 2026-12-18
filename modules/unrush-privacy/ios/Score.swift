@@ -59,7 +59,7 @@ struct Score {
     pcm.withUnsafeBytes { result.append(contentsOf: $0) }
     return result
   }
-  static func sky(_ phase: String, _ weather: String) -> Data {
+  static func sky(_ phase: String, _ weather: String, _ world: String = "") -> Data {
     var s = Score(24)
     let melody: [Int]
     let octave: Double
@@ -94,6 +94,19 @@ struct Score {
         s.voice(beat + 1.24, 0.3, 91, 0.014, bend: -0.22)
       }
     }
+    // Each world contributes a different countermelody against the local sky.
+    let colors = [
+      "warm-drink": [72, 79, 76, 74], "sky": [79, 86, 84, 81], "texture": [64, 69, 72, 76],
+      "sounds": [48, 55, 60, 52], "light": [76, 84, 79, 86], "unoccupied": [45, 52, 55, 48],
+    ]
+    if let notes = colors[world] {
+      for (index, n) in notes.enumerated() {
+        let soft = world == "unoccupied" || world == "sky"
+        s.voice(
+          Double(index) * 6 + 1.4, soft ? 8 : 4, Double(n), soft ? 0.067 : 0.086,
+          attack: soft ? 1.6 : 0.08, color: world == "light" ? 0.6 : 0.19)
+      }
+    }
     if weather == "Rain" {
       s.air(0.042, 0.46)
       for i in 0..<140 {
@@ -115,6 +128,28 @@ struct Score {
     var s = Score(duration + 0.2)
     s.voice(0, duration, n, 0.16)
     s.voice(0.12, duration, n + 12, 0.035, attack: 0.08)
+    return s.wav()
+  }
+  static func worldTone(_ id: String, _ pitch: Int, _ length: Double) -> Data {
+    let duration = min(2.5, max(0.4, length))
+    let n = Double(scale[min(9, max(0, pitch))] + 60)
+    var s = Score(duration + 0.5)
+    let instrument = String(id.split(separator: "-").first ?? "")
+    switch instrument {
+    case "orb0", "warm": s.voice(0, duration, n - 12, 0.20, bend: -0.13)
+    case "orb1", "light": s.voice(0, duration, n + 12, 0.13, color: 0.65)
+    case "orb2", "texture":
+      s.voice(0, duration, n, 0.16, color: 0.4)
+      s.voice(0.03, duration, n + 7, 0.05)
+    case "orb3", "sky":
+      s.voice(0, duration, n + 7, 0.14, attack: 0.17)
+      s.air(0.024, 0.12)
+    default: s.voice(0, duration, n - 12, 0.19, attack: 0.12, color: 0.07)
+    }
+    if id.hasSuffix("-chord") {
+      s.voice(0.05, duration, n + 4, 0.09)
+      s.voice(0.12, duration, n + 7, 0.09)
+    }
     return s.wav()
   }
   static func release(_ scene: String) -> Data {

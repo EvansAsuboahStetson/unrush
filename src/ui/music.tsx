@@ -2,7 +2,13 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { inkNote } from '../domain/music';
 
 export type AudioAdapter = {
-  configureSound: (phase: string, weather: string, music: boolean, ink: boolean) => Promise<string>;
+  configureSound: (
+    phase: string,
+    weather: string,
+    music: boolean,
+    ink: boolean,
+    world: string,
+  ) => Promise<string>;
   soundStatus: () => Promise<string>;
   playTone: (scene: string, pitch: number, length: number, pan: number) => Promise<void>;
   softTouch: () => Promise<void>;
@@ -10,6 +16,8 @@ export type AudioAdapter = {
 const defaults = { music: false, ink: false, haptics: false };
 type Options = typeof defaults;
 type Controls = Options & {
+  setWorld: (name: string) => void;
+  playWorld: (name: string, params: ReturnType<typeof inkNote>) => void;
   toggle: (option: keyof Options) => void;
   release: (name: string) => void;
   note: (point: ReturnType<typeof inkNote>) => void;
@@ -20,6 +28,8 @@ type Controls = Options & {
 const Sound = createContext<Controls>({
   ...defaults,
   toggle: () => {},
+  setWorld: () => {},
+  playWorld: () => {},
   release: () => {},
   note: () => {},
   error: false,
@@ -44,6 +54,7 @@ export function MusicProvider({
   children: ReactNode;
 }) {
   const [state, set] = useState({ visit, ...defaults });
+  const [world, setWorld] = useState('');
   const [status, report] = useState('off');
   const [error, fail] = useState(false);
   const options = state.visit === visit ? state : defaults;
@@ -67,7 +78,7 @@ export function MusicProvider({
       report(result);
     };
     adapter
-      .configureSound(phase, weather, active && music, active && ink)
+      .configureSound(phase, weather, active && music, active && ink, world)
       .then((result) => {
         update(result);
         if (current && active && (music || ink)) {
@@ -81,10 +92,10 @@ export function MusicProvider({
       clearInterval(poll);
       current = false;
     };
-  }, [active, music, ink, phase, weather, visit, adapter]);
+  }, [active, music, ink, phase, weather, visit, adapter, world]);
   useEffect(
     () => () => {
-      void adapter.configureSound('', '', false, false).catch(() => undefined);
+      void adapter.configureSound('', '', false, false, '').catch(() => undefined);
     },
     [adapter],
   );
@@ -94,6 +105,14 @@ export function MusicProvider({
       const next = previous.visit === visit ? previous : defaults;
       return { ...next, visit, [key]: !next[key] };
     });
+  }
+  function playWorld(name: string, { pitch, length, pan }: ReturnType<typeof inkNote>) {
+    if (!active || !music) return;
+    if (name === 'quiet') {
+      toggle('music');
+      return;
+    }
+    void adapter.playTone('world:' + name, pitch, length, pan).catch(() => fail(true));
   }
   function release(name: string) {
     if (!active) return;
@@ -110,6 +129,8 @@ export function MusicProvider({
         ink,
         haptics,
         toggle,
+        setWorld,
+        playWorld,
         note,
         release,
         error,

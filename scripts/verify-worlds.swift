@@ -1,0 +1,39 @@
+import UIKit
+
+// Run on a booted iOS simulator. Compare in-memory renders, never user content.
+@main struct VerifyWorlds {
+  @MainActor static func main() {
+    let rect = CGRect(x: 0, y: 0, width: 340, height: 280)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let renderer = UIGraphicsImageRenderer(bounds: rect, format: format)
+    var scenes = Set<Data>()
+    for id in ["warm-drink", "sky", "texture", "sounds", "light", "unoccupied"] {
+      let world = MomentWorld()
+      func frame() -> Data {
+        renderer.pngData { image in world.draw(image.cgContext, rect, "world:" + id) }
+      }
+      let start = frame()
+      precondition(scenes.insert(start).inserted)
+      world.elapsed = 2
+      precondition(frame() != start, "No ambient movement in " + id)
+      let early = frame()
+      world.progress = 0.82
+      precondition(frame() != early, "No visual timer in " + id)
+      world.still = true
+      let frozen = frame()
+      world.elapsed = 7
+      world.progress = 0.95
+      precondition(frame() == frozen, "Unexpected movement in " + id)
+      world.pulse(id, 1)
+      precondition(frame() != frozen, "No button feedback in " + id)
+    }
+    let orchestra = MomentWorld()
+    orchestra.touch("sounds", orchestra.orbs[0], "begin")
+    orchestra.touch("sounds", orchestra.orbs[1], "move")
+    precondition(orchestra.chord && orchestra.picked == 0)
+    orchestra.touch("sounds", orchestra.orbs[4], "begin")
+    precondition(orchestra.picked == 4 && !orchestra.chord)
+    print("Verified six unique scenes, ambient motion, timers, still frames, buttons and orb contact.")
+  }
+}

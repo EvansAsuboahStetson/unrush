@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SlowView } from '../../src/features/slow';
 
+jest.mock('../../src/ui/passage-art', () => ({ PassageArt: () => null }));
 test('T07: default minute, safe choices and gentle foreground completion', async () => {
   let time = 0;
   const finish = jest.fn();
@@ -18,5 +19,41 @@ test('T07: default minute, safe choices and gentle foreground completion', async
   expect(screen.getByText('Your moment is complete.')).toBeVisible();
   expect(finish).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Finish' }));
+  expect(finish).toHaveBeenCalledTimes(1);
+});
+
+test('world selection, optional countdown, pause and exit work with no swiping', async () => {
+  const back = jest.fn();
+  await render(<SlowView active now={() => 0} back={back} finish={jest.fn()} />);
+  await fireEvent.press(screen.getByRole('radio', { name: 'Follow the light' }));
+  expect(screen.getByText('Catching sunlight')).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Start' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Hide countdown' }));
+  expect(screen.queryByText('1:00')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+  expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Exit' }));
+  expect(back).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  ['warm-drink', 'Stir the stars'],
+  ['sky', 'Part the clouds'],
+  ['texture', 'Brush the garden'],
+  ['sounds', 'Play the next orb'],
+  ['light', 'Focus the light'],
+  ['unoccupied', 'Send a ripple'],
+])('untimed %s has a no-gesture path with optional reflection', async (id, action) => {
+  const finish = jest.fn();
+  await render(<SlowView active invitation={id} now={() => 1} back={jest.fn()} finish={finish} />);
+  await fireEvent.press(screen.getByRole('radio', { name: 'Untimed' }));
+  const button = (name: string) => screen.getByRole('button', { name });
+  await fireEvent.press(button('Start'));
+  expect(screen.queryByRole('progressbar')).toBeNull();
+  await fireEvent.press(button(action));
+  await fireEvent.press(button('Reflect'));
+  expect(button('Exit')).toBeVisible();
+  await fireEvent.press(button('Back to moment'));
+  await fireEvent.press(button('End early'));
   expect(finish).toHaveBeenCalledTimes(1);
 });

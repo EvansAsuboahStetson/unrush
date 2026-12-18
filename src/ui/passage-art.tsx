@@ -4,7 +4,13 @@ import type { Ink } from '../domain/ink';
 import { useReducedMotion } from './motion';
 
 export type Trace = {
-  nativeEvent: { x: number; y: number; phase: 'begin' | 'move' | 'end' | 'cancel' };
+  nativeEvent: {
+    x: number;
+    y: number;
+    orb?: number;
+    near?: boolean;
+    phase: 'begin' | 'move' | 'end' | 'cancel';
+  };
 };
 type Props = ViewProps & {
   scene: string;
@@ -14,6 +20,10 @@ type Props = ViewProps & {
   released: boolean;
   interactive: boolean;
   practice: number;
+  timedWorld: boolean;
+  worldProgress: number;
+  worldStill: boolean;
+  pulse: number;
   onTrace?: (event: Trace) => void;
 };
 const Canvas = requireNativeView<Props>('UnrushPrivacy');
@@ -24,6 +34,9 @@ export function PassageArt({
   height = 250,
   released = false,
   practice = 0,
+  timed = false,
+  progress = 0,
+  pulse = 0,
   onTrace,
   active = false,
 }: {
@@ -33,6 +46,9 @@ export function PassageArt({
   height?: number;
   released?: boolean;
   practice?: number;
+  timed?: boolean;
+  progress?: number;
+  pulse?: number;
   onTrace?: (event: Trace) => void;
   active?: boolean;
 }) {
@@ -49,6 +65,10 @@ export function PassageArt({
       motion={!reduced && active}
       released={released}
       practice={practice}
+      timedWorld={timed}
+      worldProgress={progress}
+      worldStill={reduced}
+      pulse={pulse}
       interactive={!!onTrace}
       onTrace={onTrace}
     />

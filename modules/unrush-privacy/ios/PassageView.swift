@@ -2,8 +2,44 @@ import ExpoModulesCore
 import UIKit
 
 // All coordinates are local to the artwork. Nothing is captured to disk.
+private final class PrismGestures: NSObject, UIGestureRecognizerDelegate {
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+    shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+    gestureRecognizer.view === otherGestureRecognizer.view
+  }
+}
 final class PassageView: ExpoView {
+  private let prismGestures = PrismGestures()
+  var timedWorld = false { didSet { world.timed = timedWorld; setNeedsDisplay() } }
   let onTrace = EventDispatcher()
+  let world = MomentWorld()
+  private var worldID: String? { scene.hasPrefix("world:") ? String(scene.dropFirst(6)) : nil }
+  var worldProgress = 0.0 {
+    didSet {
+      world.progress = worldProgress
+      setNeedsDisplay()
+    }
+  }
+  var worldStill = false {
+    didSet {
+      world.still = worldStill
+      setNeedsDisplay()
+    }
+  }
+  var pulse = 0 {
+    didSet {
+      if let id = worldID, pulse > 0, pulse != oldValue {
+        world.pulse(id, pulse)
+        setNeedsDisplay()
+      }
+    }
+  }
+  private lazy var pinch = UIPinchGestureRecognizer(target: self, action: #selector(focusLight(_:)))
+  @objc private func focusLight(_ gesture: UIPinchGestureRecognizer) {
+    if gesture.state == .began { gesture.scale = 1 - world.focus * 0.7 }
+    world.focus = min(1, max(0, (1 - gesture.scale) / 0.7))
+    setNeedsDisplay()
+  }
   @objc private func track(_ gesture: UILongPressGestureRecognizer) {
     guard bounds.width > 0, bounds.height > 0 else { return }
     let point = gesture.location(in: self)
@@ -16,6 +52,12 @@ final class PassageView: ExpoView {
     case .ended: phase = "end"
     default: phase = "cancel"
     }
+    if let id = worldID {
+      world.touch(id, world.local(point, bounds), phase)
+      setNeedsDisplay()
+      onTrace(["phase": phase, "x": x, "y": y, "orb": world.picked, "near": world.chord])
+      return
+    }
     touchX = phase == "end" || phase == "cancel" ? -1 : x
     touchY = y
     onTrace(["phase": phase, "x": x, "y": y])
@@ -26,7 +68,12 @@ final class PassageView: ExpoView {
   private var time: CGFloat = 0
   private var strokes: [[[Int]]] = []
   var practice = 0 { didSet { setNeedsDisplay() } }
-  var scene = "" { didSet { setNeedsDisplay() } }
+  var scene = "" {
+    didSet {
+      pinch.isEnabled = scene == "world:light"
+      refresh()
+    }
+  }
   var words = "" { didSet { setNeedsDisplay() } }
   var touchX = -1.0 { didSet { setNeedsDisplay() } }
   var touchY = -1.0 { didSet { setNeedsDisplay() } }
@@ -54,6 +101,9 @@ final class PassageView: ExpoView {
     gesture.minimumPressDuration = 0
     gesture.allowableMovement = .greatestFiniteMagnitude
     addGestureRecognizer(gesture)
+    pinch.isEnabled = false
+    pinch.delegate = prismGestures
+    addGestureRecognizer(pinch)
   }
 
   override func didMoveToWindow() {
@@ -66,7 +116,21 @@ final class PassageView: ExpoView {
     clock = nil
     time = released ? 1 : 0
     defer { setNeedsDisplay() }
-    guard motion, window != nil, released, !UIAccessibility.isReduceMotionEnabled else { return }
+    guard motion, window != nil, !UIAccessibility.isReduceMotionEnabled else { return }
+    if worldID != nil {
+      let tick = Timer(timeInterval: 1.0 / 24, repeats: true) { [weak self] timer in
+        guard let self else {
+          timer.invalidate()
+          return
+        }
+        self.world.elapsed += 1.0 / 24
+        self.setNeedsDisplay()
+      }
+      clock = tick
+      RunLoop.main.add(tick, forMode: .common)
+      return
+    }
+    guard released else { return }
     let tick = Timer(timeInterval: 1.0 / 40, repeats: true) { [weak self] timer in
       guard let self else {
         timer.invalidate()
@@ -134,6 +198,10 @@ final class PassageView: ExpoView {
   override func draw(_ rect: CGRect) {
     guard let c = UIGraphicsGetCurrentContext(), bounds.width > 0, bounds.height > 0 else { return }
     c.clear(bounds)
+    if worldID != nil || scene.hasPrefix("object:") {
+      world.draw(c, bounds, scene)
+      return
+    }
     if scene == "ink" {
       c.setShadow(offset: .zero, blur: 6, color: gold.cgColor)
       trace(bounds, color: pearl, width: 2.5)

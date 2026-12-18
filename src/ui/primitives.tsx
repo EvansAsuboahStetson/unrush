@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
 export function Screen({
   title,
   displayTitle,
+  leadingControl,
   brand = false,
   back,
   exit,
@@ -126,6 +127,7 @@ export function Screen({
 }: {
   title: string;
   displayTitle?: string;
+  leadingControl?: ReactNode;
   brand?: boolean;
   back?: () => void;
   exit?: () => void;
@@ -167,15 +169,16 @@ export function Screen({
   }, [title, focus]);
   const controls = (back || exit || help || showBrand) && (
     <View style={[styles.bar, exit && styles.fixedBar]}>
-      {back ? (
-        <Button label="Back" quiet onPress={back} />
-      ) : showBrand ? (
-        <Text style={[styles.brand, compactType && { fontSize: 20 }, { color: colors.text }]}>
-          unrush.
-        </Text>
-      ) : (
-        <View />
-      )}
+      {leadingControl ??
+        (back ? (
+          <Button label="Back" quiet onPress={back} />
+        ) : showBrand ? (
+          <Text style={[styles.brand, compactType && { fontSize: 20 }, { color: colors.text }]}>
+            unrush.
+          </Text>
+        ) : (
+          <View />
+        ))}
       {(brand || audio.music) && (
         <Pressable
           accessibilityRole="button"

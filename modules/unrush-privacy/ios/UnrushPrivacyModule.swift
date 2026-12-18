@@ -10,9 +10,9 @@ public final class UnrushPrivacyModule: Module {
     Name("UnrushPrivacy")
 
     AsyncFunction("configureSound") {
-      (phase: String, weather: String, music: Bool, ink: Bool, promise: Promise) in
+      (phase: String, weather: String, music: Bool, ink: Bool, world: String, promise: Promise) in
       do {
-        try self.audio.configure(phase, weather, music, ink) { status in
+        try self.audio.configure(phase, weather, music, ink, world) { status in
           if status == "stopped" {
             promise.reject("PLAYBACK_FAILED", "Audio could not start.")
           } else {
@@ -32,6 +32,10 @@ public final class UnrushPrivacyModule: Module {
     }.runOnQueue(.main)
 
     View(PassageView.self) {
+      Prop("timedWorld") { (view, value: Bool) in view.timedWorld = value }
+      Prop("worldProgress") { (view, value: Double) in view.worldProgress = value }
+      Prop("worldStill") { (view, value: Bool) in view.worldStill = value }
+      Prop("pulse") { (view, value: Int) in view.pulse = value }
       Prop("scene") { (view, value: String) in view.scene = value }
       Prop("words") { (view, value: String) in view.words = value }
       Prop("ink") { (view, value: String) in view.ink = value }

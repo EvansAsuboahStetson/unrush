@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { createElapsedClock } from '../../src/platform/runtime';
 import { SlowView } from '../../src/features/slow';
 import { useApp } from '../../src/providers/AppProvider';
-import { finishExercise, goBack, openHelp } from '../../src/ui/route';
+import { finishExercise, returnHome, openHelp } from '../../src/ui/route';
 
 export default function Slow() {
   const { invitation } = useLocalSearchParams<{ invitation?: string }>();
@@ -17,7 +17,10 @@ export default function Slow() {
       now={now}
       active={app.active}
       help={openHelp}
-      back={goBack}
+      back={() => {
+        app.endSession();
+        returnHome();
+      }}
       finish={finishExercise}
     />
   );

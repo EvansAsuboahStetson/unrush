@@ -54,7 +54,7 @@ function Routes() {
                 name="experience/perspective"
                 options={{ fullScreenGestureEnabled: false }}
               />
-              <Stack.Screen name="experience/slow" />
+              <Stack.Screen name="experience/slow" options={{ fullScreenGestureEnabled: false }} />
               <Stack.Screen name="experience/enough" />
               <Stack.Screen name="finish" />
               <Stack.Screen name="experience/waiting" />
