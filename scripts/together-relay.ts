@@ -113,6 +113,10 @@ export function relay(db: DatabaseSync, now = Date.now) {
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'application/json');
+    if (req.method === 'GET' && req.url === '/health') {
+      res.end('{"ok":true}');
+      return;
+    }
     try {
       requireValue(
         req.method === 'POST' &&
@@ -149,5 +153,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   process.umask(0o077);
   const path = process.env.UNRUSH_CIRCLE_DB;
   requireValue(path);
-  relay(new DatabaseSync(path)).listen(Number(process.env.PORT ?? 8787), '127.0.0.1');
+  const hosted = !!process.env.RAILWAY_SERVICE_ID;
+  if (hosted)
+    requireValue(
+      process.env.RAILWAY_VOLUME_MOUNT_PATH === '/data' && path === '/data/circles.sqlite',
+    );
+  const db = new DatabaseSync(path);
+  const server = relay(db);
+  server.listen(Number(process.env.PORT ?? 8787), hosted ? '0.0.0.0' : '127.0.0.1');
+  process.once('SIGTERM', () => server.close(() => db.close()));
 }

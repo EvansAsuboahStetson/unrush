@@ -19,6 +19,9 @@ async function post(op: string, token = '', data: Record<string, string> = {}) {
   return await res.json();
 }
 try {
+  const health = await fetch('http://127.0.0.1:' + port + '/health');
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { ok: true });
   const a = await post('create');
   const { code } = await post('code', a.token);
   const b = await post('join', '', { code });
