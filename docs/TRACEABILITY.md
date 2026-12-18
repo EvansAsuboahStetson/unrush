@@ -31,3 +31,11 @@ Host tests exercise deterministic behavior, native SQL statements against an in-
 |---|---|---|---|
 | R02, R07, R13, R16 · Shared local sky and timed moon | `app/_layout.tsx`, `src/domain/sky.ts`, `src/ui/dream.tsx`, `src/features/slow.tsx` | `sky.test.ts` checks local boundaries, pause, resume, completion and untimed. `sky.test.tsx` checks refresh and static motion. | Physical-device interaction and contrast review |
 | R10, R12, R13, R16 · Optional offline weather | `src/ui/atmosphere.tsx`, `src/features/settings.tsx` | `sky.test.tsx` checks selection, restart, focus, foreground and reduced motion. `.maestro/sky.yaml` exercises both effects and Clear. | On-device accessibility and network capture |
+
+## Set something down
+
+| Requirement | Implementation | Verification | Remaining gate |
+|---|---|---|---|
+| R04, R05, R11 · Explicit boat storage | `passage.tsx`, `thought-editor.tsx`, `ink.ts`, encrypted schema 2 and [ADR 0004](adr/0004-set-something-down.md) | `ink.test.ts`, `repository.test.ts`, `passage.test.tsx`, `.maestro/boat.yaml` cover validation, migration, explicit confirmation, retry, reopening and deletion | Physical-device backup and lock behavior |
+| R09, R13, R18 · Temporary expression and accessible release | `waiting.tsx`, `passage.tsx`, `PassageView.swift` | `passage.test.tsx`, `.maestro/passages.yaml`, `.maestro/passage-privacy.yaml`, `.maestro/passages-reduced-motion.yaml` | Physical touch, VoiceOver and app switcher review |
+| R19 · Bundled scene copy | `experiences.en.json`, `validate.ts` | Draft 3 structural validation | Expert content review |

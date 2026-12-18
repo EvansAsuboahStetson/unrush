@@ -2,6 +2,14 @@
 
 A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The bundled sky and moon artwork is based on a fictional lake scene. The app has no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
 
+## Set something down
+
+From Home or check-in, pick Stone, Knot, Rain, Lantern or Paper boat. Write and Draw are optional and can be combined. Use a gesture or the equivalent button. The release returns directly to Home without asking for a rating. The system and in-app motion settings both skip animation. Exit and backgrounding discard unsaved work.
+
+A boat can always sail without saving. To keep words or a drawing, choose **Keep in Waiting Room**, review the contents and optional revisit time, then **Save thought**. A drawing alone appears as “Drawing”. The original is shown on its Waiting Room detail screen. Sketches are viewable there and removed with their thought. The editor can change the text and date. A sketch is limited to 64 strokes and 1,200 points. The artwork shows a short inscription while the confirmation editor shows the full text. See [ADR 0004](docs/adr/0004-set-something-down.md) for the encrypted schema upgrade.
+
+The artwork uses UIKit and Core Graphics in the local Expo module. After updating this native module, run `(cd ios && pod install --no-repo-update)` and rebuild the app. A JavaScript refresh alone cannot register the new view.
+
 ## Sky and motion
 
 All screens share a lake backdrop. The device clock sets dawn at 05:00, daylight at 08:00, dusk at 17:00 and night at 20:00 in local time. Dawn blends daylight and dusk artwork. The foreground clock is checked every 30 seconds and again on return. These are artistic time bands, independent of sunrise, location, weather services and check-in answers.
@@ -62,10 +70,16 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-background.yam
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/waiting.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/sky.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/slow.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passages.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passages-reduced-motion.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/boat.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passage-privacy.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 ```
 
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
+
+Set something down (draft 3) passed all 56 host tests, lint, formatting, strict typechecking and structural content validation. Simulator and physical iPhone Release builds succeeded. On iOS 27.2 simulator the six flows for passages, sketch boats, background clearing, reduced motion, existing Waiting Room operations and wipe passed. Unkeyed database access was rejected. The signed development build installed and launched on an iPhone 17 Pro. Physical gestures, VoiceOver and runtime network capture remain unverified. Expert review still blocks release.
 
 The living sky revision passed 45 tests across 13 suites, formatting, lint, strict typecheck and structural content validation. Both simulator and device Release builds of Unrush Dev succeeded. On the isolated iOS 27.2 simulator, the sky flow passed for Rain, timer controls, Mist, a no-writing reflection and Clear. After correcting the moon glow, Home and timer screenshots, reduced-motion navigation, core and wipe flows passed. Unkeyed SQLite access was rejected before wiping. The signed build installed and launched on an iPhone 17 Pro. Physical touch, VoiceOver, airplane mode and runtime network capture remain unverified. The release content check continues to block on expert review.
 
@@ -84,7 +98,7 @@ src/features/            Native screen flows and shared thought editor
 src/providers/           Settings, foreground lifecycle and volatile session
 src/storage/             Serialized SQLCipher repository, migration and Keychain
 src/ui/                  Accessible components, tokens, shared copy and navigation
-modules/unrush-privacy/  Swift scene cover and protected storage directory
+modules/unrush-privacy/  Swift scene cover, protected storage directory and drawing view
 plugins/                 Simulator-only Keychain build configuration
 content/ and contracts/  Canonical versioned prompts and TypeScript interfaces
 __tests__/ and .maestro/ Host tests and local simulator flows
