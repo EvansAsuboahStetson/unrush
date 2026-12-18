@@ -9,6 +9,15 @@ public final class UnrushPrivacyModule: Module {
   public func definition() -> ModuleDefinition {
     Name("UnrushPrivacy")
 
+    AsyncFunction("circleRequest") { (origin: String, token: String, payload: String, promise: Promise) in
+      CircleTransport().send(origin, token, payload, promise)
+    }
+    #if targetEnvironment(simulator)
+      Constant("circleLocal") { true }
+    #else
+      Constant("circleLocal") { false }
+    #endif
+
     AsyncFunction("configureSound") {
       (phase: String, weather: String, music: Bool, ink: Bool, world: String, promise: Promise) in
       do {
@@ -189,5 +198,41 @@ private final class SceneCover {
 
   deinit {
     if let observation { NotificationCenter.default.removeObserver(observation) }
+  }
+}
+
+private final class CircleTransport: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+  func urlSession(
+    _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void
+  ) { completionHandler(nil) }
+
+  func send(_ origin: String, _ token: String, _ command: String, _ promise: Promise) {
+    var allowed = origin.hasPrefix("https://")
+    #if targetEnvironment(simulator)
+      allowed = allowed || origin == "http://127.0.0.1:8787"
+    #endif
+    guard allowed, Bundle.main.bundleIdentifier == "com.unrush.app.dev",
+      let url = URL(string: origin + "/circle"), url.host != nil, url.path == "/circle",
+      url.user == nil, url.password == nil, url.query == nil, url.fragment == nil
+    else { promise.reject("INVALID", "Check the circle address."); return }
+    let config = URLSessionConfiguration.ephemeral
+    config.urlCache = nil
+    config.httpCookieStorage = nil
+    config.urlCredentialStorage = nil
+    config.timeoutIntervalForResource = 8
+    let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
+    var request = URLRequest(url: url)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    if !token.isEmpty { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+    request.httpBody = Data(command.utf8)
+    session.dataTask(with: request) { data, response, _ in
+      guard (response as? HTTPURLResponse)?.statusCode == 200, let data,
+        data.count < 16384, let result = String(data: data, encoding: .utf8)
+      else { promise.reject("UNAVAILABLE", "Circle unavailable."); return }
+      promise.resolve(result)
+    }.resume()
+    session.finishTasksAndInvalidate()
   }
 }

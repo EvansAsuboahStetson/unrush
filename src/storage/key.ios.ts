@@ -12,7 +12,14 @@ function options(): SecureStore.SecureStoreOptions {
   };
 }
 export const getKey = () => SecureStore.getItemAsync(key, options());
-export const removeKey = () => SecureStore.deleteItemAsync(key, options());
+const circleKey = 'quiet-circle';
+export const readCircle = () => SecureStore.getItemAsync(circleKey, options());
+export const saveCircle = (value: string) => SecureStore.setItemAsync(circleKey, value, options());
+export const clearCircle = () => SecureStore.deleteItemAsync(circleKey, options());
+export const removeKey = async () => {
+  await clearCircle();
+  await SecureStore.deleteItemAsync(key, options());
+};
 export async function rotateKey() {
   const bytes = await getRandomBytesAsync(32);
   const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');

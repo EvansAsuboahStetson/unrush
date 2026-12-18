@@ -50,8 +50,8 @@ export function SettingsView({
       <AtmospherePicker />
       <Section>Local storage</Section>
       <Copy>
-        Saved thoughts, private ratings and settings are encrypted on this device. There is no
-        account or sync.
+        Saved thoughts, private ratings and settings are encrypted on this device. These stay
+        outside circles.
       </Copy>
       <Section>Accessibility</Section>
       <Copy>

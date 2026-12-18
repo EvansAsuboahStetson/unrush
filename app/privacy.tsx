@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { router, useIsFocused } from 'expo-router';
 import { Copy, Screen, Section } from '../src/ui/primitives';
 
@@ -16,11 +17,27 @@ export default function Privacy() {
       <Section>On this device</Section>
       <Copy>
         Unrush keeps saved thoughts, privately saved rating pairs, adult assent and settings in
-        encrypted storage on your device. There is no account or sync. Mood selections and
+        encrypted storage on your device. These stay outside circles. Mood selections and
         Perspective reflections are session-only. In Set something down, words and drawings
         disappear when you leave or background the app unless you explicitly save them with the
         paper boat.
       </Copy>
+      {Constants.expoConfig?.ios?.bundleIdentifier === 'com.unrush.app.dev' && (
+        <>
+          <Section>Quiet Together pilot</Section>
+          <Copy>
+            Practice stays on this phone. A live circle connects to your chosen operator while open.
+            They can see your network address, circle actions and any name you reveal. Other members
+            can recognize you. A chosen name is visible to one partner during an Eclipse and can be
+            copied. Exit requests closure. If disconnected, the moment expires within three minutes.
+          </Copy>
+          <Copy>
+            Leave a circle before deleting local data to remove your star, objects and connections
+            on the server. Local deletion only forgets your access key. Circles expire after 30 days
+            without changes. Reports keep anonymous member references for up to seven days.
+          </Copy>
+        </>
+      )}
       <Section>Deletion and access</Section>
       <Copy>
         Delete a thought in the Waiting Room or delete all local data in Settings. Encryption

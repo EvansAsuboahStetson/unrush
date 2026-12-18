@@ -1,3 +1,4 @@
+import { validSky } from '../../src/domain/circle-client';
 import { circle, addStar, change, view, type Action } from '../../src/domain/together';
 function setup() {
   const c = circle();
@@ -52,4 +53,36 @@ test('shared planting, block and leave respect membership and erase edges', () =
   send('a', { op: 'leave' });
   expect(peer('c', 'a')).toBeUndefined();
   expect(() => view(c, 'a', 100)).toThrow();
+});
+
+test('Eclipse expiry, foreground exit and hiding remove a chosen name without breaking a thread', () => {
+  const { send, peer, connect } = setup();
+  connect();
+  send('a', { op: 'invite', to: 'b' });
+  send('b', { op: 'accept', to: 'a' });
+  send('b', { op: 'reveal', to: 'a', name: 'Lily' });
+  send('b', { op: 'hide', to: 'a' });
+  expect(peer('a', 'b')?.name).toBeUndefined();
+  send('b', { op: 'reveal', to: 'a', name: 'Lily' });
+  send('a', { op: 'rest' });
+  expect(peer('a', 'b')).toMatchObject({ thread: true, phase: 'idle', name: undefined });
+  send('a', { op: 'invite', to: 'b' });
+  send('b', { op: 'accept', to: 'a' });
+  send('b', { op: 'reveal', to: 'a', name: 'Lily' });
+  expect(peer('a', 'b', 181000)).toMatchObject({ phase: 'idle', name: undefined });
+});
+test('unauthorized unlink cannot erase a private choice', () => {
+  const { send, peer } = setup();
+  send('a', { op: 'choose', to: 'b' });
+  expect(() => send('b', { op: 'unlink', to: 'a' })).toThrow();
+  expect(peer('a', 'b')?.chosen).toBe(true);
+});
+
+test('untrusted relays cannot inject a name outside an active pair or supply unknown scene data', () => {
+  const { c } = setup();
+  const result = view(c, 'a', 100);
+  expect(validSky(result)).toBe(true);
+  expect(validSky({ ...result, peers: [{ ...result.peers[0], name: 'Example' }] })).toBe(false);
+  expect(validSky({ ...result, peers: [null] })).toBe(false);
+  expect(validSky({ ...result, gift: 'Other' })).toBe(false);
 });

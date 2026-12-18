@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { AppProvider, useApp } from '../src/providers/AppProvider';
 import { ReduceMotion } from '../src/ui/motion';
@@ -8,6 +9,7 @@ import { SkyProvider, useSky } from '../src/ui/atmosphere';
 import { DreamTheme } from '../src/ui/dream';
 import { useColors } from '../src/ui/primitives';
 
+const pilot = Constants.expoConfig?.ios?.bundleIdentifier === 'com.unrush.app.dev';
 const adapter = requireNativeModule<AudioAdapter>('UnrushPrivacy');
 function Music({ children }: { children: ReactNode }) {
   const { phase, weather, active } = useSky();
@@ -48,6 +50,9 @@ function Routes() {
             </Stack.Protected>
             <Stack.Protected guard={accepted}>
               <Stack.Screen name="home" />
+              <Stack.Protected guard={pilot}>
+                <Stack.Screen name="together" options={{ gestureEnabled: false }} />
+              </Stack.Protected>
               <Stack.Screen name="settings" />
               <Stack.Screen name="check-in" />
               <Stack.Screen

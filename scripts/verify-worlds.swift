@@ -28,6 +28,21 @@ import UIKit
       world.pulse(id, 1)
       precondition(frame() != frozen, "No button feedback in " + id)
     }
+    for scene in ["island.01.12", "waiting.00.10", "thread.00.10", "eclipse.00.10"] {
+      let world = MomentWorld()
+      func render() -> Data {
+        renderer.pngData { image in world.draw(image.cgContext, rect, "world:quiet." + scene) }
+      }
+      let start = render()
+      precondition(scenes.insert(start).inserted)
+      world.elapsed = 3
+      precondition(start != render())
+      world.still = true
+      let frozen = render()
+      world.elapsed = 10
+      precondition(frozen == render())
+    }
+    print("Verified the island, separated stars, golden thread and eclipse with motion on and off.")
     let orchestra = MomentWorld()
     orchestra.touch("sounds", orchestra.orbs[0], "begin")
     orchestra.touch("sounds", orchestra.orbs[1], "move")

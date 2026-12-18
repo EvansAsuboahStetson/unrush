@@ -73,6 +73,12 @@ export function validateContent(raw: unknown, release = false): string[] {
     )
   )
     errors.push('Invalid invitations.');
+  if (
+    !['welcome', 'world', 'thread', 'linked', 'eclipse', 'reveal'].every((k) =>
+      nonempty(object(data.together)[k]),
+    )
+  )
+    errors.push('Invalid circle copy.');
   const waiting = object(data.waiting);
   const scenes = object(waiting.scenes);
   if (

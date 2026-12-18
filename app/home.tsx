@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback } from 'react';
 import { HomeView } from '../src/features/shell';
@@ -16,9 +17,11 @@ export default function Home() {
   return (
     <HomeView
       focused={focused}
+      together={Constants.expoConfig?.ios?.bundleIdentifier === 'com.unrush.app.dev'}
       ephemeral={app.status === 'unavailable'}
       open={(destination) => {
         if (
+          destination === 'together' ||
           destination === 'help' ||
           destination === 'waiting-room' ||
           destination === 'check-in' ||

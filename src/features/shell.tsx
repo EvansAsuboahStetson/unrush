@@ -34,7 +34,7 @@ export function WelcomeView({
       <Moon />
       <Copy>{wellness}</Copy>
       <Copy>
-        Saved thoughts and settings stay encrypted on this device. There is no account or sync.
+        Saved thoughts and settings stay encrypted on this device. These stay outside circles.
       </Copy>
       {ephemeral && (
         <Copy>
@@ -65,17 +65,19 @@ export function WelcomeView({
     </Screen>
   );
 }
-export type Destination = 'check-in' | 'waiting-room' | 'settings' | 'help';
+export type Destination = 'together' | 'check-in' | 'waiting-room' | 'settings' | 'help';
 export function HomeView({
   choose,
   open,
   ephemeral = false,
   focused = true,
+  together = false,
 }: {
   choose: (value: Experience) => void;
   open: (value: Destination) => void;
   ephemeral?: boolean;
   focused?: boolean;
+  together?: boolean;
 }) {
   const { width, fontScale } = useWindowDimensions();
   const columns = width >= 360 && fontScale <= 1.3;
@@ -99,6 +101,7 @@ export function HomeView({
           </View>
         ))}
       </View>
+      {together && <Button centered label="Quiet Together" onPress={() => open('together')} />}
       <View style={styles.links}>
         <Button label="My waiting room" quiet onPress={() => open('waiting-room')} />
         <Button label="Settings" quiet onPress={() => open('settings')} />

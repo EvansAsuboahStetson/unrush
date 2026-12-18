@@ -155,13 +155,17 @@ final class MomentWorld {
     }
     c.saveGState()
     if !mini { c.translateBy(x: 0, y: 3 * sin(t * 0.9)) }
-    switch id {
-    case "warm-drink": cup(c, p, t)
-    case "sky": clouds(c, p, t)
-    case "texture": garden(c, p, t, mini)
-    case "sounds": orchestra(c, p, t)
-    case "light": prism(c, p, t)
-    default: forest(c, p, t, mini)
+    if id.hasPrefix("quiet.") {
+      together(c, id, t)
+    } else {
+      switch id {
+      case "warm-drink": cup(c, p, t)
+      case "sky": clouds(c, p, t)
+      case "texture": garden(c, p, t, mini)
+      case "sounds": orchestra(c, p, t)
+      case "light": prism(c, p, t)
+      default: forest(c, p, t, mini)
+      }
     }
     c.restoreGState()
     if !mini {
@@ -416,5 +420,131 @@ final class MomentWorld {
     glow(c, 0, 76, 41, gold.withAlphaComponent(0.84))
     oval(0, 76, 7, 12, ivory)
     if p < 0.15 && !mini { star(0, 54, 8, gold) }
+  }
+  // Only palette indices and chosen objects reach the canvas. No member identifiers or names.
+  private func together(_ c: CGContext, _ id: String, _ t: CGFloat) {
+    let fields = id.split(separator: ".").map(String.init)
+    guard fields.count >= 3 else { return }
+    let kind = fields[1]
+    let members = fields.dropFirst(2).map { Array($0.utf8) }
+    func tint(_ data: [UInt8]) -> UIColor { palette[Int(data.first ?? 0) % 6] }
+    func sphere(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ color: UIColor) {
+      glow(c, x, y, r * 3.5, color.withAlphaComponent(0.55))
+      oval(x, y, r, r, dark)
+      oval(x, y, r, r, color.withAlphaComponent(0.32))
+      oval(x, y, r, r, color, 1.3)
+      glow(c, x - r * 0.28, y - r * 0.25, r * 0.95, color)
+      star(x - r * 0.24, y - r * 0.29, r * 0.4, ivory)
+      oval(x, y, r * 1.6, r * 0.33, color.withAlphaComponent(0.63), 0.7)
+    }
+    if kind == "eclipse" {
+      let u = still ? 1 : min(1, t / 2.5)
+      let separation = 12 + 64 * (1 + cos(u * .pi)) * 0.5
+      let first = tint(members[0])
+      let second = tint(members.last ?? [])
+      glow(c, 0, 0, 149, gold.withAlphaComponent(0.75))
+      for i in 0..<124 {
+        let a = CGFloat(i) * 2.4 + t * 0.07
+        let r = 52 + CGFloat((i * 67) % 64) + 6 * sin(t + a)
+        let p = CGPoint(x: cos(a) * r, y: sin(a) * r)
+        path([p, CGPoint(x: p.x * 1.17, y: p.y * 1.17)], ivory.withAlphaComponent(0.24), 0.8)
+      }
+      oval(-separation, 0, 52, 52, first)
+      glow(c, -separation, 0, 75, ivory)
+      oval(separation, 0, 53, 53, dark)
+      oval(separation, 0, 53, 53, second, 1.5)
+      star(0, -51, 11 + 2 * sin(t), ivory)
+      for i in 0..<4 {
+        let r = 80 + CGFloat(i) * 15
+        oval(0, 0, r, r, gold.withAlphaComponent(0.26), 0.6)
+      }
+      return
+    }
+    if kind == "thread" || kind == "waiting" {
+      let linked = kind == "thread"
+      for side in [-1.0, 1.0] {
+        let x = CGFloat(side) * 91
+        let y = CGFloat(side) * (-18 + 6 * sin(t))
+        sphere(x, y, 23, tint(side < 0 ? members[0] : members.last ?? []))
+      }
+      for strand in 0..<3 {
+        var line: [CGPoint] = []
+        let end = still ? 80 : Int(min(1, t / 1.45) * 80)
+        for n in 0...end {
+          let u = CGFloat(n) / 80
+          let y =
+            (2 * u - 1) * (-18 + 6 * sin(t)) + sin(u * .pi)
+            * (20 * sin(t * 0.8 + CGFloat(strand) * 0.35 + u * 4))
+          let x = -91 + 182 * u
+          line.append(CGPoint(x: x, y: y))
+          if linked && (n + strand * 7) % 18 == 0 { star(x, y, 3, gold) }
+        }
+        if linked {
+          path(line, gold.withAlphaComponent(0.16), 6)
+          path(line, ivory.withAlphaComponent(0.84), 0.9)
+        }
+      }
+      return
+    }
+    let lift = 4 * sin(t * 0.65)
+    c.translateBy(x: 0, y: lift)
+    glow(c, 0, 29, 140, mint.withAlphaComponent(0.26))
+    for i in 0..<24 {
+      let x = CGFloat(i) * 10 - 115
+      let depth = 23 + (1 - abs(x) / 120) * (36 + 32 * sin(CGFloat(i) * 5))
+      path(
+        [CGPoint(x: x - 9, y: 21), CGPoint(x: x + 7, y: 22), CGPoint(x: x * 0.68, y: depth + 24)],
+        (i % 2 == 0 ? dark : sky.withAlphaComponent(0.23)), 1, true)
+    }
+    oval(0, 20, 122, 25, dark)
+    oval(0, 20, 122, 25, mint.withAlphaComponent(0.34))
+    oval(0, 20, 122, 25, mint, 1.2)
+    for i in 0..<8 {
+      oval(0, 20, CGFloat(110 - i * 10), CGFloat(22 - i * 2), sky.withAlphaComponent(0.25), 0.7)
+    }
+    for k in 0..<46 {
+      let f = CGFloat(k)
+      let x = sin(f * 6.5) * 98
+      let y = 22 + cos(f * 1.3) * 10
+      let h = 6 + CGFloat(k % 9)
+      path(
+        [CGPoint(x: x, y: y), CGPoint(x: x + 3 * sin(t + f), y: y - h)],
+        mint.withAlphaComponent(0.7), 1)
+      oval(x + 3 * sin(t + f), y - h, 1, 1, ivory)
+    }
+    for (i, data) in members.enumerated() {
+      let count = CGFloat(members.count)
+      let a = (CGFloat(i) + 0.5) / count
+      let x = (a - 0.5) * 238
+      let y = -42 - 38 * sin(a * .pi) + 5 * sin(t + CGFloat(i))
+      sphere(x, y, count > 4 ? 11 : 15, tint(data))
+      if data.count < 2 || data[1] == 48 { continue }
+      let h = 5 + 7 * sin(t * 0.6 + CGFloat(i))
+      switch data[1] {
+      case 49:
+        glow(c, x, h - 18, 28, gold)
+        oval(x, h - 18, 8, 11, gold)
+        oval(x, h - 18, 3, 7, ivory)
+        oval(x, h - 29, 5, 2, dark)
+        oval(x, h - 7, 5, 2, dark)
+      case 50:
+        path([CGPoint(x: x, y: 22), CGPoint(x: x, y: -10)], mint, 1.5)
+        for j in 0..<7 {
+          let angle = CGFloat(j) * 0.8976
+          oval(x + cos(angle) * 6, -10 + sin(angle) * 6, 4, 4, rose)
+        }
+        oval(x, -10, 4, 4, ivory)
+      default:
+        glow(c, x, 10, 26, lilac)
+        path(
+          [
+            CGPoint(x: x, y: -5), CGPoint(x: x + 10, y: 12), CGPoint(x: x, y: 23),
+            CGPoint(x: x - 10, y: 12),
+          ], ivory, 1, true)
+      }
+    }
+    for i in 0..<6 {
+      oval(0, 111 + CGFloat(i) * 3, 40 + CGFloat(i) * 13, 3, sky.withAlphaComponent(0.3), 0.6)
+    }
   }
 }

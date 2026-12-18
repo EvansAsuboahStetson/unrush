@@ -3,12 +3,12 @@ import { once } from 'node:events';
 import { relay } from './together-relay.ts';
 import { DatabaseSync } from 'node:sqlite';
 const db = new DatabaseSync(':memory:');
-const server = relay(db);
+let server = relay(db);
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const address = server.address();
 assert(address && typeof address !== 'string');
-const port = address.port;
+let port = address.port;
 async function post(op: string, token = '', data: Record<string, string> = {}) {
   const res = await fetch('http://127.0.0.1:' + port + '/circle', {
     method: 'POST',
@@ -35,14 +35,31 @@ try {
   await post('accept', b.token, { to: aid });
   await post('reveal', a.token, { to: bid, name: 'Sample' });
   assert.equal((await post('read', b.token)).sky.peers[0].name, 'Sample');
-  const disk = JSON.stringify(db.prepare('select * from circles').all());
+  await post('plant', a.token, { gift: 'Flower' });
+  const disk = JSON.stringify(
+    ['circles', 'tickets', 'reports', 'access'].map((table) =>
+      db.prepare('select * from ' + table).all(),
+    ),
+  );
   for (const secret of [a.token, b.token, 'Sample', code]) assert(!disk.includes(secret));
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+  server = relay(db);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const nextAddress = server.address();
+  assert(nextAddress && typeof nextAddress !== 'string');
+  port = nextAddress.port;
+  const after = (await post('read', b.token)).sky.peers[0];
+  assert.equal(after.gift, 'Flower');
+  assert.equal(after.thread, true);
+  assert.equal(after.phase, 'idle');
+  assert.equal(after.name, undefined);
   await post('report', b.token, { to: aid });
   assert.equal((await post('read', a.token)).sky.peers.length, 0);
   await post('leave', b.token);
   await assert.rejects(post('read', b.token));
   console.log(
-    'Verified isolated circles, single-use invitations, reciprocal choices, private disclosure, block, report and deletion.',
+    'Verified isolated circles, single-use invitations, reciprocal choices, private disclosure, restart, block, report and deletion.',
   );
 } finally {
   server.close();

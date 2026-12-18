@@ -1,8 +1,16 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.5",
+  "contentVersion": "1.0.0-draft.6",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
+  "together": {
+    "welcome": "Sit together without giving a name. A thread appears only when you both choose it.",
+    "world": "Leave a light for your circle. You can change it or take it back.",
+    "thread": "Choose this star privately. They’ll only know if they choose you too.",
+    "linked": "You both chose to meet again. Either of you can let the thread go.",
+    "eclipse": "Three quiet minutes together. Touch the sky to send a glow, or simply stay.",
+    "reveal": "Only this person will see the name in this Eclipse. They could remember it or take a screenshot. You can stay a star."
+  },
   "recommendationReasons": {
     "rushed": "Giving one thought a time of its own may make space for this moment.",
     "overthinking": "You can choose when to return to one unfinished thought.",
