@@ -28,6 +28,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import Feather from '@expo/vector-icons/Feather';
+import { useMusic } from './music';
 const light = {
   background: '#F5F1E8',
   surface: '#FCF9F1',
@@ -137,6 +139,7 @@ export function Screen({
   focus?: boolean;
 }) {
   const colors = useColors();
+  const audio = useMusic();
   const renderBackdrop = useContext(Backdrop);
   const compactType = useWindowDimensions().fontScale >= 2.1;
   const heading = useRef<ComponentRef<typeof Text>>(null);
@@ -173,6 +176,20 @@ export function Screen({
       ) : (
         <View />
       )}
+      {(brand || audio.music) && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={audio.music ? 'Turn music off' : 'Turn music on'}
+          style={{ height: 44, width: 44, alignItems: 'center', justifyContent: 'center' }}
+          onPress={() => audio.toggle('music')}
+        >
+          <Feather
+            name={audio.music ? 'volume-2' : 'volume-x'}
+            size={20}
+            color={audio.music ? colors.accent : colors.secondary}
+          />
+        </Pressable>
+      )}
       {help && <Button label="Help" quiet onPress={help} />}
       {exit && <Button label="Exit" quiet onPress={exit} disabled={exitDisabled} />}
     </View>
@@ -189,6 +206,7 @@ export function Screen({
           keyboardDismissMode="on-drag"
         >
           {!exit && controls}
+          {audio.error && <Copy muted>Sound is unavailable. You can continue in silence.</Copy>}
           <Text
             ref={heading}
             accessibilityRole="header"

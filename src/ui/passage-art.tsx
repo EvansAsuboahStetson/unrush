@@ -13,6 +13,7 @@ type Props = ViewProps & {
   motion: boolean;
   released: boolean;
   interactive: boolean;
+  practice: number;
   onTrace?: (event: Trace) => void;
 };
 const Canvas = requireNativeView<Props>('UnrushPrivacy');
@@ -22,6 +23,7 @@ export function PassageArt({
   words = '',
   height = 250,
   released = false,
+  practice = 0,
   onTrace,
   active = false,
 }: {
@@ -30,6 +32,7 @@ export function PassageArt({
   words?: string;
   height?: number;
   released?: boolean;
+  practice?: number;
   onTrace?: (event: Trace) => void;
   active?: boolean;
 }) {
@@ -45,6 +48,7 @@ export function PassageArt({
       words={words.trim().slice(0, 64)}
       motion={!reduced && active}
       released={released}
+      practice={practice}
       interactive={!!onTrace}
       onTrace={onTrace}
     />

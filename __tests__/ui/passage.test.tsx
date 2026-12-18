@@ -1,3 +1,4 @@
+import { MusicProvider } from '../../src/ui/music';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Passage } from '../../src/features/passage';
 jest.mock('../../src/ui/passage-art', () => ({
@@ -79,5 +80,63 @@ test('a swipe on the boat discards a written draft without opening the editor', 
   await fireEvent(art, 'trace', { nativeEvent: { phase: 'begin', x: 0.2, y: 0.5 } });
   await fireEvent(art, 'trace', { nativeEvent: { phase: 'end', x: 0.9, y: 0.5 } });
   expect(screen.getByText('Nothing was saved.')).toBeVisible();
+  expect(save).not.toHaveBeenCalled();
+});
+
+test.each(['Stone', 'Knot', 'Rain', 'Lantern', 'Paper boat'])(
+  '%s has optional questions and practice without saving',
+  async (name) => {
+    const { save } = await setup();
+    await press(name);
+    await press('Explore');
+    const question = screen.getByText(/\?$/).props.children;
+    await press('Another question');
+    expect(screen.queryByText(question)).toBeNull();
+    await press('Try it');
+    await press('Skip practice');
+    expect(screen.getByRole('button', { name: 'Choose again' })).toBeVisible();
+    expect(save).not.toHaveBeenCalled();
+  },
+);
+
+test('sketch strokes play only when enabled and send only musical parameters', async () => {
+  const adapter = {
+    configureSound: jest.fn().mockResolvedValue(undefined),
+    playTone: jest.fn().mockResolvedValue(undefined),
+    softTouch: jest.fn().mockResolvedValue(undefined),
+  };
+  let time = 0;
+  const save = jest.fn();
+  await render(
+    <MusicProvider adapter={adapter} phase="dusk" weather="Mist" active visit={1}>
+      <Passage
+        now={() => time}
+        save={save}
+        exit={jest.fn()}
+        help={jest.fn()}
+        canSave
+        allowText
+        focus
+        active
+      />
+    </MusicProvider>,
+  );
+  await press('Draw');
+  const trace = (phase: string, y: number) =>
+    fireEvent(screen.getByTestId('touch-surface'), 'trace', { nativeEvent: { phase, x: 0.5, y } });
+  await trace('begin', 1);
+  await trace('end', 1);
+  expect(adapter.playTone).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Drawing sounds' }));
+  await trace('begin', 1);
+  time = 50;
+  await trace('move', 0.8);
+  time = 200;
+  await trace('move', 0);
+  await trace('end', 0);
+  expect(adapter.playTone.mock.calls).toEqual([
+    ['ink', 0, 1.8, 0],
+    ['ink', 9, expect.closeTo(0.65), 0],
+  ]);
   expect(save).not.toHaveBeenCalled();
 });

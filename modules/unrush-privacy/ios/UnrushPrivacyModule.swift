@@ -3,10 +3,21 @@ import UIKit
 
 public final class UnrushPrivacyModule: Module {
   private let files = ProtectedFiles()
+  private let audio = Soundscape()
   private let cover = SceneCover()
 
   public func definition() -> ModuleDefinition {
     Name("UnrushPrivacy")
+
+    AsyncFunction("configureSound") { (phase: String, weather: String, music: Bool, ink: Bool) in
+      try self.audio.configure(phase, weather, music, ink)
+    }.runOnQueue(.main)
+    AsyncFunction("playTone") { (scene: String, pitch: Int, length: Double, pan: Double) in
+      self.audio.sound(scene, pitch, length, pan)
+    }.runOnQueue(.main)
+    AsyncFunction("softTouch") {
+      UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.5)
+    }.runOnQueue(.main)
 
     View(PassageView.self) {
       Prop("scene") { (view, value: String) in view.scene = value }
@@ -14,6 +25,7 @@ public final class UnrushPrivacyModule: Module {
       Prop("ink") { (view, value: String) in view.ink = value }
       Events("onTrace")
       Prop("interactive") { (view, value: Bool) in view.isUserInteractionEnabled = value }
+      Prop("practice") { (view, value: Int) in view.practice = value }
       Prop("motion") { (view, value: Bool) in view.motion = value }
       Prop("released") { (view, value: Bool) in view.released = value }
     }

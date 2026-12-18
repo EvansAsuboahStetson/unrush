@@ -25,6 +25,7 @@ final class PassageView: ExpoView {
   private var start: TimeInterval = 0
   private var time: CGFloat = 0
   private var strokes: [[[Int]]] = []
+  var practice = 0 { didSet { setNeedsDisplay() } }
   var scene = "" { didSet { setNeedsDisplay() } }
   var words = "" { didSet { setNeedsDisplay() } }
   var touchX = -1.0 { didSet { setNeedsDisplay() } }
@@ -146,9 +147,29 @@ final class PassageView: ExpoView {
     let held = motion && touchX >= 0 && !released
     let dx: CGFloat = held ? (touchX - 0.5) * 100 : 0
     let dy: CGFloat = held ? (touchY - 0.5) * 85 : 0
+    let step = CGFloat(practice)
     let warm = scene == "lantern" || scene == "boat"
     let light = warm ? gold : ice
-    glow(c, 0, 0, 122, light.withAlphaComponent(0.16))
+    glow(c, 0, 0, 122, light.withAlphaComponent(0.16 + step * 0.055))
+    // An elliptical trail passes behind the object and opens out on release.
+    c.saveGState()
+    c.rotate(by: -0.26 + 0.35 * p)
+    let radius = 107 + 28 * p
+    for i in 0..<3 {
+      let r = radius + CGFloat(i) * 5
+      let orbit = UIBezierPath(
+        arcCenter: .zero, radius: r, startAngle: 0.2, endAngle: 5.7, clockwise: true)
+      orbit.apply(CGAffineTransform(scaleX: 1, y: 0.55))
+      light.withAlphaComponent(0.17 - CGFloat(i) * 0.04).setStroke()
+      orbit.lineWidth = 0.6
+      orbit.stroke()
+    }
+    let angle = 3.6 + p * 4.6 + step * 0.67
+    let starX = radius * cos(angle)
+    let starY = 0.55 * radius * sin(angle)
+    glow(c, starX, starY, 14, pearl.withAlphaComponent(0.7))
+    dot(starX, starY, 2.2, pearl)
+    c.restoreGState()
     for i in 0..<46 {
       let a = CGFloat(i) * 2.4
       let r = 21 + CGFloat((i * 47) % 116)
@@ -183,25 +204,33 @@ final class PassageView: ExpoView {
       stone.stroke()
       stone.addClip()
       glow(c, -25, -55, 100, ice.withAlphaComponent(0.68))
+      glow(c, 44, 47, 65, gold.withAlphaComponent(0.34))
+      for i in 0..<420 {
+        let x = CGFloat((i * 113) % 151) - 75
+        let y = CGFloat((i * 89) % 123) - 61 + sin(x * 0.15) * 3
+        dot(x, y, CGFloat(1 + i % 4) * 0.23, (i % 2 == 0 ? ice : gold).withAlphaComponent(0.17))
+      }
+      c.setShadow(offset: .zero, blur: held || practice == 2 ? 7 : 2, color: gold.cgColor)
       for i in 0..<7 {
         let x = CGFloat(i * 23 - 70)
         c.move(to: CGPoint(x: x, y: -60))
         c.addLine(to: CGPoint(x: x - 8, y: -35))
         c.addLine(to: CGPoint(x: x + 6, y: -29))
         c.addLine(to: CGPoint(x: x - 1, y: -19))
-        c.setStrokeColor(gold.withAlphaComponent(held ? 1 : 0.55).cgColor)
+        c.setStrokeColor(gold.withAlphaComponent(held || practice == 2 ? 1 : 0.55).cgColor)
         c.strokePath()
       }
     case "knot":
+      let loosen = max(p, practice == 2 ? 0.43 : 0)
       for j in 0..<5 {
         let path = UIBezierPath()
         for i in 0...220 {
           let u = CGFloat(i) / 220
           let a = u * 2 * CGFloat.pi
-          let b = CGFloat(j) * 0.21
-          let x = (68 * sin(3 * a + b) + dx * sin(a)) * (1 - p) + (u - 0.5) * 275 * p
+          let b = CGFloat(j) * 0.31 + 0.16 * sin(5 * a)
+          let x = (68 * sin(3 * a + b) + dx * sin(a)) * (1 - loosen) + (u - 0.5) * 275 * loosen
           let y =
-            (67 * cos(2 * a + b) + dy * cos(a)) * (1 - p) + p
+            (67 * cos(2 * a + b) + dy * cos(a)) * (1 - loosen) + loosen
             * (22 * sin(a + b * 2) + CGFloat(j * 8 - 24))
           let point = CGPoint(x: x, y: y)
           if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
@@ -223,8 +252,16 @@ final class PassageView: ExpoView {
         let x = CGFloat((i * 73) % 290 - 145)
         let y = CGFloat((i * 43) % 210 - 105) + p * CGFloat(230 + (i % 6) * 32)
         if held && abs(x - dx * 3) < 38 { continue }
+        if practice == 2 && hypot(x + 28, y) < 64 { continue }
         let r = CGFloat(i % 4 + 1)
+        dot(x + 0.6, y + 1, r * 1.14, UIColor.black.withAlphaComponent(0.27))
         dot(x, y, r, ice.withAlphaComponent(0.32))
+        let edge = UIBezierPath(
+          arcCenter: CGPoint(x: x, y: y), radius: r * 0.82, startAngle: 0.24, endAngle: 2.1,
+          clockwise: true)
+        ice.withAlphaComponent(0.84).setStroke()
+        edge.lineWidth = 0.65
+        edge.stroke()
         dot(x - r * 0.25, y - r * 0.4, r * 0.36, pearl)
         c.setStrokeColor(ice.withAlphaComponent(0.34).cgColor)
         c.move(to: CGPoint(x: x, y: y))
@@ -235,7 +272,15 @@ final class PassageView: ExpoView {
     case "boat":
       c.translateBy(x: dx + 98 * p, y: 32 - 89 * p + sin(p * 13) * 5)
       c.scaleBy(x: 1 - 0.78 * p, y: 1 - 0.78 * p)
-      let fold = min(1, p * 4)
+      let fold: CGFloat = practice == 1 ? -0.85 : practice == 2 ? 0.6 : min(1, p * 4)
+      c.rotate(by: 0.045 * sin(p * 12) + dx * 0.001)
+      for i in 0..<14 {
+        let y = CGFloat(i) * 2.8 + 36
+        let w = CGFloat(52 - i * 3)
+        let offset = sin(CGFloat(i) * 1.7 + p * 10) * 7
+        c.setFillColor(gold.withAlphaComponent(0.27 - CGFloat(i) * 0.017).cgColor)
+        c.fill(CGRect(x: -w + offset, y: y, width: 2 * w, height: 1.4))
+      }
       let peak = CGPoint(x: 0, y: -46 - 22 * fold)
       let left = CGPoint(x: -94, y: -13 - 10 * fold)
       let right = CGPoint(x: 94, y: -13 - 10 * fold)
@@ -266,7 +311,30 @@ final class PassageView: ExpoView {
         gold.withAlphaComponent(0.46).setStroke()
         band.stroke()
       }
-      glow(c, 0, 10, 60, pearl)
+      c.saveGState()
+      shell.addClip()
+      for i in -3...3 {
+        let x = CGFloat(i) * 11
+        let rib = UIBezierPath()
+        rib.move(to: CGPoint(x: x * 0.75, y: -65))
+        rib.addCurve(
+          to: CGPoint(x: x * 0.7, y: 55), controlPoint1: CGPoint(x: x * 1.45, y: -38),
+          controlPoint2: CGPoint(x: x * 1.45, y: 32))
+        pearl.withAlphaComponent(0.45).setStroke()
+        rib.stroke()
+      }
+      glow(c, 0, 10, 60 + step * 14, pearl)
+      c.restoreGState()
+      for y in [-65, 54] {
+        let rim = UIBezierPath(ovalIn: CGRect(x: -19, y: CGFloat(y) - 3, width: 38, height: 6))
+        gold.setStroke()
+        rim.stroke()
+      }
+      for i in 0..<18 {
+        let a = CGFloat(i) * 2.41
+        let drift = CGFloat(i % 6) * 8
+        dot(sin(a) * (49 + drift), cos(a) * 78 + 30 * p, 1.1, gold)
+      }
       glow(c, 0, 56, 27, gold)
       labelColor = .black
       labelWidth = 78

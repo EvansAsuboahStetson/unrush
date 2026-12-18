@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { getContent } from '../content/registry';
+import { useMusic } from '../ui/music';
 import { AtmospherePicker } from '../ui/atmosphere';
 import { confirmWipe } from '../ui/confirm';
 import { unsaved } from '../ui/copy';
@@ -26,6 +27,7 @@ export function SettingsView({
   focus?: boolean;
   busy?: boolean;
 }) {
+  const audio = useMusic();
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
@@ -64,6 +66,29 @@ export function SettingsView({
       />
       {error && <InlineError message={unsaved} />}
       {!canSave && <Copy>Local settings are currently unavailable.</Copy>}
+      <Section>Sound and touch</Section>
+      <Copy muted>
+        Optional for this visit. Music follows the sky and includes object sounds. Drawing tones
+        work independently.
+      </Copy>
+      <Button
+        checkbox
+        label="Adaptive music"
+        selected={audio.music}
+        onPress={() => audio.toggle('music')}
+      />
+      <Button
+        checkbox
+        label="Drawing sounds"
+        selected={audio.ink}
+        onPress={() => audio.toggle('ink')}
+      />
+      <Button
+        checkbox
+        label="Gentle haptics"
+        selected={audio.haptics}
+        onPress={() => audio.toggle('haptics')}
+      />
       <Section>About</Section>
       <Copy>Content version {getContent().contentVersion}</Copy>
       <Button label="Privacy policy" onPress={privacy} />

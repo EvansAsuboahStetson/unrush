@@ -3,6 +3,8 @@ import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import type { ThoughtInput } from '../../contracts/domain';
 import { getContent } from '../content/registry';
 import { type Ink, type Point, maxPoints } from '../domain/ink';
+import { useMusic } from '../ui/music';
+import { inkNote } from '../domain/music';
 import { useReducedMotion } from '../ui/motion';
 import { PassageArt, type Trace } from '../ui/passage-art';
 import { Button, Copy, Field, Screen } from '../ui/primitives';
@@ -28,6 +30,17 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
   const [text, write] = useState('');
   const [ink, draw] = useState<Ink>([]);
   const [stage, setStage] = useState<'choose' | 'play' | 'confirm' | 'done' | 'saved'>('choose');
+  const audio = useMusic();
+  const lastNote = useRef<{ x: number; y: number; time: number } | undefined>(undefined);
+  const [explore, guide] = useState(false);
+  const [question, ask] = useState(0);
+  const [step, practice] = useState(-1);
+  function advance() {
+    if (step === 1) {
+      guide(false);
+      practice(-1);
+    } else practice(1);
+  }
   const tracing = useRef(false);
   const origin = useRef<Point>([0, 0]);
   const current = scene && content.scenes[scene];
@@ -39,6 +52,7 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
   const animationClear = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(animationClear.current), []);
   function release(saved = false) {
+    if (scene) audio.release(scene);
     tracing.current = false;
     // The native artwork fades the inscription over the first half of the release.
     const clear = () => {
@@ -65,6 +79,10 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
     if (phase === 'end') {
       tracing.current = false;
       if (pad) return;
+      if (explore) {
+        if (step >= 0) advance();
+        return;
+      }
       const dx = Math.abs(x - origin.current[0]);
       const dy = origin.current[1] - y;
       if (
@@ -75,6 +93,16 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
       return;
     }
     if (!pad) return;
+    const time = now();
+    const last = lastNote.current;
+    if (audio.ink && (first || !last || time - last.time >= 125)) {
+      const speed =
+        first || !last
+          ? 0
+          : (Math.hypot(x - last.x, y - last.y) * 1000) / Math.max(1, time - last.time);
+      audio.note(inkNote(x, y, speed));
+      lastNote.current = { x, y, time };
+    }
     const next: Point = [Math.round(x * 1000), Math.round(y * 1000)];
     draw((lines) => {
       if (lines.reduce((sum, line) => sum + line.length, 0) >= maxPoints) return lines;
@@ -95,7 +123,8 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
         onTrace={done ? undefined : trace}
         active={active && focus}
         released={done}
-        height={drawing ? 172 : 260}
+        practice={explore ? step + 1 : 0}
+        height={drawing ? 172 : explore ? 185 : 260}
       />
     </View>
   );
@@ -114,7 +143,7 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
       help={help}
       exit={exit}
       focus={focus}
-      scrollKey={stage}
+      scrollKey={stage + String(explore) + step}
     >
       {stage === 'choose' && (
         <>
@@ -158,6 +187,15 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
           {pad && (
             <>
               {art(true)}
+              <Button
+                checkbox
+                label="Drawing sounds"
+                selected={audio.ink}
+                onPress={() => audio.toggle('ink')}
+              />
+              {audio.ink && (
+                <Copy muted>Draw higher for higher notes. Move slowly for longer tones.</Copy>
+              )}
               {(ink.length >= 64 || ink.flat().length >= maxPoints) && (
                 <Copy muted>Drawing full. Undo a stroke to make room.</Copy>
               )}
@@ -181,6 +219,9 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
                 ]}
                 onPress={() => {
                   Keyboard.dismiss();
+                  guide(false);
+                  ask(0);
+                  practice(-1);
                   select(id);
                   setStage('play');
                 }}
@@ -197,7 +238,30 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
       {current && (stage === 'play' || done) && (
         <>
           {art(false)}
-          {done ? (
+          {explore && step < 0 ? (
+            <>
+              <Copy editorial>{current.questions[question]}</Copy>
+              <Button
+                label="Another question"
+                onPress={() => ask((question + 1) % current.questions.length)}
+              />
+              <Button primary label="Try it" onPress={() => practice(0)} />
+              <Button quiet label="Back to object" onPress={() => guide(false)} />
+            </>
+          ) : explore ? (
+            <>
+              <Copy editorial>{current.steps[step]}</Copy>
+              <Button primary label={current.actions[step]} onPress={advance} />
+              <Button
+                quiet
+                label="Skip practice"
+                onPress={() => {
+                  guide(false);
+                  practice(-1);
+                }}
+              />
+            </>
+          ) : done ? (
             <>
               <Copy editorial>
                 {stage === 'saved' ? 'Saved in your Waiting Room.' : current.end}
@@ -220,6 +284,7 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
                 <Copy muted>To keep a boat, add words or a drawing first.</Copy>
               )}
               {scene === 'boat' && !canSave && <Copy muted>Local storage is unavailable.</Copy>}
+              <Button label="Explore" onPress={() => guide(true)} />
               <Button quiet label="Choose again" onPress={() => setStage('choose')} />
             </>
           )}

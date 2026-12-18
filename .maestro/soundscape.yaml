@@ -1,0 +1,48 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Turn music on
+- assertVisible: Turn music off
+- tapOn: Settings
+- tapOn: Mist
+- assertNotVisible: Sound is unavailable.*
+- tapOn: Clear
+- tapOn: Back
+- tapOn: Set something down
+- takeScreenshot: music-objects
+- tapOn: Draw
+- tapOn: Drawing sounds
+- swipe:
+    start: 27%, 51%
+    end: 70%, 44%
+    duration: 800
+- assertVisible: Clear
+- takeScreenshot: drawing-tones
+- tapOn: Draw
+- tapOn: Lantern
+- tapOn: Explore
+- assertVisible: What kindness would you offer a friend who had exactly your day?
+- tapOn: Another question
+- assertVisible: What effort went unnoticed today, even by you?
+- takeScreenshot: lantern-question
+- tapOn: Try it
+- tapOn: Recognize the effort
+- tapOn: Add a kind word
+- tapOn: Let it rise
+- assertVisible: Nothing was saved.
+- tapOn: Return home
+- assertVisible: Turn music off
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertVisible: Turn music on
+- tapOn: Set something down
+- tapOn: Draw
+- assertNotVisible: Draw higher for higher notes.*
+- tapOn: Exit

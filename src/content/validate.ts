@@ -71,9 +71,20 @@ export function validateContent(raw: unknown, release = false): string[] {
   if (
     !nonempty(waiting.invitation) ||
     !nonempty(waiting.guide) ||
-    !['stone', 'knot', 'rain', 'lantern', 'boat'].every((id) =>
-      ['name', 'hint', 'action', 'end'].every((key) => nonempty(object(scenes[id])[key])),
-    )
+    !['stone', 'knot', 'rain', 'lantern', 'boat'].every((id) => {
+      const scene = object(scenes[id]);
+      const list = (value: unknown, count: number) =>
+        Array.isArray(value) &&
+        value.length === count &&
+        new Set(value).size === count &&
+        value.every(nonempty);
+      return (
+        ['name', 'hint', 'action', 'end'].every((key) => nonempty(scene[key])) &&
+        list(scene.questions, 3) &&
+        list(scene.steps, 2) &&
+        list(scene.actions, 2)
+      );
+    })
   )
     errors.push('Invalid release scenes.');
   if (!hasCopy(data.waiting) || !nonempty(object(data.waiting).safety))

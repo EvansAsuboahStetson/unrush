@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.3",
+  "contentVersion": "1.0.0-draft.4",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "recommendationReasons": {
@@ -217,11 +217,101 @@
     "invitation": "What’s taking up space in you?",
     "guide": "Write, draw, or choose an object as you are.",
     "scenes": {
-      "stone": {"name":"Stone","hint":"Hold the stone, then lift your finger.","action":"Let it sink","end":"It can rest here."},
-      "knot": {"name":"Knot","hint":"Pull the threads, then let go.","action":"Let it unravel","end":"You don’t have to untangle everything tonight."},
-      "rain": {"name":"Rain","hint":"Wipe across the glass.","action":"Wash it away","end":"Some things can pass through you."},
-      "lantern": {"name":"Lantern","hint":"Swipe up to send the lantern into the sky.","action":"Let it rise","end":"You can care about something without carrying it everywhere."},
-      "boat": {"name":"Paper boat","hint":"Swipe across the water to sail without saving.","action":"Sail without saving","end":"Set down for now."}
+      "stone": {
+        "name": "Stone",
+        "hint": "Hold the stone, then lift your finger.",
+        "action": "Let it sink",
+        "end": "It can rest here.",
+        "questions": [
+          "What are you carrying because someone else expects you to?",
+          "What would still matter if you put the responsibility down for an hour?",
+          "Which part of this weight belongs to you?"
+        ],
+        "steps": [
+          "Notice where you feel the weight. Touch the stone to mark that spot.",
+          "If it feels comfortable, soften your grip. Touch the stone again."
+        ],
+        "actions": [
+          "Mark the weight",
+          "Soften my grip"
+        ]
+      },
+      "knot": {
+        "name": "Knot",
+        "hint": "Pull the threads, then let go.",
+        "action": "Let it unravel",
+        "end": "You don’t have to untangle everything tonight.",
+        "questions": [
+          "Which part of this thought is a fact, and which part is a prediction?",
+          "What question are you trying to answer with information you don’t have yet?",
+          "What changes if you say “I’m having the thought that…” first?"
+        ],
+        "steps": [
+          "Think of one thing you know happened. Pull a thread to one side.",
+          "Notice what you imagine might happen next. Pull a thread the other way."
+        ],
+        "actions": [
+          "Find a fact",
+          "Notice a prediction"
+        ]
+      },
+      "rain": {
+        "name": "Rain",
+        "hint": "Wipe across the glass.",
+        "action": "Wash it away",
+        "end": "Some things can pass through you.",
+        "questions": [
+          "What is asking for your attention beneath all the noise?",
+          "Which feeling could you let be here without explaining it?",
+          "What might you notice if you stopped rehearsing your reply?"
+        ],
+        "steps": [
+          "Find a color near you. Brush a small opening in the rain.",
+          "Notice one sound or texture nearby. Brush across the glass again."
+        ],
+        "actions": [
+          "Notice a color",
+          "Notice a detail"
+        ]
+      },
+      "lantern": {
+        "name": "Lantern",
+        "hint": "Swipe up to send the lantern into the sky.",
+        "action": "Let it rise",
+        "end": "You can care about something without carrying it everywhere.",
+        "questions": [
+          "What kindness would you offer a friend who had exactly your day?",
+          "What effort went unnoticed today, even by you?",
+          "What would you say to yourself if you didn’t have to earn rest?"
+        ],
+        "steps": [
+          "Remember one thing you tried today. Touch the lantern to warm it.",
+          "Find a kind word for that effort. Lift the light a little."
+        ],
+        "actions": [
+          "Recognize the effort",
+          "Add a kind word"
+        ]
+      },
+      "boat": {
+        "name": "Paper boat",
+        "hint": "Swipe across the water to sail without saving.",
+        "action": "Sail without saving",
+        "end": "Set down for now.",
+        "questions": [
+          "What can wait without getting worse while you rest?",
+          "What is the smallest next step that would be enough?",
+          "When would you have more room to make this decision?"
+        ],
+        "steps": [
+          "Name one part that can wait. Touch the paper to make a fold.",
+          "Imagine when you might return to it. Touch the boat to finish folding."
+        ],
+        "actions": [
+          "Make a fold",
+          "Finish folding"
+        ]
+      }
     },
     "prompt": "Choose one thought and, if helpful, a specific time or next step to return to it.",
     "safety": "If something needs your attention now, you can leave this exercise.",
