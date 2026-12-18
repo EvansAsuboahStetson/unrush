@@ -141,6 +141,7 @@ export function ThoughtEditor({
                 {localDateTime(custom)} · {offsetLabel(custom)}
               </Copy>
               <DateTimePicker
+                themeVariant="dark"
                 accessibilityLabel="Revisit date and time"
                 value={custom}
                 mode="datetime"

@@ -48,7 +48,7 @@ export function FinishView({
       exitDisabled={busy}
       help={help}
       focus={focus}
-      background={showExit ? <DreamScene /> : undefined}
+      background={showExit ? <DreamScene focused={focus} /> : undefined}
     >
       {isRating(before) && (
         <>

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { getContent } from '../content/registry';
+import { AtmospherePicker } from '../ui/atmosphere';
 import { confirmWipe } from '../ui/confirm';
 import { unsaved } from '../ui/copy';
 import { Button, Copy, InlineError, Screen, Section } from '../ui/primitives';
@@ -44,6 +45,7 @@ export function SettingsView({
   }
   return (
     <Screen title="Your space, your choices." help={help} back={back} focus={focus}>
+      <AtmospherePicker />
       <Section>Local storage</Section>
       <Copy>
         Saved thoughts, private ratings and settings are encrypted on this device. There is no

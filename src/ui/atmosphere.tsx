@@ -1,64 +1,160 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Animated, Image, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { skyPhase } from '../domain/sky';
 import { useReducedMotion } from './motion';
-import { useColors } from './primitives';
+import { Button, Copy, Section } from './primitives';
 
-const lake = require('../../assets/still-lake.jpg');
-const styles = StyleSheet.create({
-  frame: {
-    backgroundColor: '#263D34',
-    minHeight: 164,
-    borderRadius: 24,
-    overflow: 'hidden',
-    justifyContent: 'flex-end',
-  },
-  immersive: { minHeight: 212 },
-  photo: { width: '100%', height: '100%' },
-  foreground: { padding: 13 },
+const choices = ['Clear', 'Rain', 'Mist'] as const;
+type Weather = (typeof choices)[number];
+type Sky = {
+  phase: ReturnType<typeof skyPhase>;
+  weather: Weather;
+  choose: (weather: Weather) => void;
+  active: boolean;
+};
+const Context = createContext<Sky>({
+  phase: 'night',
+  weather: 'Clear',
+  choose: () => {},
+  active: false,
 });
+export const useSky = () => useContext(Context);
 
-export function Atmosphere({
+export function SkyProvider({
   children,
-  immersive = false,
+  now,
+  active,
 }: {
-  children?: ReactNode;
-  immersive?: boolean;
+  children: ReactNode;
+  now: () => number;
+  active: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
-  const colors = useColors();
-  const [opacity] = useState(() => new Animated.Value(reduceMotion ? 1 : 0.3));
+  const [weather, choose] = useState<Weather>('Clear');
+  const [phase, setPhase] = useState<Sky['phase']>(() => skyPhase(now()));
   useEffect(() => {
-    if (reduceMotion) {
-      opacity.setValue(1);
-      return;
-    }
-    opacity.setValue(0.3);
-    const fade = Animated.timing(opacity, {
-      toValue: 1,
-      duration: 650,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: true,
-    });
-    fade.start();
-    return () => fade.stop();
-  }, [opacity, reduceMotion]);
+    if (!active) return;
+    const refresh = () => setPhase(skyPhase(now()));
+    refresh();
+    const id = setInterval(refresh, 30000);
+    return () => clearInterval(id);
+  }, [active, now]);
+  return <Context.Provider value={{ weather, choose, phase, active }}>{children}</Context.Provider>;
+}
+
+export function AtmospherePicker() {
+  const { weather, choose } = useSky();
   return (
-    <View style={[styles.frame, immersive && styles.immersive]}>
-      <Animated.View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { opacity }]}
-      >
-        <Image
-          accessible={false}
-          source={lake}
-          resizeMode="cover"
-          style={[StyleSheet.absoluteFill, styles.photo]}
-        />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.photoVeil }]} />
-      </Animated.View>
-      {children && <View style={styles.foreground}>{children}</View>}
-    </View>
+    <>
+      <Section>Atmosphere</Section>
+      <Copy>The sky follows your local time. Choose an effect for this visit.</Copy>
+      <View accessibilityRole="radiogroup" style={styles.row}>
+        {choices.map((choice) => (
+          <Button
+            key={choice}
+            label={choice}
+            selected={weather === choice}
+            onPress={() => choose(choice)}
+          />
+        ))}
+      </View>
+    </>
   );
 }
+
+export function WeatherLayer({ focused }: { focused: boolean }) {
+  const { weather, active } = useSky();
+  const reduce = useReducedMotion();
+  const { height } = useWindowDimensions();
+  const [offset] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    offset.setValue(0);
+    if (reduce || !focused || !active || weather === 'Clear') return;
+    const drift = Animated.timing(offset, {
+      toValue: 1,
+      duration: weather === 'Rain' ? 1600 : 14000,
+      easing: weather === 'Rain' ? Easing.linear : Easing.inOut(Easing.sin),
+      isInteraction: false,
+      useNativeDriver: true,
+    });
+    const loop = Animated.loop(
+      weather === 'Rain'
+        ? drift
+        : Animated.sequence([
+            drift,
+            Animated.timing(offset, {
+              toValue: 0,
+              duration: 14000,
+              easing: Easing.inOut(Easing.sin),
+              isInteraction: false,
+              useNativeDriver: true,
+            }),
+          ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [active, focused, offset, reduce, weather]);
+  if (weather === 'Clear') return null;
+  if (weather === 'Mist')
+    return (
+      <Animated.View
+        testID="sky-mist"
+        style={[
+          StyleSheet.absoluteFill,
+          { transform: [{ translateX: Animated.multiply(offset, 38) }] },
+        ]}
+      >
+        {[0, 1, 2].map((i) => (
+          <Image
+            source={require('../../assets/moon.png')}
+            accessible={false}
+            resizeMode="stretch"
+            blurRadius={26}
+            key={i}
+            style={[
+              styles.fog,
+              { top: (34 + i * 9 + '%') as `${number}%`, left: i === 1 ? '12%' : '-32%' },
+            ]}
+          />
+        ))}
+      </Animated.View>
+    );
+  return (
+    <Animated.View
+      testID="sky-rain"
+      style={[
+        StyleSheet.absoluteFill,
+        { transform: [{ translateY: Animated.multiply(offset, 240) }] },
+      ]}
+    >
+      {Array.from({ length: Math.ceil(height / 240) + 1 }, (_, row) => (
+        <View key={row} style={{ position: 'absolute', top: (row - 1) * 240, width: '100%' }}>
+          {Array.from({ length: 24 }, (_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.drop,
+                {
+                  left: `${(i * 37) % 100}%`,
+                  top: (i * 71) % 240,
+                  height: 8 + (i % 11),
+                  opacity: 0.16 + (i % 5) * 0.045,
+                },
+              ]}
+            />
+          ))}
+        </View>
+      ))}
+    </Animated.View>
+  );
+}
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  drop: { position: 'absolute', width: 1, backgroundColor: '#F1F9FF' },
+  fog: {
+    position: 'absolute',
+    width: '125%',
+    height: 124,
+    tintColor: '#DCF1FA',
+    opacity: 0.17,
+  },
+});

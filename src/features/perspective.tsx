@@ -82,7 +82,7 @@ function PerspectiveDraft({ finish, exit, allowText, help, focus, onDirty }: Pro
       scrollKey={
         step.kind === 'prompt' || step.kind === 'write' ? `${step.kind}-${step.index}` : step.kind
       }
-      background={<DreamScene lens={card?.id} drag={drag} />}
+      background={<DreamScene focused={focus} lens={card?.id} drag={drag} />}
       contentStyle={[
         styles.content,
         step.kind === 'choose' && styles.chooseContent,

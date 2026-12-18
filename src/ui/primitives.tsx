@@ -57,6 +57,7 @@ const dark = {
   error: '#FFB4A9',
 };
 export const editorialFont = 'Georgia';
+export const Backdrop = createContext<((focused: boolean) => ReactNode) | null>(null);
 export const ColorOverride = createContext<typeof dark | null>(null);
 export function useColors() {
   const override = useContext(ColorOverride);
@@ -136,6 +137,7 @@ export function Screen({
   focus?: boolean;
 }) {
   const colors = useColors();
+  const renderBackdrop = useContext(Backdrop);
   const compactType = useWindowDimensions().fontScale >= 2.1;
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const scrollView = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -177,7 +179,7 @@ export function Screen({
   );
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]}>
-      {background}
+      {background ?? renderBackdrop?.(focus)}
       {exit && controls}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView

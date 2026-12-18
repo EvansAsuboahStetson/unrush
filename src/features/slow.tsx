@@ -2,6 +2,8 @@ import { useEffect, useReducer, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import type { Duration, TimerState } from '../../contracts/domain';
 import { getContent } from '../content/registry';
+import { moonProgress } from '../domain/sky';
+import { Moon } from '../ui/dream';
 import { remainingSeconds, transitionTimer } from '../domain/timer';
 import { useReducedMotion } from '../ui/motion';
 import {
@@ -113,6 +115,7 @@ export function SlowView({
   const chosen = content.invitations.find(({ id }) => selected === id) ?? content.invitations[0];
   const [state, dispatch] = useReducer(reduce, { status: 'idle', duration: 60 });
   const { status } = state;
+  const progress = moonProgress(state);
   useEffect(() => {
     if (!active || status !== 'running') return;
     const tick = () => dispatch({ type: 'tick', nowMs: now() });
@@ -130,7 +133,13 @@ export function SlowView({
     AccessibilityInfo.announceForAccessibility(announcement);
   }
   return (
-    <Screen title="Let one ordinary moment be enough." help={help} back={back} focus={focus}>
+    <Screen
+      title="Let one ordinary moment be enough."
+      scrollKey={status === 'idle' ? 'choices' : 'exercise'}
+      help={help}
+      back={back}
+      focus={focus}
+    >
       {status === 'idle' && (
         <>
           <Copy>{content.globalSafety}</Copy>
@@ -143,6 +152,9 @@ export function SlowView({
             />
           ))}
         </>
+      )}
+      {progress !== null && (
+        <Moon progress={progress} running={active && focus && status === 'running'} />
       )}
       <MomentPanel>
         <Section>{chosen.title}</Section>
