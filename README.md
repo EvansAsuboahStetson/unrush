@@ -2,6 +2,21 @@
 
 A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The bundled sky and moon artwork is based on a fictional lake scene. The app has no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
 
+## Notice the moment
+
+Swipe the floating object, use the arrows or choose one of six thumbnails. Choose 1, 3 or 5 minutes or Untimed. Tap the object or Start to enter. Pause and Exit stay at the top. Hide countdown keeps the progress bar and the scene visible. Reflect offers one optional prompt with no response field or storage. The timed ending waits for Finish. Untimed continues until End early or Exit.
+
+| World | Touch | Visual timer |
+| --- | --- | --- |
+| A universe in a cup | Stir the galaxy | A gold star circles the rim |
+| The sky beneath you | Drag or hold a cloud | The moon crosses the floating islands |
+| The garden of touch | Brush the grass | Flowers open in sequence |
+| The invisible orchestra | Bring orbs together for a chord, touch the dark one to mute | Stars connect into a ring |
+| Catching sunlight | Move the prism or pinch the beams together | The sun traces an arc |
+| The world that waits | Touch the seed or let it grow by itself | A forest branches out |
+
+Every scene has a labeled button. Reduce Motion replaces continuous movement with still artwork, direct touch feedback and a readable timer. Music starts off. Tap the speaker to hear a local arrangement for the current world, time of day and atmosphere. Touch adds notes. No microphone, network or account is needed. After a native change, run `(cd ios && pod install --no-repo-update)` and rebuild.
+
 ## Set something down
 
 From Home or check-in, pick Stone, Knot, Rain, Lantern or Paper boat. Write and Draw are optional and can be combined. Use a gesture or the equivalent button. The release returns directly to Home without asking for a rating. The system and in-app motion settings both skip animation. Exit and backgrounding discard unsaved work.
@@ -12,11 +27,11 @@ The artwork uses UIKit and Core Graphics in the local Expo module. After updatin
 
 ## Optional sound and guided practice
 
-Tap the speaker on Home or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Settings → Sound and touch also offers independent gentle haptics. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory. After opt-in, music and drawing tones use media playback even in Silent Mode. Adjust media volume with the iPhone buttons and check the selected output in Control Center if audio is going to headphones. The speaker control indicates startup until the native playback clock advances. A zero-volume message clears when the volume comes back up.
+Tap the speaker on Home, Notice the moment or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Settings → Sound and touch also offers independent gentle haptics. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory. After opt-in, music and drawing tones use media playback even in Silent Mode. Adjust media volume with the iPhone buttons and check the selected output in Control Center if audio is going to headphones. The speaker control indicates startup until the native playback clock advances. A zero-volume message clears when the volume comes back up.
 
 Choose an object → Explore to cycle three questions or try a two-step exercise. Touch the object or use the labeled buttons. Skip practice returns to the object. All five original gestures still work without opening Explore. See [ADR 0005](docs/adr/0005-optional-music.md).
 
-Check the original PCM score offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to the executable to export the twelve sky loops for review.
+Check the original PCM score offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to the executable to export the twelve sky loops and six daylight world loops for review.
 
 ```sh
 score_dir="$(mktemp -d)"
@@ -28,7 +43,7 @@ xcrun swiftc -O -module-cache-path "$score_dir/cache" modules/unrush-privacy/ios
 
 All screens share a lake backdrop. The device clock sets dawn at 05:00, daylight at 08:00, dusk at 17:00 and night at 20:00 in local time. Dawn blends daylight and dusk artwork. The foreground clock is checked every 30 seconds and again on return. These are artistic time bands, independent of sunrise, location, weather services and check-in answers.
 
-In Settings → Atmosphere, choose Clear, Rain or Mist. The effect lasts until changed or the app process restarts. No extra data is saved. Rain and mist stop moving when the screen loses focus or the app leaves the foreground. In Notice the moment, the moon follows elapsed timer progress along an arc. Pausing stops it, and Untimed omits it. Either iOS Reduce Motion or the in-app setting keeps weather and moon static while the countdown remains readable.
+In Settings → Atmosphere, choose Clear, Rain or Mist. The effect lasts until changed or the app process restarts. No extra data is saved. Rain and mist stop moving when the screen loses focus or the app leaves the foreground. In timed worlds a moon follows elapsed time and stops when paused. Untimed omits the countdown and lets the scene unfold at its own pace. Either iOS Reduce Motion or the in-app setting keeps weather and moon static while the countdown remains readable.
 
 ## Run locally
 
@@ -75,6 +90,12 @@ xcodebuild -workspace ios/UnrushDev.xcworkspace -scheme UnrushDev \
 xcrun simctl install "${UNRUSH_SIMULATOR_ID}" \
   "${UNRUSH_DERIVED_DATA}/Build/Products/Release-iphonesimulator/UnrushDev.app"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+# Compare native frames in memory on an Apple Silicon simulator
+xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios16.0-simulator \
+  -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+  modules/unrush-privacy/ios/MomentWorld.swift scripts/verify-worlds.swift \
+  -o "$UNRUSH_DERIVED_DATA/verify-worlds"
+xcrun simctl spawn "$UNRUSH_SIMULATOR_ID" "$UNRUSH_DERIVED_DATA/verify-worlds"
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/core.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-swipe.yaml
@@ -84,6 +105,9 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-background.yam
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/waiting.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/sky.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/slow.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/worlds.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/worlds-reduced-motion.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/worlds-touch.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/soundscape.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passages.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passages-reduced-motion.yaml
@@ -95,6 +119,8 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
 
 The playback fix passed 67 host tests, lint, formatting, strict typechecking and structural content validation. Both Release builds succeeded. The simulator soundscape flow reached the native playback confirmation and reset after backgrounding. The signed app installed and launched on iPhone 17 Pro. These checks cannot confirm what was audible through the physical output.
+
+Notice the moment (draft 5) passed 78 tests across 18 suites, strict typechecking, lint, formatting and structural content validation. The score check verified six distinct world arrangements and six touch sounds alongside the original audio checks. Native simulator renders verified ambient motion, progress, still frames and button feedback in every world. Maestro exercised all six selections, the sky swipe, Pause and Resume, countdown visibility, music and silence, direct orb dragging, untimed reduced-motion reflection and Exit. Both embedded Release builds succeeded. The signed development app installed and launched on iPhone 17 Pro. Hands-on listening, gestures and system accessibility checks are pending on hardware. The release content check remains blocked by expert review.
 
 Optional music and practice (draft 4) passed all 65 host tests, lint, formatting, strict typechecking and structural content validation. The Swift score check verified distinct non-silent PCM for 12 sky mixes, five release cues and ten pitches. Both Release builds succeeded. On the iOS 27.2 simulator, soundscape, reduced-motion passages, temporary draft clearing and boat save/reopen/delete passed. The signed development build installed and launched on an iPhone 17 Pro. Physical listening, haptics, VoiceOver and interruptions remain unverified. The release validator still requires expert review.
 

@@ -42,3 +42,7 @@ Use a signed, release-like staging build only after owner authorization. Record 
 Approve final branding, bundle IDs, legal operator, contact details, privacy/support URLs and content version/hash with a qualified reviewer. Finalize privacy labels from the binary/network audit, age rating, export compliance for SQLCipher, signed-build access, and distribution approval. Attach actual device results and resolve all P0/P1 defects. Approve the iOS candidate and separately authorize the web phase.
 
 For a failed development candidate, stop distribution, preserve the evidence and rebuild the last verified source/lockfile in a clean checkout. Review schema compatibility before installing any older binary over existing data. No remote wipe is available.
+
+## Notice the moment release checks
+
+The six worlds still need hands-on checking with VoiceOver, largest text, system Reduce Motion, offline launch, lock and return, pinch, multi-orb harmony and audio routes on hardware. Confirm the dark orb silences playback. Review the six bundled prompts before release. Developer installation and generated audio checks do not establish these results.

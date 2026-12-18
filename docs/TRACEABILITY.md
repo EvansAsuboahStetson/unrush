@@ -48,3 +48,11 @@ Host tests exercise deterministic behavior, native SQL statements against an in-
 | R10, R12, R13, R16, R18 · Offline, opt-in sound and touch | `music.tsx`, `music.ts`, `Score.swift`, `Soundscape.swift`, [ADR 0005](adr/0005-optional-music.md) | Music domain and UI tests, `verify-score.swift`, `.maestro/soundscape.yaml` | Physical listening, haptic, interruptions and route-change checks |
 
 R10, R12, R13 · Playback follow-up. The native session checks player startup and media volume. `music.test.tsx` covers pending startup, zero volume, rejection and retry. The soundscape simulator flow checks the speaker state after native confirmation and background reset. Physical listening remains a separate check.
+
+## Notice the moment
+
+| Requirement | Implementation | Verification | Remaining review |
+| --- | --- | --- | --- |
+| R07, R13, R16 | `slow.tsx`, `worlds.ts`, `MomentWorld.swift`, `PassageView.swift` | `worlds.test.ts`, `slow.test.tsx`, Maestro worlds, worlds-touch and worlds-reduced-motion | Physical gestures, VoiceOver, largest text and lock/return |
+| R10, R12, R18 | Opt-in `music.tsx`, local `Score.swift` and `Soundscape.swift` | `music.test.tsx`, `verify-score.swift` | Listen on device, check interruptions and routing |
+| R19 | Bundled invitations and reflection prompts, draft 5 | Structural validation and release rejection | Expert review |

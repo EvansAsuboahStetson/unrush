@@ -1,0 +1,44 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn:
+          text: I am 18 or older
+          waitToSettleTimeoutMs: 450
+      - tapOn:
+          text: Continue
+          waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice the moment
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Listen to what is here
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: 3 minutes
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    point: 50%, 40%
+    waitToSettleTimeoutMs: 350
+- assertVisible: Pause
+- tapOn:
+    text: Turn music on
+    waitToSettleTimeoutMs: 350
+- assertVisible: Turn music off
+- swipe:
+    start: 27%, 31%
+    end: 51%, 27%
+    duration: 850
+- assertVisible: Water
+- takeScreenshot: harmony
+- tapOn:
+    point: 26%, 43%
+    waitToSettleTimeoutMs: 350
+- assertVisible: Silence
+- assertVisible: Turn music on
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 450
