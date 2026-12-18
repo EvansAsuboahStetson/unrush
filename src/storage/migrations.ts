@@ -2,11 +2,13 @@ import type { Database } from './repository';
 
 export async function migrate(db: Database) {
   const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-  if (version?.user_version === 1) return;
-  if (version?.user_version !== 0) throw new Error('Unsupported schema.');
+  if (version?.user_version === 2) return;
+  if (version?.user_version !== 0 && version?.user_version !== 1)
+    throw new Error('Unsupported schema.');
   await db.execAsync('BEGIN IMMEDIATE');
   try {
-    await db.execAsync(`
+    if (version.user_version === 0)
+      await db.execAsync(`
       CREATE TABLE thoughts (
         id TEXT PRIMARY KEY NOT NULL,
         text TEXT NOT NULL CHECK(length(text) BETWEEN 1 AND 1000),
@@ -29,7 +31,10 @@ export async function migrate(db: Database) {
         reduce_motion INTEGER NOT NULL CHECK(reduce_motion IN(0,1))
       );
       INSERT INTO settings VALUES (1,0,0);
-      PRAGMA user_version=1;
+    `);
+    await db.execAsync(`
+      ALTER TABLE thoughts ADD COLUMN drawing TEXT CHECK(drawing IS NULL OR length(drawing)<=18000);
+      PRAGMA user_version=2;
       COMMIT;
     `);
   } catch {

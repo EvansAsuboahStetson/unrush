@@ -23,7 +23,7 @@ export interface Boundary {
 }
 type EncryptedRepository = Repository & { suspend(): Promise<void> };
 const thoughtColumns =
-  'id,text,next_step AS nextStep,revisit_at AS revisitAt,status,created_at AS createdAt,updated_at AS updatedAt,handled_at AS handledAt';
+  'id,text,drawing,next_step AS nextStep,revisit_at AS revisitAt,status,created_at AS createdAt,updated_at AS updatedAt,handled_at AS handledAt';
 const pairColumns =
   'id,experience,before_rating AS before,after_rating AS after,content_version AS contentVersion,created_at AS createdAt';
 const equalFields = <T extends object>(a: T, b: T) =>
@@ -136,7 +136,7 @@ export function createEncryptedRepository(boundary: Boundary): EncryptedReposito
     insertThought: (t) =>
       withDB(async (db) => {
         const result = await db.runAsync(
-          'INSERT INTO thoughts (id,text,next_step,revisit_at,status,created_at,updated_at,handled_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
+          'INSERT INTO thoughts (id,text,next_step,revisit_at,status,created_at,updated_at,handled_at,drawing) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
           t.id,
           t.text,
           t.nextStep,
@@ -145,25 +145,28 @@ export function createEncryptedRepository(boundary: Boundary): EncryptedReposito
           t.createdAt,
           t.updatedAt,
           t.handledAt,
+          t.drawing ?? null,
         );
         if (!result.changes) {
           const old = await db.getFirstAsync<Thought>(
             `SELECT ${thoughtColumns} FROM thoughts WHERE id=?`,
             t.id,
           );
-          if (!old || !equalFields(t, old)) throw new AppError('CORRUPT_DATA');
+          if (!old || !equalFields({ ...t, drawing: t.drawing ?? null }, old))
+            throw new AppError('CORRUPT_DATA');
         }
       }),
     updateThought: (t) =>
       withDB(async (db) => {
         const result = await db.runAsync(
-          'UPDATE thoughts SET text=?,next_step=?,revisit_at=?,status=?,updated_at=?,handled_at=? WHERE id=?',
+          'UPDATE thoughts SET text=?,next_step=?,revisit_at=?,status=?,updated_at=?,handled_at=?,drawing=? WHERE id=?',
           t.text,
           t.nextStep,
           t.revisitAt,
           t.status,
           t.updatedAt,
           t.handledAt,
+          t.drawing ?? null,
           t.id,
         );
         if (!result.changes) throw new AppError('NOT_FOUND');

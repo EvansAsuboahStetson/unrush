@@ -92,6 +92,7 @@ function harness() {
 const stamp = '2027-03-14T13:00:00.000Z';
 const fixture: Thought = {
   id: 'synthetic',
+  drawing: null,
   text: "A <tag> and a 'quote'",
   nextStep: null,
   revisitAt: null,
@@ -224,4 +225,21 @@ test('T18: 1,000 synthetic thoughts and rating pairs fit and paginate without tr
   expect(new Set(seen).size).toBe(1000);
   expect(seen.at(-1)).toBe('0999');
   expect(file.prepare('SELECT count(*) AS total FROM rating_pairs').get()?.total).toBe(1000);
+});
+
+test('version one upgrades in place and a drawing survives retry and removal', async () => {
+  const { file, boundary } = harness();
+  const repo = createEncryptedRepository(boundary);
+  await repo.init();
+  await repo.insertThought(fixture);
+  await repo.suspend();
+  file.exec('ALTER TABLE thoughts DROP COLUMN drawing; PRAGMA user_version=1');
+  await repo.init();
+  expect((await repo.getThought(fixture.id))?.text).toBe(fixture.text);
+  const boat = { ...fixture, id: 'boat', drawing: '[[[1,2],[3,4]]]' };
+  await repo.insertThought(boat);
+  await repo.insertThought(boat);
+  expect(await repo.getThought('boat')).toEqual(boat);
+  await repo.deleteThought('boat');
+  expect(await repo.getThought('boat')).toBeNull();
 });

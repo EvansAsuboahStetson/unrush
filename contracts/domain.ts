@@ -9,11 +9,12 @@ export type ThoughtStatus = 'open' | 'handled';
 export type PerspectiveId = 'friend' | 'observer' | 'future' | 'name';
 export type Duration = 60 | 180 | 300 | null;
 export interface Thought {
+  drawing?: string | null;
   id: UUID; text: string; nextStep: string | null; revisitAt: ISOInstant | null;
   status: ThoughtStatus; createdAt: ISOInstant; updatedAt: ISOInstant;
   handledAt: ISOInstant | null;
 }
-export interface ThoughtInput { text: string; nextStep?: string | null; revisitAt?: ISOInstant | null; }
+export interface ThoughtInput { drawing?: string | null; text: string; nextStep?: string | null; revisitAt?: ISOInstant | null; }
 export interface RatingPair {
   id: UUID; experience: Experience; before: Rating; after: Rating;
   contentVersion: string; createdAt: ISOInstant;
