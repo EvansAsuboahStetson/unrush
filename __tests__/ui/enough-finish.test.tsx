@@ -39,7 +39,7 @@ test('T09: both integers and explicit consent are required, including zero', asy
     experience: 'slow',
     before: 0,
     after: 10,
-    contentVersion: '1.0.0-draft.4',
+    contentVersion: '1.0.0-draft.5',
     createdAt: '1970-01-01T00:00:00.000Z',
   });
 });

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.4",
+  "contentVersion": "1.0.0-draft.5",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "recommendationReasons": {
@@ -161,6 +161,10 @@
     {
       "id": "warm-drink",
       "title": "Taste your moment",
+      "world": "A universe in a cup",
+      "gesture": "Circle the rim to stir the stars.",
+      "action": "Stir the stars",
+      "question": "What changes between the first sip and the next?",
       "prompt": "If you have a drink nearby, notice its temperature, smell or taste without needing to do anything else.",
       "evidenceIds": [
         "E03",
@@ -170,6 +174,10 @@
     {
       "id": "sky",
       "title": "Look toward the sky",
+      "world": "The sky beneath you",
+      "gesture": "Move the clouds apart or hold one still.",
+      "action": "Part the clouds",
+      "question": "What shape have you walked past without noticing?",
       "prompt": "If it is safe, look toward a window or outside. Notice the light or shapes. You do not need to feel anything special.",
       "evidenceIds": [
         "E03",
@@ -179,6 +187,10 @@
     {
       "id": "texture",
       "title": "Notice a texture",
+      "world": "The garden of touch",
+      "gesture": "Brush the luminous grass with a finger.",
+      "action": "Brush the garden",
+      "question": "Where does one texture give way to another?",
       "prompt": "Notice the feel of an ordinary object, your clothes or the chair beneath you.",
       "evidenceIds": [
         "E03",
@@ -188,6 +200,10 @@
     {
       "id": "sounds",
       "title": "Listen to what is here",
+      "world": "The invisible orchestra",
+      "gesture": "Move two orbs together for harmony. The dark orb turns music off.",
+      "action": "Play the next orb",
+      "question": "What’s the farthest sound you can hear?",
       "prompt": "Notice one sound around you, or simply the quiet. You can choose a visual detail instead.",
       "evidenceIds": [
         "E03",
@@ -197,6 +213,10 @@
     {
       "id": "light",
       "title": "Follow the light",
+      "world": "Catching sunlight",
+      "gesture": "Move the prism through the light. Pinch to gather the colors.",
+      "action": "Focus the light",
+      "question": "Where does the light end and the shadow begin?",
       "prompt": "Notice a patch of light or shadow. If vision is not comfortable, notice a sensation instead.",
       "evidenceIds": [
         "E03",
@@ -206,6 +226,10 @@
     {
       "id": "unoccupied",
       "title": "An unoccupied moment",
+      "world": "The world that waits",
+      "gesture": "Touch the seed or leave it alone. Either way, the forest grows.",
+      "action": "Send a ripple",
+      "question": "What happens when nothing needs you for a moment?",
       "prompt": "If you are somewhere safe, put the phone down and spend a moment without adding another task.",
       "evidenceIds": [
         "E05"

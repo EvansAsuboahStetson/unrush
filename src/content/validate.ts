@@ -65,7 +65,14 @@ export function validateContent(raw: unknown, release = false): string[] {
   }
   if (!hasItems(data.perspectives, perspectives)) errors.push('Invalid perspectives.');
   if (!hasQuestionBank(data.perspectives)) errors.push('Invalid perspective question bank.');
-  if (!hasItems(data.invitations, invitations)) errors.push('Invalid invitations.');
+  if (
+    !hasItems(data.invitations, invitations) ||
+    !Array.isArray(data.invitations) ||
+    !data.invitations.every((item) =>
+      ['world', 'gesture', 'action', 'question'].every((key) => nonempty(object(item)[key])),
+    )
+  )
+    errors.push('Invalid invitations.');
   const waiting = object(data.waiting);
   const scenes = object(waiting.scenes);
   if (
