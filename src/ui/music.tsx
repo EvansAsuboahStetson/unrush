@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { inkNote } from '../domain/music';
 
 export type AudioAdapter = {
-  configureSound: (phase: string, weather: string, music: boolean, ink: boolean) => Promise<void>;
+  configureSound: (phase: string, weather: string, music: boolean, ink: boolean) => Promise<string>;
+  soundStatus: () => Promise<string>;
   playTone: (scene: string, pitch: number, length: number, pan: number) => Promise<void>;
   softTouch: () => Promise<void>;
 };
@@ -13,6 +14,8 @@ type Controls = Options & {
   release: (name: string) => void;
   note: (point: ReturnType<typeof inkNote>) => void;
   error: boolean;
+  playing: boolean;
+  muted: boolean;
 };
 const Sound = createContext<Controls>({
   ...defaults,
@@ -20,6 +23,8 @@ const Sound = createContext<Controls>({
   release: () => {},
   note: () => {},
   error: false,
+  playing: false,
+  muted: false,
 });
 export const useMusic = () => useContext(Sound);
 
@@ -39,18 +44,41 @@ export function MusicProvider({
   children: ReactNode;
 }) {
   const [state, set] = useState({ visit, ...defaults });
+  const [status, report] = useState('off');
   const [error, fail] = useState(false);
   const options = state.visit === visit ? state : defaults;
   const { music, ink, haptics } = options;
   useEffect(() => {
     let current = true;
-    adapter.configureSound(phase, weather, active && music, active && ink).catch(() => {
+    let poll: ReturnType<typeof setInterval> | undefined;
+    const failed = () => {
       if (current) {
         fail(true);
-        set({ visit, ...defaults });
+        report('off');
+        set((previous) => ({ ...previous, music: false, ink: false }));
       }
-    });
+    };
+    const update = (result: string) => {
+      if (!current) return;
+      if (active && (music || ink) && (result === 'stopped' || result === 'off')) {
+        failed();
+        return;
+      }
+      report(result);
+    };
+    adapter
+      .configureSound(phase, weather, active && music, active && ink)
+      .then((result) => {
+        update(result);
+        if (current && active && (music || ink)) {
+          poll = setInterval(() => {
+            void adapter.soundStatus().then(update).catch(failed);
+          }, 2000);
+        }
+      })
+      .catch(failed);
     return () => {
+      clearInterval(poll);
       current = false;
     };
   }, [active, music, ink, phase, weather, visit, adapter]);
@@ -76,7 +104,19 @@ export function MusicProvider({
     if (active && ink) void adapter.playTone('ink', pitch, length, pan).catch(() => fail(true));
   }
   return (
-    <Sound.Provider value={{ music, ink, haptics, toggle, note, release, error }}>
+    <Sound.Provider
+      value={{
+        music,
+        ink,
+        haptics,
+        toggle,
+        note,
+        release,
+        error,
+        playing: music && active && status === 'playing',
+        muted: active && (music || ink) && status === 'muted',
+      }}
+    >
       {children}
     </Sound.Provider>
   );

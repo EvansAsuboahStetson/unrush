@@ -179,12 +179,18 @@ export function Screen({
       {(brand || audio.music) && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={audio.music ? 'Turn music off' : 'Turn music on'}
+          accessibilityLabel={
+            audio.music
+              ? audio.playing || audio.muted
+                ? 'Turn music off'
+                : 'Cancel music start'
+              : 'Turn music on'
+          }
           style={{ height: 44, width: 44, alignItems: 'center', justifyContent: 'center' }}
           onPress={() => audio.toggle('music')}
         >
           <Feather
-            name={audio.music ? 'volume-2' : 'volume-x'}
+            name={audio.playing ? 'volume-2' : audio.music && !audio.muted ? 'loader' : 'volume-x'}
             size={20}
             color={audio.music ? colors.accent : colors.secondary}
           />
@@ -206,7 +212,12 @@ export function Screen({
           keyboardDismissMode="on-drag"
         >
           {!exit && controls}
-          {audio.error && <Copy muted>Sound is unavailable. You can continue in silence.</Copy>}
+          {audio.muted && (
+            <Copy muted>Media volume is at zero. Use the iPhone volume buttons to turn it up.</Copy>
+          )}
+          {audio.error && (
+            <Copy muted>Sound is unavailable. Check your audio output and try again.</Copy>
+          )}
           <Text
             ref={heading}
             accessibilityRole="header"

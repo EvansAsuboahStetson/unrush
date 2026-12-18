@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { MusicProvider, useMusic } from '../../src/ui/music';
 import { Button } from '../../src/ui/primitives';
 function Panel() {
@@ -19,6 +19,7 @@ function Panel() {
 }
 test('music and notes opt in separately, adapt to weather and reset after background', async () => {
   const adapter = {
+    soundStatus: jest.fn().mockResolvedValue('playing'),
     configureSound: jest.fn().mockResolvedValue(undefined),
     playTone: jest.fn().mockResolvedValue(undefined),
     softTouch: jest.fn(),
@@ -45,4 +46,69 @@ test('music and notes opt in separately, adapt to weather and reset after backgr
   await rerender(view(1, false));
   await rerender(view(1));
   expect(adapter.configureSound).toHaveBeenLastCalledWith('day', 'Clear', false, false);
+});
+
+function Status() {
+  const audio = useMusic();
+  return (
+    <>
+      <Panel />
+      <Button
+        label={
+          audio.error ? 'failed' : audio.muted ? 'zero volume' : audio.playing ? 'playing' : 'idle'
+        }
+        onPress={() => {}}
+      />
+    </>
+  );
+}
+test('native playback must advance before reporting success and zero volume is surfaced', async () => {
+  let resolve!: (value: string) => void;
+  const start = new Promise<string>((done) => {
+    resolve = done;
+  });
+  const adapter = {
+    soundStatus: jest.fn().mockResolvedValue('playing'),
+    configureSound: jest
+      .fn()
+      .mockResolvedValue('off')
+      .mockImplementationOnce(async () => 'off')
+      .mockImplementationOnce(() => start),
+    playTone: jest.fn(),
+    softTouch: jest.fn(),
+  };
+  await render(
+    <MusicProvider adapter={adapter} phase="night" weather="Clear" active visit={1}>
+      <Status />
+    </MusicProvider>,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'music' }));
+  expect(screen.getByRole('button', { name: 'idle' })).toBeVisible();
+  await act(async () => {
+    resolve('muted');
+    await start;
+  });
+  expect(screen.getByRole('button', { name: 'zero volume' })).toBeVisible();
+});
+test('a failed player resets the switch and allows a successful retry', async () => {
+  const adapter = {
+    soundStatus: jest.fn().mockResolvedValue('playing'),
+    configureSound: jest
+      .fn()
+      .mockResolvedValueOnce('off')
+      .mockRejectedValueOnce(Error('no playback'))
+      .mockResolvedValueOnce('off')
+      .mockResolvedValue('playing'),
+    playTone: jest.fn(),
+    softTouch: jest.fn(),
+  };
+  await render(
+    <MusicProvider adapter={adapter} phase="day" weather="Clear" active visit={1}>
+      <Status />
+    </MusicProvider>,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'music' }));
+  expect(screen.getByRole('button', { name: 'failed' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'music' }));
+  expect(screen.getByRole('button', { name: 'playing' })).toBeVisible();
 });

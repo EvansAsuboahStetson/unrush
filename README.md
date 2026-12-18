@@ -12,7 +12,7 @@ The artwork uses UIKit and Core Graphics in the local Expo module. After updatin
 
 ## Optional sound and guided practice
 
-Tap the speaker on Home or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Settings → Sound and touch also offers independent gentle haptics. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory and respects the iPhone silent switch.
+Tap the speaker on Home or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Settings → Sound and touch also offers independent gentle haptics. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory. After opt-in, music and drawing tones use media playback even in Silent Mode. Adjust media volume with the iPhone buttons and check the selected output in Control Center if audio is going to headphones. The speaker control indicates startup until the native playback clock advances. A zero-volume message clears when the volume comes back up.
 
 Choose an object → Explore to cycle three questions or try a two-step exercise. Touch the object or use the labeled buttons. Skip practice returns to the object. All five original gestures still work without opening Explore. See [ADR 0005](docs/adr/0005-optional-music.md).
 
@@ -93,6 +93,8 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 ```
 
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
+
+The playback fix passed 67 host tests, lint, formatting, strict typechecking and structural content validation. Both Release builds succeeded. The simulator soundscape flow reached the native playback confirmation and reset after backgrounding. The signed app installed and launched on iPhone 17 Pro. These checks cannot confirm what was audible through the physical output.
 
 Optional music and practice (draft 4) passed all 65 host tests, lint, formatting, strict typechecking and structural content validation. The Swift score check verified distinct non-silent PCM for 12 sky mixes, five release cues and ten pitches. Both Release builds succeeded. On the iOS 27.2 simulator, soundscape, reduced-motion passages, temporary draft clearing and boat save/reopen/delete passed. The signed development build installed and launched on an iPhone 17 Pro. Physical listening, haptics, VoiceOver and interruptions remain unverified. The release validator still requires expert review.
 

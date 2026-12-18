@@ -101,6 +101,7 @@ test.each(['Stone', 'Knot', 'Rain', 'Lantern', 'Paper boat'])(
 
 test('sketch strokes play only when enabled and send only musical parameters', async () => {
   const adapter = {
+    soundStatus: jest.fn().mockResolvedValue('playing'),
     configureSound: jest.fn().mockResolvedValue(undefined),
     playTone: jest.fn().mockResolvedValue(undefined),
     softTouch: jest.fn().mockResolvedValue(undefined),
