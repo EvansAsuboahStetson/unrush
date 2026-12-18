@@ -62,6 +62,8 @@ After saving a synthetic thought and before wiping, run `scripts/check-simulator
 
 The quiet perspective flow was verified on an isolated iPhone 18 Pro simulator (iOS 27.2) using the embedded development bundle from Xcode 27.2. The direct Home → See it differently → prompt → Finish → Return home flow left the initialized encrypted QA database and transaction files byte-for-byte unchanged. All seven documented Maestro flows and the unkeyed SQLite rejection check passed. The iOS bundle exported successfully and all 27 host tests passed with Node 24.24.0 and npm 11.11.0. The redesigned flow still needs a physical-device accessibility and backgrounding check.
 
+The 100-question surreal revision (content `1.0.0-draft.2`) passed all 34 host tests, lint, formatting, strict typecheck, and structural content validation. All nine Maestro flows passed on an iPhone 18 Pro simulator (iOS 27.2), including left/right swipes with normal and reduced motion, discard and background clearing, and no-writing completion with the encrypted synthetic database unchanged byte-for-byte. The largest iOS Dynamic Type category was checked with a compact header, scrolling through questions, visible Exit, and a successful Finish and Exit. The signed embedded development build with the accessibility refinement was installed and launched on the physical iPhone 17 Pro; physical gesture/accessibility and qualified content review remain open.
+
 ## Repository map
 
 ```text

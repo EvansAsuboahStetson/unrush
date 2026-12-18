@@ -42,3 +42,17 @@ Final largest Dynamic Type check: launched Home at standard text size, switched 
 dark appearance and the largest accessibility text setting, and visually verified intact heading
 words in the scrollable layout. Restored simulator text size and appearance afterwards.
 Physical VoiceOver, touch-target, file protection, backup, and app-switcher gates remain open.
+
+2026-12-18 — Surreal perspective bank, source 2422d24, bundled content 1.0.0-draft.2.
+Xcode Release builds: simulator and signed physical device both succeeded.
+Physical iPhone 17 Pro: installed and launched com.unrush.app.dev in place.
+iPhone 18 Pro simulator (iOS 27.2): all nine tracked Maestro flows passed.
+Perspective navigation: left/right native drag, buttons, changing perspective, and explicit Exit verified.
+Reduced Motion: host tests confirm animation timing is skipped; simulator gestures passed with the setting enabled and it was restored.
+Temporary text: synthetic draft discarded on Exit or Finish after confirmation and cleared on background.
+The encrypted synthetic QA database and transaction files were byte-for-byte unchanged across the perspective-swipe and perspective flows.
+Encrypted header and unkeyed SQLite rejection verified; existing wipe survived relaunch.
+Final native screenshot was reviewed with light status-bar icons, visible Exit, readable artwork and card.
+Physical gesture, VoiceOver, live lock, app-switcher, network capture, and qualified question-bank review remain open.
+Accessibility refinement eb5ae27: at accessibility-extra-extra-extra-large on the isolated simulator, the compact header kept Help and Exit visible while scrolling. Another question opened the next card, and the new question returned to the top of the scroll view. Maestro's Finish scroll selector timed out despite the screenshot and accessibility hierarchy showing the fully visible Finish button; a screenshot-grounded tap verified Finish and the closing screen, with Exit visible and working. The simulator's original standard content size was restored. The refined physical development build also verified its signature, installed in place and launched.
+After the accessibility refinement, standard-size perspective-swipe and perspective-background Maestro flows were rerun and passed. Host lint, formatting, strict typecheck, structural content validation and all 34 tests also passed on the refined source.
