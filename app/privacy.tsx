@@ -17,7 +17,9 @@ export default function Privacy() {
       <Copy>
         Unrush keeps saved thoughts, privately saved rating pairs, adult assent and settings in
         encrypted storage on your device. There is no account or sync. Mood selections and
-        Perspective reflections are session-only.
+        Perspective reflections are session-only. In Set something down, words and drawings
+        disappear when you leave or background the app unless you explicitly save them with the
+        paper boat.
       </Copy>
       <Section>Deletion and access</Section>
       <Copy>

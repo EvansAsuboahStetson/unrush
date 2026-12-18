@@ -66,6 +66,16 @@ export function validateContent(raw: unknown, release = false): string[] {
   if (!hasItems(data.perspectives, perspectives)) errors.push('Invalid perspectives.');
   if (!hasQuestionBank(data.perspectives)) errors.push('Invalid perspective question bank.');
   if (!hasItems(data.invitations, invitations)) errors.push('Invalid invitations.');
+  const waiting = object(data.waiting);
+  const scenes = object(waiting.scenes);
+  if (
+    !nonempty(waiting.invitation) ||
+    !nonempty(waiting.guide) ||
+    !['stone', 'knot', 'rain', 'lantern', 'boat'].every((id) =>
+      ['name', 'hint', 'action', 'end'].every((key) => nonempty(object(scenes[id])[key])),
+    )
+  )
+    errors.push('Invalid release scenes.');
   if (!hasCopy(data.waiting) || !nonempty(object(data.waiting).safety))
     errors.push('Invalid waiting copy.');
   if (

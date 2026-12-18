@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.2",
+  "contentVersion": "1.0.0-draft.3",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "recommendationReasons": {
@@ -214,6 +214,15 @@
   ],
   "waiting": {
     "title": "Set something down",
+    "invitation": "What’s taking up space in you?",
+    "guide": "Write, draw, or choose an object as you are.",
+    "scenes": {
+      "stone": {"name":"Stone","hint":"Hold the stone, then lift your finger.","action":"Let it sink","end":"It can rest here."},
+      "knot": {"name":"Knot","hint":"Pull the threads, then let go.","action":"Let it unravel","end":"You don’t have to untangle everything tonight."},
+      "rain": {"name":"Rain","hint":"Wipe across the glass.","action":"Wash it away","end":"Some things can pass through you."},
+      "lantern": {"name":"Lantern","hint":"Swipe up to send the lantern into the sky.","action":"Let it rise","end":"You can care about something without carrying it everywhere."},
+      "boat": {"name":"Paper boat","hint":"Swipe across the water to sail without saving.","action":"Sail without saving","end":"Set down for now."}
+    },
     "prompt": "Choose one thought and, if helpful, a specific time or next step to return to it.",
     "safety": "If something needs your attention now, you can leave this exercise.",
     "evidenceIds": [

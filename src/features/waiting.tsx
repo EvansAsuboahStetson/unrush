@@ -15,7 +15,10 @@ import { isDue } from '../domain/revisit';
 import { useApp } from '../providers/AppProvider';
 import { unsaved } from '../ui/copy';
 import { Busy, Button, Copy, InlineError, MomentPanel, Screen, Section } from '../ui/primitives';
-import { finishExercise, goBack, openHelp, useLeaveGuard } from '../ui/route';
+import { finishExercise, goBack, openHelp, useLeaveGuard, returnHome } from '../ui/route';
+import { Passage } from './passage';
+import { PassageArt } from '../ui/passage-art';
+import { decodeInk } from '../domain/ink';
 import { ThoughtEditor, localDateTime } from './thought-editor';
 
 export function WaitingExercise({
@@ -42,6 +45,22 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
     setDirty(false);
     setSaved(true);
   }
+  if (!tomorrow && !direct)
+    return (
+      <Passage
+        active={app.active}
+        focus={focused}
+        allowText={app.privateUI}
+        canSave={app.canSave}
+        now={app.deps.clock.nowMs}
+        save={save}
+        exit={() => {
+          app.endSession();
+          returnHome();
+        }}
+        help={openHelp}
+      />
+    );
   const title = tomorrow
     ? 'What can wait until tomorrow?'
     : 'You can give this thought a time of its own.';
@@ -250,6 +269,7 @@ function Detail({ id }: { id: string }) {
         <Copy>Local storage is unavailable. This thought is hidden.</Copy>
       ) : item ? (
         <>
+          {item.drawing && <PassageArt scene="ink" ink={decodeInk(item.drawing)} height={180} />}
           {item.revisitAt && <Copy muted>{localDateTime(new Date(item.revisitAt))}</Copy>}
           <ThoughtEditor
             initial={item}

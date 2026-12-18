@@ -8,6 +8,16 @@ public final class UnrushPrivacyModule: Module {
   public func definition() -> ModuleDefinition {
     Name("UnrushPrivacy")
 
+    View(PassageView.self) {
+      Prop("scene") { (view, value: String) in view.scene = value }
+      Prop("words") { (view, value: String) in view.words = value }
+      Prop("ink") { (view, value: String) in view.ink = value }
+      Events("onTrace")
+      Prop("interactive") { (view, value: Bool) in view.isUserInteractionEnabled = value }
+      Prop("motion") { (view, value: Bool) in view.motion = value }
+      Prop("released") { (view, value: Bool) in view.released = value }
+    }
+
     AsyncFunction("startCover") {
       self.cover.start()
     }.runOnQueue(.main)

@@ -1,0 +1,30 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Set something down
+- tapOn: Write
+- tapOn:
+    id: passage-text
+- inputText: Synthetic sky
+- tapOn: Done typing
+- tapOn: Draw
+- swipe:
+    start: 28%, 50%
+    end: 72%, 55%
+    duration: 600
+- assertVisible: Clear
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertVisible: Exit
+- assertNotVisible: Clear
+- tapOn: Write
+- assertNotVisible: Synthetic sky
+- tapOn: Exit
+- assertVisible: What would help right now?
