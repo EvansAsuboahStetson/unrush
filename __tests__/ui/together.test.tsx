@@ -11,7 +11,12 @@ test('offline rehearsal requires two choices, two Eclipse actions and explicit n
       exit={exit}
       now={now}
       help={jest.fn()}
-      client={{ post, restore: async () => null, forget: jest.fn(), local: false }}
+      client={{
+        post,
+        restore: async () => null,
+        forget: jest.fn(),
+        origin: 'https://example.invalid',
+      }}
     />,
   );
   const tap = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
@@ -45,7 +50,7 @@ test('live connection requires explicit consent and loses the open view on backg
     post,
     restore: async () => 'https://example.invalid',
     forget: jest.fn(),
-    local: false,
+    origin: 'https://example.invalid',
   };
   const renderVisit = (active: boolean) => (
     <Together active={active} exit={jest.fn()} now={() => 0} help={jest.fn()} client={client} />
@@ -54,7 +59,7 @@ test('live connection requires explicit consent and loses the open view on backg
   await fireEvent.press(screen.getByText('Open a private circle'));
   expect(screen.getByRole('button', { name: 'Return to my circle' })).toBeDisabled();
   expect(post).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByText('I agree to connect to this server'));
+  await fireEvent.press(screen.getByText('I agree to join Quiet Together'));
   await fireEvent.press(screen.getByText('Return to my circle'));
   expect(screen.getByText('Take mine back')).toBeVisible();
   await rerender(renderVisit(false));
@@ -62,4 +67,22 @@ test('live connection requires explicit consent and loses the open view on backg
   await rerender(renderVisit(true));
   expect(screen.queryByText('Take mine back')).toBeNull();
   expect(screen.getByText('Open a private circle')).toBeVisible();
+});
+
+test('new members create a circle without seeing or supplying a service URL', async () => {
+  const post = jest.fn().mockResolvedValue({ sky: { star: 0, peers: [] } });
+  const client = {
+    post,
+    restore: async () => null,
+    forget: jest.fn(),
+    origin: 'https://example.invalid',
+  };
+  await render(<Together active exit={jest.fn()} now={() => 0} help={jest.fn()} client={client} />);
+  await fireEvent.press(screen.getByText('Open a private circle'));
+  expect(screen.queryByLabelText('Trusted circle server')).toBeNull();
+  expect(screen.queryByText(/https:/)).toBeNull();
+  expect(post).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('I agree to join Quiet Together'));
+  await fireEvent.press(screen.getByText('Create a circle'));
+  expect(post).toHaveBeenCalledWith(client.origin, { op: 'create' });
 });

@@ -8,19 +8,37 @@ In Unrush Dev, choose **Quiet Together → Try both roles offline**. Place a lan
 
 For live use, adults explicitly connect to one trusted operator. The service uses a random credential stored in device-only Keychain. Each private island holds up to six stars and one changeable object per star. A one-use code expires in ten minutes. Each person can issue a new code, invalidating their previous one. A thread appears after two independent choices. A 90-second invitation needs fresh acceptance for each three-minute Eclipse. Touching the sky sends a light, with an equivalent button. A chosen name needs review and separate confirmation. It is visible only to the partner in that Eclipse and can be hidden. Help and Exit remain available.
 
-Run with Node 24.24.0 on a test Mac, using synthetic data only. No new dependencies are required. The relay defaults to IPv4 loopback on port 8787 and uses a single SQLite process. Start the relay in one terminal, then run the simulator flows in another after installing the development build below.
+In Unrush Dev choose **Quiet Together → Open a private circle** and consent to connecting. Choose **Create a circle** or enter a one-use code and choose **Join by invitation**. The app uses a fixed Railway HTTPS origin. Give the code privately to another adult tester. The operator does not need to distribute URLs. A credential for a previous host cannot be sent to this one. Forgetting old access only deletes the device key.
+
+### Railway test deployment
+
+The [Railway project](https://railway.com/project/3aa47729-1b97-4c76-8ead-271b049eb542) runs one Node 24.24.0 service with idle sleep, a [health check](https://quiet-together-production.up.railway.app/health) and a 500 MB volume mounted at `/data`. The relay refuses to start on Railway without that mount. Keep a single replica because Eclipse state is in memory and the SQLite file is local to the volume. The mobile client rejects redirects and only accepts the compiled service origin. Only the simulator can explicitly opt in to loopback.
+
+Railway started this workspace on a no-cost trial with a one-time $5 allowance and 30 days remaining on December 18, 2026. Current and estimated bills were $0 at verification. No subscription was purchased. At trial exhaustion, check the [Free plan instructions](https://docs.railway.com/pricing/free-plan) and switch to Free and redeploy if required. Free services can sleep or stop at quota. Do not upgrade without authorization.
+
+For an authorized update with Railway CLI 5.91.0, upload only the relay, its domain model and Dockerfile. The project is deployed manually from the local checkout.
+
+```sh
+stage="$(sh scripts/package-circle.sh)"
+(
+  cd "$stage" || exit 1
+  railway link --project 3aa47729-1b97-4c76-8ead-271b049eb542 --environment production --service quiet-together
+  railway usage
+  railway volume list
+  railway up --service quiet-together --detach
+)
+```
+
+Use Node 24.24.0 and synthetic data. The Railway check creates and removes two temporary memberships. The live simulator flow requires a fresh test installation with no existing membership. The offline rehearsal never contacts the service.
 
 ```sh
 node scripts/verify-together.ts
-UNRUSH_CIRCLE_DB=:memory: node scripts/together-relay.ts
-```
-
-```sh
+node scripts/verify-railway.ts
 maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/together.yaml
 maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/together-live.yaml
 ```
 
-The simulator permits the exact test origin `http://127.0.0.1:8787`. A physical iPhone requires a trusted HTTPS origin serving `POST /circle`. No public host is configured or deployed. With an approved operator, choose **Open a private circle**, enter its origin, consent, create a circle and privately give the server address and one-use code to another adult. They enter the same address, consent and join by invitation. Use a protected path outside the repository for `UNRUSH_CIRCLE_DB` when testing persistence. Stop the test service with Control-C.
+For local-only testing, run `UNRUSH_CIRCLE_DB=:memory: node scripts/together-relay.ts` and set `EXPO_PUBLIC_CIRCLE_LOCAL=1` when building the simulator. The exact loopback exception is `http://127.0.0.1:8787`.
 
 ### Privacy and limits
 
@@ -145,6 +163,8 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
 
 The playback fix passed 67 host tests, lint, formatting, strict typechecking and structural content validation. Both Release builds succeeded. The simulator soundscape flow reached the native playback confirmation and reset after backgrounding. The signed app installed and launched on iPhone 17 Pro. These checks cannot confirm what was audible through the physical output.
+
+The Railway connection update passed 87 host tests, strict typecheck, lint, formatting, content validation and both development Release builds. The simulator created, exited, reopened and left a hosted circle without a server field. The HTTPS check completed a two-member synthetic session and revoked both credentials. The signed build installed and launched on the physical iPhone. Two physical phones have not been tested together.
 
 Quiet Together (draft 6) passed 86 host tests across 20 suites, lint, formatting, strict typechecking and structural content validation. The relay integration check verified isolation, one-use codes, mutual choice, disclosure, restart, reporting, blocking and leaving. Native frame checks covered still and animated community artwork. Simulator checks covered both practice roles, a live loopback circle, placing a lantern, returning and leaving. Both embedded Release development builds succeeded. The signed app installed and launched on an iPhone 17 Pro. Multi-phone use over HTTPS is unverified. Expert review remains pending.
 

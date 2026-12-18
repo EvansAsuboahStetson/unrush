@@ -19,10 +19,11 @@ appId: com.unrush.app.dev
 - tapOn:
     text: Open a private circle
     waitToSettleTimeoutMs: 350
+- assertNotVisible: Trusted circle server
 - scrollUntilVisible:
-    element: I agree to connect to this server
+    element: I agree to join Quiet Together
 - tapOn:
-    text: I agree to connect to this server
+    text: I agree to join Quiet Together
     waitToSettleTimeoutMs: 350
 - scrollUntilVisible:
     element: Create a circle
@@ -42,10 +43,11 @@ appId: com.unrush.app.dev
 - tapOn:
     text: Open a private circle
     waitToSettleTimeoutMs: 350
+- assertNotVisible: Trusted circle server
 - scrollUntilVisible:
-    element: I agree to connect to this server
+    element: I agree to join Quiet Together
 - tapOn:
-    text: I agree to connect to this server
+    text: I agree to join Quiet Together
     waitToSettleTimeoutMs: 350
 - scrollUntilVisible:
     element: Return to my circle

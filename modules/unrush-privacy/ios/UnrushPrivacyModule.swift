@@ -1,6 +1,8 @@
 import ExpoModulesCore
 import UIKit
 
+private let circleOrigin = "https://quiet-together-production.up.railway.app"
+
 public final class UnrushPrivacyModule: Module {
   private let files = ProtectedFiles()
   private let audio = Soundscape()
@@ -12,6 +14,7 @@ public final class UnrushPrivacyModule: Module {
     AsyncFunction("circleRequest") { (origin: String, token: String, payload: String, promise: Promise) in
       CircleTransport().send(origin, token, payload, promise)
     }
+    Constant("circleOrigin") { circleOrigin }
     #if targetEnvironment(simulator)
       Constant("circleLocal") { true }
     #else
@@ -208,7 +211,7 @@ private final class CircleTransport: NSObject, URLSessionTaskDelegate, @unchecke
   ) { completionHandler(nil) }
 
   func send(_ origin: String, _ token: String, _ command: String, _ promise: Promise) {
-    var allowed = origin.hasPrefix("https://")
+    var allowed = origin == circleOrigin
     #if targetEnvironment(simulator)
       allowed = allowed || origin == "http://127.0.0.1:8787"
     #endif
@@ -220,7 +223,7 @@ private final class CircleTransport: NSObject, URLSessionTaskDelegate, @unchecke
     config.urlCache = nil
     config.httpCookieStorage = nil
     config.urlCredentialStorage = nil
-    config.timeoutIntervalForResource = 8
+    config.timeoutIntervalForResource = 20
     let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
     var request = URLRequest(url: url)
     request.httpMethod = "POST"

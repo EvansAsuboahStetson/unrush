@@ -33,7 +33,8 @@ export function Together(props: Props) {
 }
 function Visit({ active, canSave = true, exit, help, client, now }: Props) {
   const [page, go] = useState<Page>('intro');
-  const [address, addressTo] = useState(client.local ? 'http://127.0.0.1:8787' : '');
+  const address = client.origin;
+  const [mismatch, setMismatch] = useState(false);
   const [stored, remember] = useState(false);
   const [accept, consent] = useState(false);
   const [code, setCode] = useState('');
@@ -173,9 +174,7 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
         go('intro');
         consent(false);
       }
-      fail(
-        'Couldn’t complete that request. Check the circle address, membership or invitation and try again.',
-      );
+      fail('Couldn’t complete that request. Check your connection or invitation and try again.');
     } finally {
       if (request === reading.current) {
         lock.current = false;
@@ -219,7 +218,7 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
     try {
       const host = await client.restore();
       remember(!!host);
-      if (host) addressTo(host);
+      setMismatch(!!host && host !== address);
       fail('');
       consent(false);
       go('setup');
@@ -252,9 +251,6 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
     lastGlow.current = now();
     void send({ op: 'glow', to });
   };
-  const validHost =
-    /^https:\/\/[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(address) ||
-    (client.local && address === 'http://127.0.0.1:8787');
   return (
     <Screen
       title={title}
@@ -324,14 +320,20 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
               <Button
                 primary
                 label="Open a private circle"
-                disabled={!canSave}
+                disabled={!canSave || !address}
                 onPress={() => void setup()}
               />
-              {!canSave && <Copy>Live circles need secure storage on this iPhone.</Copy>}
+              {!address ? (
+                <Copy>
+                  Live circles aren’t available in this build. You can still practice offline.
+                </Copy>
+              ) : (
+                !canSave && <Copy>Live circles need secure storage on this iPhone.</Copy>
+              )}
               <Button label="Try both roles offline" onPress={rehearse} />
               <Copy muted>
-                Practice is just you. Nothing is sent or saved. Live circles need an invitation or a
-                trusted circle server.
+                Practice is just you. Nothing is sent or saved. Create a private circle or join with
+                a one-use invitation code.
               </Copy>
             </>
           )}
@@ -345,37 +347,32 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
                 The operator can see your network address, choices and any name you share. No chat,
                 recording or emergency monitoring. Never share sensitive information.
               </Copy>
-              {stored ? (
-                <Copy>{address}</Copy>
+              {mismatch ? (
+                <Copy>
+                  This membership belongs to an earlier version of Quiet Together. Forget its local
+                  access before joining a new circle. Your old key will stay on this phone until
+                  then.
+                </Copy>
               ) : (
-                <Field
-                  label="Trusted circle server"
-                  value={address}
-                  placeholder="https://…"
-                  keyboardType="url"
-                  autoCapitalize="none"
-                  onChangeText={(v) => {
-                    addressTo(v.trim());
-                    consent(false);
-                  }}
-                />
+                <>
+                  <Copy muted>
+                    A private access key stays on this iPhone. Circles expire after 30 days without
+                    changes. Leave to remove your star.
+                  </Copy>
+                  <Button
+                    checkbox
+                    label="I agree to join Quiet Together"
+                    selected={accept}
+                    onPress={() => consent(!accept)}
+                  />
+                </>
               )}
-              <Copy muted>
-                Connect only to an operator you trust. A private access key stays on this iPhone.
-                Circles expire after 30 days without changes. Leave to remove your star.
-              </Copy>
-              <Button
-                checkbox
-                label="I agree to connect to this server"
-                selected={accept}
-                onPress={() => consent(!accept)}
-              />
               {stored ? (
                 <>
                   <Button
                     primary
                     label="Return to my circle"
-                    disabled={!accept || busy}
+                    disabled={!accept || mismatch || busy}
                     onPress={() => void send({ op: 'read' })}
                   />
                   <Button quiet label="Forget access on this phone" onPress={() => go('forget')} />
@@ -385,7 +382,7 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
                   <Button
                     label="Create a circle"
                     primary
-                    disabled={!accept || !validHost || busy}
+                    disabled={!accept || busy}
                     onPress={() => void send({ op: 'create' })}
                   />
                   <Field
@@ -397,7 +394,7 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
                   />
                   <Button
                     label="Join by invitation"
-                    disabled={!accept || !validHost || busy || !/^[A-F0-9]{16}$/.test(code)}
+                    disabled={!accept || busy || !/^[A-F0-9]{16}$/.test(code)}
                     onPress={() => void send({ op: 'join', code })}
                   />
                 </>
@@ -491,8 +488,8 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
                             {ticket}
                           </Text>
                           <Copy>
-                            One use within 10 minutes. Give it privately to one adult along with the
-                            server address.
+                            One use within 10 minutes. Give it privately to one adult who uses
+                            Unrush.
                           </Copy>
                           <Button label="Hide code" onPress={() => issue('')} />
                         </>

@@ -3,17 +3,23 @@ import { validSky, type CircleClient, type Reply } from '../domain/circle-client
 import { readCircle, saveCircle, clearCircle } from '../storage/key.ios';
 const native = requireNativeModule<{
   circleLocal: boolean;
+  circleOrigin: string;
   circleRequest: (host: string, token: string, body: string) => Promise<string>;
 }>('UnrushPrivacy');
 async function access(): Promise<{ host: string; token: string } | null> {
   const data = await readCircle();
   return data ? JSON.parse(data) : null;
 }
+const origin =
+  native.circleLocal && process.env.EXPO_PUBLIC_CIRCLE_LOCAL === '1'
+    ? 'http://127.0.0.1:8787'
+    : native.circleOrigin;
 export const client: CircleClient = {
-  local: native.circleLocal,
+  origin,
   restore: async () => (await access())?.host ?? null,
   forget: clearCircle,
   async post(host, command) {
+    if (!origin || host !== origin) throw Error('Circle service unavailable');
     const member = await access();
     const entering = command.op === 'create' || command.op === 'join';
     if (entering ? !!member : !member || member.host !== host)

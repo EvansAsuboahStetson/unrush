@@ -64,3 +64,7 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 | R01, R10, R16 | Protected development route, explicit server consent, separate offline rehearsal, ADR 0006 | `together.test.tsx`, Maestro together and together-live | Two-device HTTPS pilot, traffic capture |
 | R11, R12, R18 | Device-only credential, guarded relay commands, mutual threads, scoped disclosure, block, report, leave and expiry | `together.test.ts`, `scripts/verify-together.ts` | Independent security review and staffed reporting |
 | R13, R19 | `MomentWorld.swift`, labeled controls, bundled draft 6 | `scripts/verify-worlds.swift`, structural validation | Hardware VoiceOver, large text and content review |
+
+### Railway development deployment
+
+R10, R12, R16 and R18. The pilot pins its HTTPS origin in `UnrushPrivacyModule.swift`. `circle.ios.ts` binds credentials to that origin. The simulator has an opt-in local test override. `verify-railway.ts` checks HTTPS, creation, invitation, private choice, planting, pairing, Eclipse, access removal and token rejection with synthetic data. `together-live.yaml` checks both entry and return without an address field. The four core activities remain independent of hosting.

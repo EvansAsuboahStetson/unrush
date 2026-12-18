@@ -26,10 +26,11 @@ export default function Privacy() {
         <>
           <Section>Quiet Together pilot</Section>
           <Copy>
-            Practice stays on this phone. A live circle connects to your chosen operator while open.
-            They can see your network address, circle actions and any name you reveal. Other members
-            can recognize you. A chosen name is visible to one partner during an Eclipse and can be
-            copied. Exit requests closure. If disconnected, the moment expires within three minutes.
+            Practice stays on this phone. A live circle connects to the Unrush circle service hosted
+            on Railway while open. They can see your network address, circle actions and any name
+            you reveal. Other members can recognize you. A chosen name is visible to one partner
+            during an Eclipse and can be copied. Exit requests closure. If disconnected, the moment
+            expires within three minutes.
           </Copy>
           <Copy>
             Leave a circle before deleting local data to remove your star, objects and connections

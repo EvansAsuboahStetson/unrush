@@ -3,7 +3,7 @@ import type { Action, Sky } from './together';
 export type Command = Action | { op: 'code' | 'create' } | { op: 'join'; code: string };
 export type Reply = { sky?: Sky; code?: string };
 export type CircleClient = {
-  local: boolean;
+  origin: string;
   restore: () => Promise<string | null>;
   forget: () => Promise<void>;
   post: (address: string, command: Command) => Promise<Reply>;
