@@ -1,5 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, PanResponder, StyleSheet, Text } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  PanResponder,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+} from 'react-native';
 import { swipeDirection, type QuestionDirection } from '../domain/perspective';
 import { useReducedMotion } from '../ui/motion';
 import { editorialFont, useColors } from '../ui/primitives';
@@ -15,6 +23,7 @@ type Props = {
 export function QuestionCard({ index, lens, question, drag, move }: Props) {
   const reduceMotion = useReducedMotion();
   const colors = useColors();
+  const compactType = useWindowDimensions().fontScale >= 2.1;
   const previousIndex = useRef(index);
   const [arrival] = useState(() => new Animated.Value(0));
   const [opacity] = useState(() => new Animated.Value(1));
@@ -118,7 +127,11 @@ export function QuestionCard({ index, lens, question, drag, move }: Props) {
       {...pan.panHandlers}
     >
       <Text style={[styles.lens, { color: colors.accent }]}>{lens}</Text>
-      <Text style={[styles.question, { color: colors.text }]}>{question}</Text>
+      <Text
+        style={[styles.question, compactType && styles.compactQuestion, { color: colors.text }]}
+      >
+        {question}
+      </Text>
     </Animated.View>
   );
 }
@@ -138,6 +151,7 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
   },
   lens: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  compactQuestion: { fontSize: 20, lineHeight: 28 },
   question: {
     fontFamily: editorialFont,
     fontSize: 27,

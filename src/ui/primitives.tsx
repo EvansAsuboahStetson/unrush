@@ -118,6 +118,7 @@ export function Screen({
   background,
   contentStyle,
   headingStyle,
+  scrollKey,
   focus = true,
 }: {
   title: string;
@@ -131,11 +132,17 @@ export function Screen({
   background?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   headingStyle?: StyleProp<TextStyle>;
+  scrollKey?: string;
   focus?: boolean;
 }) {
   const colors = useColors();
   const compactType = useWindowDimensions().fontScale >= 2.1;
   const heading = useRef<ComponentRef<typeof Text>>(null);
+  const scrollView = useRef<ComponentRef<typeof ScrollView>>(null);
+  const showBrand = brand && !(background && compactType);
+  useEffect(() => {
+    if (scrollKey !== undefined) scrollView.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollKey]);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   useEffect(() => {
     const shown = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
@@ -153,11 +160,11 @@ export function Screen({
     }, 120);
     return () => clearTimeout(timer);
   }, [title, focus]);
-  const controls = (back || exit || help || brand) && (
+  const controls = (back || exit || help || showBrand) && (
     <View style={[styles.bar, exit && styles.fixedBar]}>
       {back ? (
         <Button label="Back" quiet onPress={back} />
-      ) : brand ? (
+      ) : showBrand ? (
         <Text style={[styles.brand, compactType && { fontSize: 20 }, { color: colors.text }]}>
           unrush.
         </Text>
@@ -174,6 +181,7 @@ export function Screen({
       {exit && controls}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
+          ref={scrollView}
           contentContainerStyle={[styles.scroll, contentStyle]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -186,7 +194,7 @@ export function Screen({
             style={[
               styles.title,
               headingStyle,
-              compactType && { fontSize: 27 },
+              compactType && { fontSize: background ? 19 : 27 },
               { color: colors.text },
             ]}
           >
