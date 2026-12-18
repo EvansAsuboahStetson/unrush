@@ -10,6 +10,20 @@ A boat can always sail without saving. To keep words or a drawing, choose **Keep
 
 The artwork uses UIKit and Core Graphics in the local Expo module. After updating this native module, run `(cd ios && pod install --no-repo-update)` and rebuild the app. A JavaScript refresh alone cannot register the new view.
 
+## Optional sound and guided practice
+
+Tap the speaker on Home or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Settings → Sound and touch also offers independent gentle haptics. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory and respects the iPhone silent switch.
+
+Choose an object → Explore to cycle three questions or try a two-step exercise. Touch the object or use the labeled buttons. Skip practice returns to the object. All five original gestures still work without opening Explore. See [ADR 0005](docs/adr/0005-optional-music.md).
+
+Check the original PCM score offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to the executable to export the twelve sky loops for review.
+
+```sh
+score_dir="$(mktemp -d)"
+xcrun swiftc -O -module-cache-path "$score_dir/cache" modules/unrush-privacy/ios/Score.swift scripts/verify-score.swift -o "$score_dir/verify"
+"$score_dir/verify"
+```
+
 ## Sky and motion
 
 All screens share a lake backdrop. The device clock sets dawn at 05:00, daylight at 08:00, dusk at 17:00 and night at 20:00 in local time. Dawn blends daylight and dusk artwork. The foreground clock is checked every 30 seconds and again on return. These are artistic time bands, independent of sunrise, location, weather services and check-in answers.
@@ -70,6 +84,7 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-background.yam
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/waiting.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/sky.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/slow.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/soundscape.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passages.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passages-reduced-motion.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/boat.yaml
@@ -78,6 +93,8 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 ```
 
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
+
+Optional music and practice (draft 4) passed all 65 host tests, lint, formatting, strict typechecking and structural content validation. The Swift score check verified distinct non-silent PCM for 12 sky mixes, five release cues and ten pitches. Both Release builds succeeded. On the iOS 27.2 simulator, soundscape, reduced-motion passages, temporary draft clearing and boat save/reopen/delete passed. The signed development build installed and launched on an iPhone 17 Pro. Physical listening, haptics, VoiceOver and interruptions remain unverified. The release validator still requires expert review.
 
 Set something down (draft 3) passed all 56 host tests, lint, formatting, strict typechecking and structural content validation. Simulator and physical iPhone Release builds succeeded. On iOS 27.2 simulator the six flows for passages, sketch boats, background clearing, reduced motion, existing Waiting Room operations and wipe passed. Unkeyed database access was rejected. The signed development build installed and launched on an iPhone 17 Pro. Physical gestures, VoiceOver and runtime network capture remain unverified. Expert review still blocks release.
 
@@ -98,7 +115,7 @@ src/features/            Native screen flows and shared thought editor
 src/providers/           Settings, foreground lifecycle and volatile session
 src/storage/             Serialized SQLCipher repository, migration and Keychain
 src/ui/                  Accessible components, tokens, shared copy and navigation
-modules/unrush-privacy/  Swift scene cover, protected storage directory and drawing view
+modules/unrush-privacy/  Swift scene cover, protected directory, drawing and audio
 plugins/                 Simulator-only Keychain build configuration
 content/ and contracts/  Canonical versioned prompts and TypeScript interfaces
 __tests__/ and .maestro/ Host tests and local simulator flows
