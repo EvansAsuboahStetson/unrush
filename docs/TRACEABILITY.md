@@ -56,3 +56,11 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 | R07, R13, R16 | `slow.tsx`, `worlds.ts`, `MomentWorld.swift`, `PassageView.swift` | `worlds.test.ts`, `slow.test.tsx`, Maestro worlds, worlds-touch and worlds-reduced-motion | Physical gestures, VoiceOver, largest text and lock/return |
 | R10, R12, R18 | Opt-in `music.tsx`, local `Score.swift` and `Soundscape.swift` | `music.test.tsx`, `verify-score.swift` | Listen on device, check interruptions and routing |
 | R19 | Bundled invitations and reflection prompts, draft 5 | Structural validation and release rejection | Expert review |
+
+## Quiet Together · development only
+
+| Requirement | Implementation | Verification | Outstanding |
+| --- | --- | --- | --- |
+| R01, R10, R16 | Protected development route, explicit server consent, separate offline rehearsal, ADR 0006 | `together.test.tsx`, Maestro together and together-live | Two-device HTTPS pilot, traffic capture |
+| R11, R12, R18 | Device-only credential, guarded relay commands, mutual threads, scoped disclosure, block, report, leave and expiry | `together.test.ts`, `scripts/verify-together.ts` | Independent security review and staffed reporting |
+| R13, R19 | `MomentWorld.swift`, labeled controls, bundled draft 6 | `scripts/verify-worlds.swift`, structural validation | Hardware VoiceOver, large text and content review |

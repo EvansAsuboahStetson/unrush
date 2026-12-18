@@ -1,0 +1,66 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn:
+          text: I am 18 or older
+          waitToSettleTimeoutMs: 450
+      - tapOn:
+          text: Continue
+          waitToSettleTimeoutMs: 450
+- scrollUntilVisible:
+    element: Quiet Together
+- tapOn:
+    text: Quiet Together
+    waitToSettleTimeoutMs: 350
+- takeScreenshot: quiet-intro
+- tapOn:
+    text: Try both roles offline
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Lantern
+    waitToSettleTimeoutMs: 350
+- takeScreenshot: quiet-island
+- tapOn:
+    text: Vega
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Choose this star
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Switch to Vega
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Flower
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Sol
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Choose this star
+    waitToSettleTimeoutMs: 350
+- takeScreenshot: quiet-thread
+- tapOn:
+    text: Invite to Eclipse
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Switch to Sol
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Join Eclipse
+    waitToSettleTimeoutMs: 350
+- assertVisible: Exit
+- tapOn:
+    text: Send a glow
+    waitToSettleTimeoutMs: 350
+- takeScreenshot: quiet-eclipse
+- tapOn:
+    text: End Eclipse
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 350
+- assertVisible: Quiet Together

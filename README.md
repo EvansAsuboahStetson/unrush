@@ -1,6 +1,32 @@
 # Unrush iOS
 
-A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The bundled sky and moon artwork is based on a fictional lake scene. The app has no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
+A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The bundled sky and moon artwork is based on a fictional lake scene. The four core exercises have no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
+
+## Quiet Together development pilot
+
+In Unrush Dev, choose **Quiet Together → Try both roles offline**. Place a lantern, choose Vega, then switch to Vega and choose Sol. Invite Sol into an Eclipse, switch back and accept. Each action is manual. Practice is local, labeled and discarded on exit or loss of focus. There are no simulated people in a live circle.
+
+For live use, adults explicitly connect to one trusted operator. The service uses a random credential stored in device-only Keychain. Each private island holds up to six stars and one changeable object per star. A one-use code expires in ten minutes. Each person can issue a new code, invalidating their previous one. A thread appears after two independent choices. A 90-second invitation needs fresh acceptance for each three-minute Eclipse. Touching the sky sends a light, with an equivalent button. A chosen name needs review and separate confirmation. It is visible only to the partner in that Eclipse and can be hidden. Help and Exit remain available.
+
+Run with Node 24.24.0 on a test Mac, using synthetic data only. No new dependencies are required. The relay defaults to IPv4 loopback on port 8787 and uses a single SQLite process. Start the relay in one terminal, then run the simulator flows in another after installing the development build below.
+
+```sh
+node scripts/verify-together.ts
+UNRUSH_CIRCLE_DB=:memory: node scripts/together-relay.ts
+```
+
+```sh
+maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/together.yaml
+maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/together-live.yaml
+```
+
+The simulator permits the exact test origin `http://127.0.0.1:8787`. A physical iPhone requires a trusted HTTPS origin serving `POST /circle`. No public host is configured or deployed. With an approved operator, choose **Open a private circle**, enter its origin, consent, create a circle and privately give the server address and one-use code to another adult. They enter the same address, consent and join by invitation. Use a protected path outside the repository for `UNRUSH_CIRCLE_DB` when testing persistence. Stop the test service with Control-C.
+
+### Privacy and limits
+
+- The existing exercises, local notes and moods never enter the circle API. While open, a live circle refreshes approximately every two seconds. The iOS transport rejects redirects and uses an ephemeral session. The operator sees connection metadata and submitted actions, including a revealed name. Peers can infer identity or take screenshots. The pilot offers pseudonyms, with no end-to-end encryption.
+- A relay restart clears invitations to Eclipse, names and light pulses. Exit and backgrounding request session closure and discard the local view. Failed requests may leave an Eclipse active until its three-minute deadline. An unexpired circle and thread survive Exit. Leave removes the star, its contribution and its connections. Local wipe or forgetting a credential cannot delete server records. A circle expires after 30 days without changes. Reports retain member references for seven days. The running relay sweeps expired data every 30 seconds.
+- Block hides each member from the other. Report also flags the subject in the relay database. No staffed moderation service, public matching, chat, voice, photo uploads or emergency monitoring is provided. One circle per installation. See [the pilot decision](docs/adr/0006-quiet-together.md) and [release gates](docs/release/ios-rc.md).
 
 ## Notice the moment
 
@@ -119,6 +145,8 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
 
 The playback fix passed 67 host tests, lint, formatting, strict typechecking and structural content validation. Both Release builds succeeded. The simulator soundscape flow reached the native playback confirmation and reset after backgrounding. The signed app installed and launched on iPhone 17 Pro. These checks cannot confirm what was audible through the physical output.
+
+Quiet Together (draft 6) passed 86 host tests across 20 suites, lint, formatting, strict typechecking and structural content validation. The relay integration check verified isolation, one-use codes, mutual choice, disclosure, restart, reporting, blocking and leaving. Native frame checks covered still and animated community artwork. Simulator checks covered both practice roles, a live loopback circle, placing a lantern, returning and leaving. Both embedded Release development builds succeeded. The signed app installed and launched on an iPhone 17 Pro. Multi-phone use over HTTPS is unverified. Expert review remains pending.
 
 Notice the moment (draft 5) passed 78 tests across 18 suites, strict typechecking, lint, formatting and structural content validation. The score check verified six distinct world arrangements and six touch sounds alongside the original audio checks. Native simulator renders verified ambient motion, progress, still frames and button feedback in every world. Maestro exercised all six selections, the sky swipe, Pause and Resume, countdown visibility, music and silence, direct orb dragging, untimed reduced-motion reflection and Exit. Both embedded Release builds succeeded. The signed development app installed and launched on iPhone 17 Pro. Hands-on listening, gestures and system accessibility checks are pending on hardware. The release content check remains blocked by expert review.
 

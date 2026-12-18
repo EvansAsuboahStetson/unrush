@@ -46,3 +46,7 @@ For a failed development candidate, stop distribution, preserve the evidence and
 ## Notice the moment release checks
 
 The six worlds still need hands-on checking with VoiceOver, largest text, system Reduce Motion, offline launch, lock and return, pinch, multi-orb harmony and audio routes on hardware. Confirm the dark orb silences playback. Review the six bundled prompts before release. Developer installation and generated audio checks do not establish these results.
+
+## Quiet Together stays in development
+
+Public and staging builds exclude the route. No public relay has been deployed. Require operator approval and contact details, private HTTPS hosting with request logging disabled, encrypted storage and backup controls, independent security and privacy assessment, documented retention and deletion, age assurance and staffed moderation before a live community pilot. The local report queue has no responder. Review block evasion, identity inference, misuse of chosen names, consent under network interruption and operator incident handling. Verify two physical devices, background loss, name revocation, Keychain wipe, VoiceOver, Dynamic Type, Reduce Motion and offline isolation. The core public-release requirements remain in force.

@@ -1,0 +1,67 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn:
+          text: I am 18 or older
+          waitToSettleTimeoutMs: 450
+      - tapOn:
+          text: Continue
+          waitToSettleTimeoutMs: 450
+- scrollUntilVisible:
+    element: Quiet Together
+- tapOn:
+    text: Quiet Together
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Open a private circle
+    waitToSettleTimeoutMs: 350
+- scrollUntilVisible:
+    element: I agree to connect to this server
+- tapOn:
+    text: I agree to connect to this server
+    waitToSettleTimeoutMs: 350
+- scrollUntilVisible:
+    element: Create a circle
+- tapOn:
+    text: Create a circle
+    waitToSettleTimeoutMs: 350
+- assertVisible: You are Sol
+- tapOn:
+    text: Lantern
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Quiet Together
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Open a private circle
+    waitToSettleTimeoutMs: 350
+- scrollUntilVisible:
+    element: I agree to connect to this server
+- tapOn:
+    text: I agree to connect to this server
+    waitToSettleTimeoutMs: 350
+- scrollUntilVisible:
+    element: Return to my circle
+- tapOn:
+    text: Return to my circle
+    waitToSettleTimeoutMs: 350
+- assertVisible: Take mine back
+- scrollUntilVisible:
+    element: Leave circle
+- tapOn:
+    text: Leave circle
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Leave and remove my star
+    waitToSettleTimeoutMs: 350
+- assertVisible: Try both roles offline
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 350
