@@ -1,3 +1,4 @@
+import { DayClose } from '../../src/features/day-close';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThoughtEditor } from '../../src/features/thought-editor';
 import { FinishView } from '../../src/features/finish';
@@ -42,4 +43,27 @@ test('T09: both integers and explicit consent are required, including zero', asy
     contentVersion: '1.0.0-draft.5',
     createdAt: '1970-01-01T00:00:00.000Z',
   });
+});
+
+test('all finishes can exit without saving an optional rating', async () => {
+  const home = jest.fn(),
+    save = jest.fn();
+  await render(<FinishView before={0} home={home} save={save} canSave />);
+  await fireEvent.press(screen.getByText('5'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Exit' }));
+  expect(home).toHaveBeenCalledTimes(1);
+  expect(save).not.toHaveBeenCalled();
+});
+
+test('T08: closing the day is available before opening the optional editor', async () => {
+  const finish = jest.fn(),
+    edit = jest.fn();
+  await render(<DayClose finish={finish} edit={edit} exit={jest.fn()} help={jest.fn()} focus />);
+  expect(screen.queryByLabelText('Thought')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Close my day' }));
+  expect(finish).toHaveBeenCalledTimes(1);
+  expect(edit).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Plan for tomorrow'));
+  expect(edit).toHaveBeenCalledTimes(1);
 });

@@ -16,6 +16,7 @@ import { useApp } from '../providers/AppProvider';
 import { unsaved } from '../ui/copy';
 import { Busy, Button, Copy, InlineError, MomentPanel, Screen, Section } from '../ui/primitives';
 import { finishExercise, goBack, openHelp, useLeaveGuard, returnHome } from '../ui/route';
+import { DayClose } from './day-close';
 import { Passage } from './passage';
 import { PassageArt } from '../ui/passage-art';
 import { decodeInk } from '../domain/ink';
@@ -35,6 +36,7 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
   const app = useApp();
   const focused = useIsFocused();
   const [dirty, setDirty] = useState(false);
+  const [planning, plan] = useState(false);
   const [saved, setSaved] = useState(false);
   const id = useRef<string | null>(null);
   const permitLeave = useLeaveGuard(dirty, () => setDirty(false));
@@ -45,6 +47,24 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
     setDirty(false);
     setSaved(true);
   }
+  function exit() {
+    app.endSession();
+    returnHome();
+  }
+  if (tomorrow && !planning)
+    return (
+      <DayClose
+        focus={focused}
+        exit={exit}
+        finish={finishExercise}
+        edit={app.canSave && app.privateUI ? () => plan(true) : undefined}
+        help={openHelp}
+      />
+    );
+  function cancel() {
+    if (tomorrow && !dirty && !saved) plan(false);
+    else goBack();
+  }
   if (!tomorrow && !direct)
     return (
       <Passage
@@ -54,10 +74,7 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
         canSave={app.canSave}
         now={app.deps.clock.nowMs}
         save={save}
-        exit={() => {
-          app.endSession();
-          returnHome();
-        }}
+        exit={exit}
         help={openHelp}
       />
     );
@@ -68,7 +85,8 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
     <Screen
       title={saved ? 'Set down for now.' : title}
       focus={focused}
-      back={goBack}
+      back={cancel}
+      exit={tomorrow ? returnHome : undefined}
       help={openHelp}
     >
       {saved ? (
@@ -87,15 +105,12 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
           <ThoughtEditor
             now={app.deps.clock.nowMs}
             save={save}
-            cancel={goBack}
+            cancel={cancel}
             tomorrow={tomorrow}
             canSave={app.canSave}
             allowText={app.privateUI}
             onDirty={setDirty}
           />
-          {!direct && (
-            <Button label={tomorrow ? 'Close my day' : 'Skip'} onPress={finishExercise} />
-          )}
         </>
       )}
     </Screen>

@@ -13,7 +13,6 @@ export default function Finish() {
     <FinishView
       before={app.session?.before ?? null}
       focus={focus}
-      showExit={app.session?.experience === 'perspective'}
       canSave={app.canSave}
       help={openHelp}
       home={() => {

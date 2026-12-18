@@ -4,7 +4,7 @@ import type { Experience } from '../../contracts/domain';
 import { Moon } from '../ui/dream';
 import { wellness } from '../ui/copy';
 import { ExperienceCard } from '../ui/experience-card';
-import { Button, Copy, Screen, Section } from '../ui/primitives';
+import { Button, Copy, Screen } from '../ui/primitives';
 
 export function WelcomeView({
   busy,
@@ -91,7 +91,6 @@ export function HomeView({
       <Moon />
       <Button label="I need a moment" onPress={() => open('check-in')} primary />
 
-      <Section>Choose a moment</Section>
       <View style={styles.grid}>
         {(['waiting', 'perspective', 'slow', 'enough'] as const).map((experience) => (
           <View key={experience} style={columns ? styles.half : styles.full}>

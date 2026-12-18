@@ -7,9 +7,13 @@ import { PerspectiveView } from '../../src/features/perspective';
 test('T02: skipping suggests slow, and an alternative keeps a rating of zero', async () => {
   const start = jest.fn();
   await render(<CheckInView start={start} />);
-  await fireEvent.press(screen.getByRole('radio', { name: '0 · Not rushed' }));
+  expect(screen.queryByText('How rushed do you feel right now?')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Skip check-in' }));
   expect(screen.getByText('A small ordinary moment is a place to start.')).toBeVisible();
+  expect(screen.queryByText('See it differently')).toBeNull();
+  await fireEvent.press(screen.getByText('Add a rating'));
+  await fireEvent.press(screen.getByRole('radio', { name: '0 · Not rushed' }));
+  await fireEvent.press(screen.getByText('Choose another experience'));
   await fireEvent.press(screen.getByRole('button', { name: 'See it differently' }));
   expect(start).toHaveBeenCalledWith('unsure', 0, 'perspective');
 });
@@ -136,3 +140,18 @@ test.each([true, false])(
     }
   },
 );
+
+test('one mood tap suggests a single moment and Back drops a previous rating', async () => {
+  const start = jest.fn();
+  await render(<CheckInView start={start} back={jest.fn()} />);
+  await fireEvent.press(screen.getByText("I'm drained"));
+  expect(screen.getByText('Close my day')).toBeVisible();
+  await fireEvent.press(screen.getByText('Add a rating'));
+  await fireEvent.press(screen.getByText('5'));
+  await fireEvent.press(screen.getByText('Back'));
+  await fireEvent.press(screen.getByText("I'm upset"));
+  expect(screen.queryByText('Close my day')).toBeNull();
+  expect(start).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('See it differently'));
+  expect(start).toHaveBeenCalledWith('upset', null, 'perspective');
+});
