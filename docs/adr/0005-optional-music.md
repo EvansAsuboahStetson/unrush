@@ -1,0 +1,7 @@
+# 0005 · Optional sound, touch and guided practice
+
+The owner requested adaptive music, musical drawing and interactive exercises in the five releases. This adds opt-in sensory controls to the earlier silent MVP. No audio or haptic is required to complete an activity. The five objects keep their direct release actions, including silent button alternatives. Questions and practice steps are optional, bundled draft content. No response or practice progress is saved.
+
+Music, ink tones and soft release haptics are separate switches. Each starts off and resets when the app backgrounds. Leaving the foreground stops active players. A user who enables music can turn it off from the speaker button. Backgrounding does not automatically restart playback on return. The ambient iOS session respects Silent Mode. No recording permission, audio files on disk, external services or new packages are needed.
+
+The score uses fixed musical patterns for the four local clock phases and three weather choices. A private serial queue renders the background loop. A generation token rejects stale results following mute, backgrounding or a change of weather. The playback adapter accepts only clock and weather labels, object names, pitch index, duration and pan. It receives no text, mood, saved thought or sketch path. Optional drawing tones use normalized vertical position for pitch, horizontal position for pan and stroke speed for length. The existing paper boat confirmation remains the sole save path in this exercise.
