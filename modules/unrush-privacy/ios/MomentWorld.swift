@@ -168,6 +168,7 @@ final class MomentWorld {
       }
     }
     c.restoreGState()
+    if id.hasPrefix("quiet.eclipse.") && !trails.isEmpty { cometPaths(c, bounds, s, t) }
     if !mini {
       if timed && id != "sky" {
         let phase = still ? 0.5 : progress
@@ -546,5 +547,60 @@ final class MomentWorld {
     for i in 0..<6 {
       oval(0, 111 + CGFloat(i) * 3, 40 + CGFloat(i) * 13, 3, sky.withAlphaComponent(0.3), 0.6)
     }
+  }
+  // Transient points use the full view, so a fingertip and its comet coincide.
+  var trails: [[Double]] = []
+  private func cometPaths(_ c: CGContext, _ bounds: CGRect, _ scale: CGFloat, _ time: CGFloat) {
+    let now = Date().timeIntervalSince1970 * 1000
+    var tips = [CGPoint?](repeating: nil, count: 2)
+    var lastTime = [Double](repeating: 0, count: 2)
+    let colors = [gold, mint]
+    c.saveGState()
+    c.setBlendMode(.screen)
+    c.setLineCap(.round)
+    for (index, mark) in trails.suffix(400).enumerated() where mark.count == 5 {
+      let side = mark[0] == 0 ? 0 : 1
+      let age = CGFloat(max(0, now - mark[4])) / 8000
+      guard age < 1 else { continue }
+      let color = colors[side]
+      let strength: CGFloat = still ? 1 : min(1, (1 - age) * 2.2)
+      let point = CGPoint(
+        x: (mark[1] / 1000 - 0.5) * bounds.width / scale,
+        y: (mark[2] / 1000 - 0.5) * bounds.height / scale)
+      if let last = tips[side], mark[3] == 0 && mark[4] - lastTime[side] < 550 {
+        let line = [last, point]
+        path(line, color.withAlphaComponent(0.13 * strength), 13)
+        path(line, color.withAlphaComponent(0.45 * strength), 5)
+        path(line, ivory.withAlphaComponent(0.94 * strength), 1.6)
+        if index % 3 == 0 {
+          let phase = CGFloat(index) * 2.399 + time * 0.63
+          let spread = still ? 6 : 6 + 13 * age
+          star(
+            point.x + cos(phase) * spread, point.y + sin(phase) * spread, 1.9,
+            color.withAlphaComponent(0.9 * strength))
+        }
+      } else {
+        glow(c, point.x, point.y, 22, color.withAlphaComponent(0.8 * strength))
+        star(point.x, point.y, 6, ivory.withAlphaComponent(strength))
+      }
+      tips[side] = point
+      lastTime[side] = mark[4]
+    }
+    for side in 0...1 {
+      guard let p = tips[side] else { continue }
+      let brightness = still ? 1 : min(1, max(0, (8000 - (now - lastTime[side])) / 2500))
+      glow(c, p.x, p.y, 31, colors[side].withAlphaComponent(0.9 * brightness))
+      star(p.x, p.y, 6 + sin(time * 2), ivory.withAlphaComponent(brightness))
+    }
+    if let a = tips[0], let b = tips[1], distance(a, b) < 65 && now - lastTime.min()! < 1800 {
+      let x = (a.x + b.x) / 2
+      let y = (a.y + b.y) / 2
+      glow(c, x, y, 45, lilac.withAlphaComponent(0.5))
+      for i in 0..<9 {
+        let angle = CGFloat(i) * 0.698 + time * 0.55
+        star(x + cos(angle) * 23, y + sin(angle) * 23, 2.6, ivory)
+      }
+    }
+    c.restoreGState()
   }
 }

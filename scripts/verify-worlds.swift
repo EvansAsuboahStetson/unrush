@@ -41,6 +41,16 @@ import UIKit
       let frozen = render()
       world.elapsed = 10
       precondition(frozen == render())
+      if scene.hasPrefix("eclipse") {
+        let date = Date().timeIntervalSince1970 * 1000
+        world.trails = [[0, 100, 300, 1, date], [0, 410, 460, 0, date]]
+        let mine = render()
+        precondition(mine != frozen)
+        world.trails += [[1, 800, 300, 1, date], [1, 490, 480, 0, date]]
+        precondition(render() != mine)
+        world.trails = [[1, 300, 460, 1, date - 8100]]
+        precondition(render() == frozen)
+      }
     }
     print("Verified the island, separated stars, golden thread and eclipse with motion on and off.")
     let orchestra = MomentWorld()

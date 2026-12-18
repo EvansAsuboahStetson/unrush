@@ -50,6 +50,7 @@ public final class UnrushPrivacyModule: Module {
       Prop("pulse") { (view, value: Int) in view.pulse = value }
       Prop("scene") { (view, value: String) in view.scene = value }
       Prop("words") { (view, value: String) in view.words = value }
+      Prop("trails") { (view, value: String) in view.setTrails(value) }
       Prop("ink") { (view, value: String) in view.ink = value }
       Events("onTrace")
       Prop("interactive") { (view, value: Bool) in view.isUserInteractionEnabled = value }

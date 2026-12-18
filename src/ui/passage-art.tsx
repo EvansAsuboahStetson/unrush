@@ -14,6 +14,7 @@ export type Trace = {
 };
 type Props = ViewProps & {
   scene: string;
+  trails: string;
   ink: string;
   words: string;
   motion: boolean;
@@ -29,6 +30,7 @@ type Props = ViewProps & {
 const Canvas = requireNativeView<Props>('UnrushPrivacy');
 export function PassageArt({
   scene,
+  trails = '[]',
   ink = [],
   words = '',
   height = 250,
@@ -41,6 +43,7 @@ export function PassageArt({
   active = false,
 }: {
   scene: string;
+  trails?: string;
   ink?: Ink;
   words?: string;
   height?: number;
@@ -60,6 +63,7 @@ export function PassageArt({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       scene={scene}
+      trails={trails}
       ink={JSON.stringify(ink)}
       words={words.trim().slice(0, 64)}
       motion={!reduced && active}

@@ -30,6 +30,10 @@ import Foundation
       }
       check(Score.worldTone(world == "sounds" ? "orb2-chord" : world, 4, 1.2))
     }
+    for voice in ["orb0", "orb1"] {
+      for pitch in 0...9 { check(Score.worldTone(voice, pitch, 1.3)) }
+    }
+    print("Verified 20 distinct Eclipse tones without clipping.")
     for scene in ["stone", "knot", "rain", "boat", "lantern"] { check(Score.release(scene)) }
     for pitch in 0...9 { check(Score.note(pitch, 1.2)) }
     print("Verified 12 soundscapes, 6 world mixes, 6 touch sounds, 5 releases and 10 drawing notes.")

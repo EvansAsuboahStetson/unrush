@@ -1,3 +1,4 @@
+import { Eclipse } from './eclipse';
 import { useCallback, useEffectEvent, useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -270,7 +271,18 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
           {demo && sky && (
             <Text style={styles.practice}>OFFLINE PRACTICE · You control both stars</Text>
           )}
-          {page !== 'setup' && page !== 'forget' && page !== 'leave' && (
+          {open && peer && sky ? (
+            <Eclipse
+              client={client}
+              demo={demo}
+              peer={to}
+              voice={sky.star < peer.star ? 0 : 1}
+              scene={scene}
+              pulse={pulse + peer.light}
+              now={now}
+            />
+          ) : null}
+          {!open && page !== 'setup' && page !== 'forget' && page !== 'leave' && (
             <View
               style={styles.canvas}
               onLayout={(event) => measure(event.nativeEvent.layout.width)}
@@ -278,17 +290,13 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
               <PassageArt
                 key={panel + String(sky?.star)}
                 scene={scene}
-                height={open ? 256 : 197}
+                height={197}
                 active={active}
                 pulse={pulse + (peer?.light ?? 0)}
                 onTrace={
-                  open || page === 'world'
+                  page === 'world'
                     ? ({ nativeEvent: e }) => {
                         if (e.phase !== 'end') return;
-                        if (open) {
-                          glow();
-                          return;
-                        }
                         if (!sky || !width) return;
                         const total = sky.peers.length + 1;
                         const scale = Math.min(width / 320, 197 / 268);
@@ -510,6 +518,12 @@ function Visit({ active, canSave = true, exit, help, client, now }: Props) {
                   <Section>
                     {stars[sky.star]} · {person}
                   </Section>
+                  {!open && peer.thread && (
+                    <Copy muted>
+                      In an Eclipse, both stars can see what you draw. Music is optional. Unrush
+                      does not save drawings or audio.
+                    </Copy>
+                  )}
                   {open ? (
                     <>
                       <Copy>{copy.eclipse}</Copy>

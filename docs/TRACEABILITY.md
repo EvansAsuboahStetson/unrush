@@ -68,3 +68,7 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 ### Railway development deployment
 
 R10, R12, R16 and R18. The pilot pins its HTTPS origin in `UnrushPrivacyModule.swift`. `circle.ios.ts` binds credentials to that origin. The simulator has an opt-in local test override. `verify-railway.ts` checks HTTPS, creation, invitation, private choice, planting, pairing, Eclipse, access removal and token rejection with synthetic data. `together-live.yaml` checks both entry and return without an address field. The four core activities remain independent of hosting.
+
+### Eclipse duet · draft 7
+
+R10, R11, R12, R13, R16, R18 and R19. `eclipse-stream.ts` authorizes accepted pairs and forwards normalized marks without storage. `platform/eclipse.ts` disconnects without replay. `features/eclipse.tsx`, `MomentWorld.swift` and the existing music adapter provide local controls, bounded trails and synthesized voices. See `duet.test.ts`, `eclipse-link.test.ts`, `eclipse.test.tsx`, `verify-together.ts`, `verify-railway.ts`, `verify-worlds.swift`, `verify-score.swift` and `.maestro/together.yaml`. Hardware and privacy review remain release gates.

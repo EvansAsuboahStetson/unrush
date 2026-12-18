@@ -54,9 +54,35 @@ appId: com.unrush.app.dev
     waitToSettleTimeoutMs: 350
 - assertVisible: Exit
 - tapOn:
+    text: Hear music
+    waitToSettleTimeoutMs: 350
+- swipe:
+    start: 15%,44%
+    end: 82%,31%
+    duration: 1100
+    waitToSettleTimeoutMs: 350
+- takeScreenshot: duet-art
+- tapOn:
+    text: Mute music
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Add a star
+    waitToSettleTimeoutMs: 350
+- tapOn:
+    text: Erase mine
+    waitToSettleTimeoutMs: 350
+- swipe:
+    start: 96%,89%
+    end: 96%,27%
+    duration: 520
+    waitToSettleTimeoutMs: 350
+- assertVisible: Exit
+- tapOn:
     text: Send a glow
     waitToSettleTimeoutMs: 350
 - takeScreenshot: quiet-eclipse
+- scrollUntilVisible:
+    element: End Eclipse
 - tapOn:
     text: End Eclipse
     waitToSettleTimeoutMs: 350

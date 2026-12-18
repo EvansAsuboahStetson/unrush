@@ -47,6 +47,6 @@ export const client: CircleClient = {
         throw Error('Unavailable');
       }
     }
-    return { sky: reply.sky, code: reply.code };
+    return { sky: reply.sky, code: reply.code, ticket: reply.ticket };
   },
 };

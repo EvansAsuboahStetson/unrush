@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.6",
+  "contentVersion": "1.0.0-draft.7",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "together": {
@@ -8,7 +8,7 @@
     "world": "Leave a light for your circle. You can change it or take it back.",
     "thread": "Choose this star privately. They’ll only know if they choose you too.",
     "linked": "You both chose to meet again. Either of you can let the thread go.",
-    "eclipse": "Three quiet minutes together. Touch the sky to send a glow, or simply stay.",
+    "eclipse": "Draw across the sky together. Higher strokes play higher notes. Your trails fade in eight seconds.",
     "reveal": "Only this person will see the name in this Eclipse. They could remember it or take a screenshot. You can stay a star."
   },
   "recommendationReasons": {

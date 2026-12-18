@@ -53,7 +53,7 @@ final class PassageView: ExpoView {
     default: phase = "cancel"
     }
     if let id = worldID {
-      world.touch(id, world.local(point, bounds), phase)
+      if !id.hasPrefix("quiet.eclipse.") { world.touch(id, world.local(point, bounds), phase) }
       setNeedsDisplay()
       onTrace(["phase": phase, "x": x, "y": y, "orb": world.picked, "near": world.chord])
       return
@@ -77,6 +77,10 @@ final class PassageView: ExpoView {
   var words = "" { didSet { setNeedsDisplay() } }
   var touchX = -1.0 { didSet { setNeedsDisplay() } }
   var touchY = -1.0 { didSet { setNeedsDisplay() } }
+  func setTrails(_ value: String) {
+    world.trails = (try? JSONDecoder().decode([[Double]].self, from: Data(value.utf8))) ?? []
+    setNeedsDisplay()
+  }
   var ink = "" {
     didSet {
       strokes = (try? JSONDecoder().decode([[[Int]]].self, from: Data(ink.utf8))) ?? []
@@ -108,6 +112,7 @@ final class PassageView: ExpoView {
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
+    if window == nil { world.trails.removeAll() }
     refresh()
   }
 

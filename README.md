@@ -6,17 +6,25 @@ A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Moti
 
 In Unrush Dev, choose **Quiet Together → Try both roles offline**. Place a lantern, choose Vega, then switch to Vega and choose Sol. Invite Sol into an Eclipse, switch back and accept. Each action is manual. Practice is local, labeled and discarded on exit or loss of focus. There are no simulated people in a live circle.
 
-For live use, adults explicitly connect to one trusted operator. The service uses a random credential stored in device-only Keychain. Each private island holds up to six stars and one changeable object per star. A one-use code expires in ten minutes. Each person can issue a new code, invalidating their previous one. A thread appears after two independent choices. A 90-second invitation needs fresh acceptance for each three-minute Eclipse. Touching the sky sends a light, with an equivalent button. A chosen name needs review and separate confirmation. It is visible only to the partner in that Eclipse and can be hidden. Help and Exit remain available.
+For live use, adults explicitly connect to one trusted operator. The service uses a random credential stored in device-only Keychain. Each private island holds up to six stars and one changeable object per star. A one-use code expires in ten minutes. Each person can issue a new code, invalidating their previous one. A thread appears after two independent choices. A 90-second invitation needs fresh acceptance for each three-minute Eclipse. Choose **Send a glow** for a light pulse. A chosen name needs review and separate confirmation. It is visible only to the partner in that Eclipse and can be hidden. Help and Exit remain available.
 
 In Unrush Dev choose **Quiet Together → Open a private circle** and consent to connecting. Choose **Create a circle** or enter a one-use code and choose **Join by invitation**. The app uses a fixed Railway HTTPS origin. Give the code privately to another adult tester. The operator does not need to distribute URLs. A credential for a previous host cannot be sent to this one. Forgetting old access only deletes the device key.
+
+### Draw together in an Eclipse
+
+Use the updated development build on both devices. Open your mutual thread, invite your partner and accept on the other device. Wait for **Drawing together**. Trace the moon or choose **Add a star**. Gold and mint trails meet in a small constellation and disappear within eight seconds. **Erase mine** clears your color. **Pause drawing** disconnects the live canvas and clears trails for both people once the peer receives the disconnect. **End Eclipse** ends the visit for both.
+
+Music starts off on a fresh app visit. **Hear music** and **Mute music** use this device’s existing music control. Each phone synthesizes both voices locally. Higher strokes raise pitch and horizontal position pans the sound. Muting never silences the partner. Reduce Motion removes drift and gradual fading while keeping the expiry. Offline practice lets you switch roles.
+
+The accepted pair uses a separate secure WebSocket at `/eclipse`. A single-use pass expires after 15 seconds. The relay sees normalized coordinates, stroke starts and erase signals. There is no microphone, audio upload, drawing database, transcript or replay. A brief in-memory buffer holds up to 400 points per client. Disconnects can drop marks. Someone viewing the drawing can capture it, so keep identifying information out of the sky.
 
 ### Railway test deployment
 
 The [Railway project](https://railway.com/project/3aa47729-1b97-4c76-8ead-271b049eb542) runs one Node 24.24.0 service with idle sleep, a [health check](https://quiet-together-production.up.railway.app/health) and a 500 MB volume mounted at `/data`. The relay refuses to start on Railway without that mount. Keep a single replica because Eclipse state is in memory and the SQLite file is local to the volume. The mobile client rejects redirects and only accepts the compiled service origin. Only the simulator can explicitly opt in to loopback.
 
-Railway started this workspace on a no-cost trial with a one-time $5 allowance and 30 days remaining on December 18, 2026. Current and estimated bills were $0 at verification. No subscription was purchased. At trial exhaustion, check the [Free plan instructions](https://docs.railway.com/pricing/free-plan) and switch to Free and redeploy if required. Free services can sleep or stop at quota. Do not upgrade without authorization.
+Railway started this workspace on a no-cost trial with a one-time $5 allowance and 30 days remaining on December 18, 2026. During the Eclipse update, less than $0.001 of the trial credit had been used. No subscription was purchased. At trial exhaustion, check the [Free plan instructions](https://docs.railway.com/pricing/free-plan) and switch to Free and redeploy if required. Free services can sleep or stop at quota. Do not upgrade without authorization.
 
-For an authorized update with Railway CLI 5.91.0, upload only the relay, its domain model and Dockerfile. The project is deployed manually from the local checkout.
+For an authorized update with Railway CLI 5.91.0, use the seven-file package below with both relay modules, both domain modules, Dockerfile and locked npm manifests (ws 7.5.15). The project is deployed manually from the local checkout.
 
 ```sh
 stage="$(sh scripts/package-circle.sh)"
@@ -200,3 +208,9 @@ reference/prototype/     Original visual reference
 ```
 
 Generated iOS targets live in ignored `ios/`. Native source lives under `modules/`. Use `expo prebuild --clean` only to regenerate `ios/` from the tracked sources and intended variant. The [toolchain ADR](docs/adr/0001-toolchain.md) and [storage ADR](docs/adr/0002-encrypted-storage.md) record the local decisions.
+
+### Eclipse duet verification · December 18, 2026
+
+Draft 7 passed 92 tests in 23 suites, strict typechecking, lint, formatting and structural content validation. The simulator and connected iPhone Release builds of Unrush Dev succeeded. The signed development app installed and launched on the phone. Native checks compared both trails and expiry under Reduce Motion and verified 20 distinct synthesized duet tones. Local and Railway two-client checks verified bidirectional strokes, erase and session closure using temporary memberships. Production content approval and two-device listening remain open.
+
+The offline simulator rehearsal ran in two parts. Joining, drawing, enabling and muting music, Add a star and Erase mine passed. Maestro’s first scroll drew on the canvas. After moving the gesture to the margin, the remaining steps passed in the same session through Send a glow, End Eclipse and Exit.
