@@ -24,3 +24,10 @@ Host tests exercise deterministic behavior, native SQL statements against an in-
 | R18 | `modules/unrush-privacy/ios/UnrushPrivacyModule.swift`, `AppProvider.tsx`, keyed draft/list views | T06/T11/T16 `check-in-perspective.test.tsx`, `repository.test.ts`, iPhone file protection and backup exclusion attributes | Switcher snapshots, actual backup and locked device |
 | R19 | `content/experiences.en.json`, `validate.ts`, `settings.tsx` | T17 `content.test.ts`, version and structural validation | Version/hash and written expert review; real support contact |
 | R20 | RC report, content release check and specification checklist | T17 draft deliberately fails `validate:content -- --release` | Owner acceptance, legal policy/privacy labels, signing and no unresolved P0/P1 |
+
+## Living sky
+
+| Requirement | Implementation | Verification | Remaining gate |
+|---|---|---|---|
+| R02, R07, R13, R16 · Shared local sky and timed moon | `app/_layout.tsx`, `src/domain/sky.ts`, `src/ui/dream.tsx`, `src/features/slow.tsx` | `sky.test.ts` checks local boundaries, pause, resume, completion and untimed. `sky.test.tsx` checks refresh and static motion. | Physical-device interaction and contrast review |
+| R10, R12, R13, R16 · Optional offline weather | `src/ui/atmosphere.tsx`, `src/features/settings.tsx` | `sky.test.tsx` checks selection, restart, focus, foreground and reduced motion. `.maestro/sky.yaml` exercises both effects and Clear. | On-device accessibility and network capture |

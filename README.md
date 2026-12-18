@@ -1,6 +1,12 @@
 # Unrush iOS
 
-A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The image `assets/dream-lake.png` was generated for Unrush from a fictional landscape description and is bundled with the app. The app has no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
+A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The bundled sky and moon artwork is based on a fictional lake scene. The app has no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
+
+## Sky and motion
+
+All screens share a lake backdrop. The device clock sets dawn at 05:00, daylight at 08:00, dusk at 17:00 and night at 20:00 in local time. Dawn blends daylight and dusk artwork. The foreground clock is checked every 30 seconds and again on return. These are artistic time bands, independent of sunrise, location, weather services and check-in answers.
+
+In Settings → Atmosphere, choose Clear, Rain or Mist. The effect lasts until changed or the app process restarts. No extra data is saved. Rain and mist stop moving when the screen loses focus or the app leaves the foreground. In Notice the moment, the moon follows elapsed timer progress along an arc. Pausing stops it, and Untimed omits it. Either iOS Reduce Motion or the in-app setting keeps weather and moon static while the countdown remains readable.
 
 ## Run locally
 
@@ -54,11 +60,14 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-reduced-motion
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-draft.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-background.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/waiting.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/sky.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/slow.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 ```
 
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
+
+The living sky revision passed 45 tests across 13 suites, formatting, lint, strict typecheck and structural content validation. Both simulator and device Release builds of Unrush Dev succeeded. On the isolated iOS 27.2 simulator, the sky flow passed for Rain, timer controls, Mist, a no-writing reflection and Clear. After correcting the moon glow, Home and timer screenshots, reduced-motion navigation, core and wipe flows passed. Unkeyed SQLite access was rejected before wiping. The signed build installed and launched on an iPhone 17 Pro. Physical touch, VoiceOver, airplane mode and runtime network capture remain unverified. The release content check continues to block on expert review.
 
 The quiet perspective flow was verified on an isolated iPhone 18 Pro simulator (iOS 27.2) using the embedded development bundle from Xcode 27.2. The direct Home → See it differently → prompt → Finish → Return home flow left the initialized encrypted QA database and transaction files byte-for-byte unchanged. All seven documented Maestro flows and the unkeyed SQLite rejection check passed. The iOS bundle exported successfully and all 27 host tests passed with Node 24.24.0 and npm 11.11.0. The redesigned flow still needs a physical-device accessibility and backgrounding check.
 
