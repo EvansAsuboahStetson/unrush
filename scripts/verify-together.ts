@@ -1,3 +1,4 @@
+import { checkDuet } from './check-duet.ts';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { relay } from './together-relay.ts';
@@ -35,6 +36,15 @@ try {
   assert.equal((await post('read', b.token)).sky.peers[0].thread, false);
   await post('choose', b.token, { to: aid });
   await post('invite', a.token, { to: bid });
+  await assert.rejects(post('duet', a.token, { to: bid }));
+  await post('accept', b.token, { to: aid });
+  await assert.rejects(post('duet', c.token, { to: bid }));
+  const left = await post('duet', a.token, { to: bid });
+  const right = await post('duet', b.token, { to: aid });
+  await checkDuet('http://127.0.0.1:' + port, left.ticket, right.ticket, async () => {
+    await post('close', a.token, { to: bid });
+  });
+  await post('invite', a.token, { to: bid });
   await post('accept', b.token, { to: aid });
   await post('reveal', a.token, { to: bid, name: 'Sample' });
   assert.equal((await post('read', b.token)).sky.peers[0].name, 'Sample');
@@ -44,7 +54,17 @@ try {
       db.prepare('select * from ' + table).all(),
     ),
   );
-  for (const secret of [a.token, b.token, 'Sample', code]) assert(!disk.includes(secret));
+  for (const secret of [
+    a.token,
+    b.token,
+    'Sample',
+    code,
+    left.ticket,
+    right.ticket,
+    '340,521',
+    '862,281',
+  ])
+    assert(!disk.includes(secret));
   await new Promise<void>((resolve) => server.close(() => resolve()));
   server = relay(db);
   server.listen(0, '127.0.0.1');

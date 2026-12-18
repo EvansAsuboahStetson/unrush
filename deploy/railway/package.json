@@ -1,0 +1,8 @@
+{
+  "name": "unrush-eclipse-relay",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ws": "7.5.15"
+  }
+}

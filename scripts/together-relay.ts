@@ -1,3 +1,4 @@
+import { stream } from './eclipse-stream.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
@@ -18,9 +19,14 @@ export function relay(db: DatabaseSync, now = Date.now) {
  CREATE TABLE IF NOT EXISTS reports(room TEXT, subject TEXT, expiry INTEGER);
  CREATE TABLE IF NOT EXISTS banned(member TEXT PRIMARY KEY);`);
   const moments = new Map<string, Circle['moments']>();
+  const passes = new Map<
+    string,
+    { room: string; id: string; other: string; until: number; expires: number }
+  >();
   const limits = new Map<string, number>();
   const cleanup = setInterval(() => {
     limits.clear();
+    for (const [key, pass] of passes) if (pass.expires <= now()) passes.delete(key);
     const t = now();
     for (const [key, sessions] of moments) {
       const live = sessions.filter((s) => s.until > t);
@@ -40,7 +46,7 @@ export function relay(db: DatabaseSync, now = Date.now) {
     limits.set(key, count);
   }
   function execute(
-    action: Action | { op: 'create' | 'join' | 'code'; code?: string },
+    action: Action | { op: 'duet'; to: string } | { op: 'create' | 'join' | 'code'; code?: string },
     credential: string,
   ) {
     const t = now();
@@ -78,7 +84,20 @@ export function relay(db: DatabaseSync, now = Date.now) {
     const c: Circle = circle();
     if (row) c.members = JSON.parse(String(row.data));
     c.moments = structuredClone(moments.get(room) ?? []);
-    if (entering && token) {
+    let ticket: string | undefined;
+    if (action.op === 'duet') {
+      const other = action.to;
+      const pair = c.moments.find(
+        (m) =>
+          m.open &&
+          m.until > t &&
+          ((m.from === id && m.to === other) || (m.from === other && m.to === id)),
+      );
+      requireValue(pair);
+      limit('duet:' + id, 12);
+      ticket = opaque();
+      passes.set(ticket, { room, id, other, until: pair.until, expires: t + 15000 });
+    } else if (entering && token) {
       addStar(c, id);
       db.prepare('INSERT INTO access VALUES(?,?,?)').run(hash(token), room, id);
     } else if (op === 'code') {
@@ -99,15 +118,16 @@ export function relay(db: DatabaseSync, now = Date.now) {
       }
     }
     if (c.members.length === 0) db.prepare('DELETE FROM circles WHERE id=?').run(room);
-    else if (op !== 'read')
+    else if (op !== 'read' && op !== 'duet')
       db.prepare('INSERT OR REPLACE INTO circles VALUES(?,?,?)').run(
         room,
         JSON.stringify(c.members),
         t + 30 * day,
       );
-    const result = { token, code, sky: op === 'leave' ? undefined : view(c, id, t) };
+    const result = { token, code, ticket, sky: op === 'leave' ? undefined : view(c, id, t) };
     db.exec('COMMIT');
     moments.set(room, c.moments);
+    prune();
     return result;
   }
   const server = createServer(async (req, res) => {
@@ -145,6 +165,24 @@ export function relay(db: DatabaseSync, now = Date.now) {
       res.end('{}');
     }
   });
+  const prune = stream(
+    server,
+    (key) => {
+      const pass = passes.get(key);
+      passes.delete(key);
+      return pass && pass.expires > now() ? pass : undefined;
+    },
+    ({ room, id, other, until }) =>
+      until > now() &&
+      !!moments
+        .get(room)
+        ?.some(
+          (m) =>
+            m.open &&
+            m.until === until &&
+            ((m.from === id && m.to === other) || (m.to === id && m.from === other)),
+        ),
+  );
   server.requestTimeout = 10000;
   server.on('close', () => clearInterval(cleanup));
   return server;

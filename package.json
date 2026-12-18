@@ -50,7 +50,9 @@
     "jest-expo": "58.0.17",
     "prettier": "3.8.1",
     "tsx": "4.21.0",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "@types/ws": "7.4.7",
+    "ws": "7.5.15"
   },
   "jest": {
     "preset": "jest-expo"

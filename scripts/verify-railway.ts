@@ -1,3 +1,4 @@
+import { checkDuet } from './check-duet.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Command, Reply } from '../src/domain/circle-client.ts';
@@ -47,7 +48,12 @@ try {
   assert.equal((await post({ op: 'accept', to: aId }, 1)).sky?.peers[0].phase, 'open');
   await post({ op: 'glow', to: aId }, 1);
   assert.equal((await post({ op: 'read' }, 0)).sky?.peers[0].light, 1);
-  await post({ op: 'close', to: bId }, 0);
+  const left = await post({ op: 'duet', to: bId }, 0);
+  const right = await post({ op: 'duet', to: aId }, 1);
+  assert(left.ticket && right.ticket);
+  await checkDuet(origin, left.ticket, right.ticket, async () => {
+    await post({ op: 'close', to: bId }, 0);
+  });
   assert.equal((await post({ op: 'read' }, 1)).sky?.peers[0].phase, 'idle');
   console.log(
     'Railway HTTPS, private choice, shared island, thread, Eclipse, glow and close passed.',

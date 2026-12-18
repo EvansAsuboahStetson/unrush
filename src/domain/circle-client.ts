@@ -1,7 +1,11 @@
 import { stars, gifts } from './together';
 import type { Action, Sky } from './together';
-export type Command = Action | { op: 'code' | 'create' } | { op: 'join'; code: string };
-export type Reply = { sky?: Sky; code?: string };
+export type Command =
+  | Action
+  | { op: 'duet'; to: string }
+  | { op: 'code' | 'create' }
+  | { op: 'join'; code: string };
+export type Reply = { ticket?: string; sky?: Sky; code?: string };
 export type CircleClient = {
   origin: string;
   restore: () => Promise<string | null>;
