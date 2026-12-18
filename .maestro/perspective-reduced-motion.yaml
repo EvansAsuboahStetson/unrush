@@ -1,0 +1,34 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Settings
+- scrollUntilVisible:
+    element: Reduce motion
+- tapOn: Reduce motion
+- tapOn: Back
+- tapOn: See it differently
+- tapOn: A friend
+- assertVisible: What would you want someone you care about to hear before deciding what to do?
+- swipe:
+    start: 80%, 45%
+    end: 20%, 45%
+    duration: 400
+- assertVisible: If a friend felt this way, what might you want to understand before offering advice?
+- swipe:
+    start: 20%, 45%
+    end: 80%, 45%
+    duration: 400
+- assertVisible: What would you want someone you care about to hear before deciding what to do?
+- tapOn: Exit
+- assertVisible: What would help right now?
+- tapOn: Settings
+- scrollUntilVisible:
+    element: Reduce motion
+- tapOn: Reduce motion
+- tapOn: Back

@@ -13,7 +13,7 @@ appId: com.unrush.app.dev
     id: perspective-reflection
 - tapOn: An outside observer
 - assertVisible: Exit
-- assertVisible: Describe what happened as if you were an observer. You do not need to judge or explain it.
+- assertVisible: Which parts of the situation do you know, and which are still uncertain?
 - assertVisible: Write for a moment
 - assertNotVisible:
     id: perspective-reflection

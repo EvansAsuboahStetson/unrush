@@ -1,0 +1,37 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: See it differently
+- tapOn: A friend
+- assertVisible: What would you want someone you care about to hear before deciding what to do?
+- assertVisible: Exit
+- swipe:
+    start: 80%, 45%
+    end: 20%, 45%
+    duration: 400
+- assertVisible: If a friend felt this way, what might you want to understand before offering advice?
+- swipe:
+    start: 20%, 45%
+    end: 80%, 45%
+    duration: 400
+- assertVisible: What would you want someone you care about to hear before deciding what to do?
+- tapOn: Another question
+- assertVisible: If a friend felt this way, what might you want to understand before offering advice?
+- tapOn: Change perspective
+- tapOn: A little distance in time
+- assertVisible: What might still deserve your care a month from now?
+- assertVisible: Exit
+- scrollUntilVisible:
+    element: Finish
+- tapOn: Finish
+- assertVisible: A moment for yourself.
+- assertNotVisible: Save privately
+- assertVisible: Exit
+- tapOn: Return home
+- assertVisible: What would help right now?

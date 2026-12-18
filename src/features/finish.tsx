@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { isRating } from '../domain/validation';
 import { unsaved } from '../ui/copy';
+import { DreamScene, DreamTheme } from '../ui/dream';
 import { Busy, Button, Copy, InlineError, RatingControl, Screen } from '../ui/primitives';
 
 export function FinishView({
@@ -39,7 +40,7 @@ export function FinishView({
       setBusy(false);
     }
   }
-  return (
+  const screen = (
     <Screen
       title="A moment for yourself."
       brand={showExit}
@@ -47,6 +48,7 @@ export function FinishView({
       exitDisabled={busy}
       help={help}
       focus={focus}
+      background={showExit ? <DreamScene /> : undefined}
     >
       {isRating(before) && (
         <>
@@ -72,4 +74,5 @@ export function FinishView({
       <Button primary={!isRating(before)} label="Return home" onPress={home} disabled={busy} />
     </Screen>
   );
+  return showExit ? <DreamTheme>{screen}</DreamTheme> : screen;
 }

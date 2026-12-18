@@ -1,6 +1,6 @@
 # Unrush iOS release candidate
 
-**Release blocked.** The redesigned development build is installed and launched on the attached iPhone. The local implementation is for synthetic data. The content package is `1.0.0-draft.1` and the expert-review check exits 1. The bundled policy is a draft. The attached iPhone 17 Pro reached the development launch step. Physical-device storage protection settings are verified. App-switcher, live lock and backup behavior, accessibility, and performance verification remain open. Owner release acceptance and permission to start web are outstanding.
+**Release blocked.** The redesigned development build is installed and launched on the attached iPhone. The local implementation is for synthetic data. The current content package is `1.0.0-draft.2` with a 100-question bank and expert review pending. The earlier physical-device evidence below predates this revision. The bundled policy is a draft. The attached iPhone 17 Pro reached the development launch step. Physical-device storage protection settings are verified. App-switcher, live lock and backup behavior, accessibility, and performance verification remain open. Owner release acceptance and permission to start web are outstanding.
 
 ## Local verification
 

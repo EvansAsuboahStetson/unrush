@@ -2,7 +2,7 @@ import { moods } from '../domain/recommendation';
 
 const perspectives = ['friend', 'observer', 'future', 'name'];
 const invitations = ['warm-drink', 'sky', 'texture', 'sounds', 'light', 'unoccupied'];
-const evidence = /^E0[1-8]$/;
+const evidence = /^E(?:0[1-9]|1[01])$/;
 const object = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -22,6 +22,24 @@ const hasItems = (value: unknown, ids: string[]) =>
   value.length === ids.length &&
   ids.every((id) => value.filter((item) => object(item).id === id).length === 1) &&
   value.every(hasCopy);
+
+function hasQuestionBank(value: unknown): boolean {
+  if (!Array.isArray(value) || value.length !== perspectives.length) return false;
+  const decks = value.map((item) => object(item).questions);
+  if (!decks.every((deck) => Array.isArray(deck) && deck.length === 25)) return false;
+  const questions = decks.flat();
+  return (
+    questions.length === 100 &&
+    new Set(questions).size === 100 &&
+    questions.every(
+      (question) =>
+        typeof question === 'string' &&
+        question.trim() === question &&
+        question.endsWith('?') &&
+        question.length > 1,
+    )
+  );
+}
 
 export function validateContent(raw: unknown, release = false): string[] {
   const data = object(raw);
@@ -46,6 +64,7 @@ export function validateContent(raw: unknown, release = false): string[] {
     errors.push('Invalid recommendation reasons.');
   }
   if (!hasItems(data.perspectives, perspectives)) errors.push('Invalid perspectives.');
+  if (!hasQuestionBank(data.perspectives)) errors.push('Invalid perspective question bank.');
   if (!hasItems(data.invitations, invitations)) errors.push('Invalid invitations.');
   if (!hasCopy(data.waiting) || !nonempty(object(data.waiting).safety))
     errors.push('Invalid waiting copy.');

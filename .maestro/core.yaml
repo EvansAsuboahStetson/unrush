@@ -17,7 +17,7 @@ appId: com.unrush.app.dev
 - tapOn: See it differently
 - assertVisible: You don't have to explain.
 - tapOn: A friend
-- assertVisible: If someone you care about were in this situation, what might you say to them?
+- assertVisible: What would you want someone you care about to hear before deciding what to do?
 - scrollUntilVisible:
     element: Finish
 - tapOn: Finish

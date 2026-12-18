@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Animated } from 'react-native';
+import { ReduceMotion } from '../../src/ui/motion';
 import { CheckInView } from '../../src/features/check-in';
 import { PerspectiveView } from '../../src/features/perspective';
 
@@ -12,10 +14,10 @@ test('T02: skipping suggests slow, and an alternative keeps a rating of zero', a
   expect(start).toHaveBeenCalledWith('unsure', 0, 'perspective');
 });
 const perspectives = [
-  ['A friend', /If someone you care about/],
-  ['An outside observer', /Describe what happened/],
-  ['A little distance in time', /What might you want to remember/],
-  ['Speak to yourself kindly', /Using your own name/],
+  ['A friend', /What would you want someone you care about/],
+  ['An outside observer', /Which parts of the situation do you know/],
+  ['A little distance in time', /What might still deserve your care/],
+  ['Speak to yourself kindly', /Using your own name silently/],
 ] as const;
 
 test.each(perspectives)('T06: %s can finish without opening writing', async (title, prompt) => {
@@ -40,7 +42,7 @@ test('T06: discarding optional writing returns to the selected prompt with a fre
   expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();
   await fireEvent.changeText(screen.getByTestId('perspective-reflection'), 'Synthetic draft');
   await fireEvent.press(screen.getByRole('button', { name: 'Discard and return' }));
-  expect(screen.getByText(/Describe what happened/)).toBeVisible();
+  expect(screen.getByText(/Which parts of the situation do you know/)).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name: 'Write for a moment' }));
   expect(screen.queryByDisplayValue('Synthetic draft')).toBeNull();
 });
@@ -63,3 +65,74 @@ test('T06/R18: backgrounding clears the editor and offers the neutral grounding 
   await fireEvent.press(screen.getByRole('button', { name: 'Exit' }));
   expect(exit).toHaveBeenCalledTimes(1);
 });
+
+test('T06: traverses the whole question bank and changes perspectives without completing or saving', async () => {
+  const finish = jest.fn();
+  await render(<PerspectiveView backgrounds={0} exit={jest.fn()} finish={finish} allowText />);
+  await fireEvent.press(screen.getByRole('button', { name: 'A friend' }));
+  expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  for (let i = 1; i < 100; i++) {
+    await fireEvent.press(screen.getByRole('button', { name: 'Another question' }));
+  }
+  expect(
+    screen.getByText(
+      'What simple words would you like to carry with you after you put the phone down?',
+    ),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Another question' })).toBeDisabled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Previous' }));
+  expect(
+    screen.getByText('What would help you recognize when you have done enough for this moment?'),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();
+  expect(screen.queryByTestId('perspective-reflection')).toBeNull();
+  expect(finish).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Change perspective' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'A little distance in time' }));
+  expect(screen.getByText('What might still deserve your care a month from now?')).toBeVisible();
+});
+
+test('T06: writing after changing question discards back to that same question', async () => {
+  await render(<PerspectiveView backgrounds={0} exit={jest.fn()} finish={jest.fn()} allowText />);
+  await fireEvent.press(screen.getByRole('button', { name: 'An outside observer' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Another question' }));
+  const prompt =
+    'What might someone notice if they could see what happened but could not hear your thoughts?';
+  expect(screen.getByText(prompt)).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Write for a moment' }));
+  await fireEvent.changeText(screen.getByTestId('perspective-reflection'), 'Synthetic check');
+  await fireEvent.press(screen.getByRole('button', { name: 'Discard and return' }));
+  expect(screen.getByText(prompt)).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'Write for a moment' }));
+  expect(screen.queryByDisplayValue('Synthetic check')).toBeNull();
+});
+
+test.each([true, false])(
+  'T12: question navigation respects reduced motion=%s',
+  async (reduceMotion) => {
+    const timing = jest.spyOn(Animated, 'timing');
+    try {
+      await render(
+        <ReduceMotion.Provider value={reduceMotion}>
+          <PerspectiveView backgrounds={0} exit={jest.fn()} finish={jest.fn()} allowText />
+        </ReduceMotion.Provider>,
+      );
+      await fireEvent.press(screen.getByRole('button', { name: 'A friend' }));
+      timing.mockClear();
+      await fireEvent.press(screen.getByRole('button', { name: 'Another question' }));
+      expect(
+        screen.getByText(
+          'If a friend felt this way, what might you want to understand before offering advice?',
+        ),
+      ).toBeVisible();
+      if (reduceMotion) expect(timing).not.toHaveBeenCalled();
+      else
+        expect(timing).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.objectContaining({ useNativeDriver: true, duration: 320 }),
+        );
+    } finally {
+      timing.mockRestore();
+    }
+  },
+);

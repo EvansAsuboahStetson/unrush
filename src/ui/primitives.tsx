@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -13,7 +21,10 @@ import {
   useColorScheme,
   useWindowDimensions,
   View,
+  type StyleProp,
   type TextInputProps,
+  type TextStyle,
+  type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -46,7 +57,12 @@ const dark = {
   error: '#FFB4A9',
 };
 export const editorialFont = 'Georgia';
-export const useColors = () => (useColorScheme() === 'dark' ? dark : light);
+export const ColorOverride = createContext<typeof dark | null>(null);
+export function useColors() {
+  const override = useContext(ColorOverride);
+  const scheme = useColorScheme();
+  return override ?? (scheme === 'dark' ? dark : light);
+}
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: {
@@ -99,6 +115,9 @@ export function Screen({
   exitDisabled,
   help,
   children,
+  background,
+  contentStyle,
+  headingStyle,
   focus = true,
 }: {
   title: string;
@@ -109,6 +128,9 @@ export function Screen({
   exitDisabled?: boolean;
   help?: () => void;
   children: ReactNode;
+  background?: ReactNode;
+  contentStyle?: StyleProp<ViewStyle>;
+  headingStyle?: StyleProp<TextStyle>;
   focus?: boolean;
 }) {
   const colors = useColors();
@@ -148,10 +170,11 @@ export function Screen({
   );
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]}>
+      {background}
       {exit && controls}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[styles.scroll, contentStyle]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
@@ -160,7 +183,12 @@ export function Screen({
             ref={heading}
             accessibilityRole="header"
             accessibilityLabel={title}
-            style={[styles.title, compactType && { fontSize: 27 }, { color: colors.text }]}
+            style={[
+              styles.title,
+              headingStyle,
+              compactType && { fontSize: 27 },
+              { color: colors.text },
+            ]}
           >
             {displayTitle ?? title}
           </Text>
@@ -211,6 +239,7 @@ export function Button({
   onPress,
   primary = false,
   quiet = false,
+  centered = false,
   disabled = false,
   selected,
   checkbox = false,
@@ -219,6 +248,7 @@ export function Button({
   onPress: () => void;
   primary?: boolean;
   quiet?: boolean;
+  centered?: boolean;
   disabled?: boolean;
   selected?: boolean;
   checkbox?: boolean;
@@ -254,7 +284,7 @@ export function Button({
         accessible={false}
         style={[
           styles.label,
-          primary && { textAlign: 'center' },
+          (primary || centered) && { textAlign: 'center' },
           { color: primary ? colors.onPrimary : colors.text },
         ]}
       >

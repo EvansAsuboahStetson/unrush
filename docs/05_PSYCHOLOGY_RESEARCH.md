@@ -1,6 +1,6 @@
 # Psychology research and evidence register
 
-Reviewed source abstracts / official pages on 2026-12-17. These are mechanism-level findings, not a systematic review by us or evidence of efficacy for Unrush. An independent qualified psychology reviewer must approve copy, safety, and claims before public release. No diagnosis, treatment or prevention claim. Evidence strength here describes relevance and study design, not a formal GRADE evaluation.
+Reviewed source abstracts / official pages on 2026-12-17 and 2026-12-18. These are mechanism-level findings, not a systematic review by us or evidence of efficacy for Unrush. An independent qualified psychology reviewer must approve copy, safety, and claims before public release. No diagnosis, treatment or prevention claim. Evidence strength here describes relevance and study design, not a formal GRADE evaluation.
 
 | ID | Evidence | Product translation and limits |
 |---|---|---|
@@ -12,6 +12,9 @@ Reviewed source abstracts / official pages on 2026-12-17. These are mechanism-le
 | E06 | Lieberman et al. (2007), *Psychol Sci*, [PubMed](https://pubmed.ncbi.nlm.nih.gov/17576282/). Affect labeling in experimental neuroimaging task associated with altered neural response to emotional stimuli. | Optional mood check-in; broad user states are not a diagnosis or biomarker. Do not claim this UI directly changes amygdala function. |
 | E07 | Rudd, Vohs & Aaker (2012), *Psychol Sci*, [PubMed](https://pubmed.ncbi.nlm.nih.gov/22886132/). Three experiments on awe, perceived time and impatience. | Optional look-at-sky invitation; not guarantee of awe or altered time perception. |
 | E08 | Giurge, Whillans & West (2020), *Nature Human Behaviour*, [article](https://doi.org/10.1038/s41562-020-0920-z). Review of time poverty and its consequences. | Position around subjective time pressure; acknowledge structural causes beyond individual control. |
+| E09 | Ayduk & Kross (2010), *J Pers Soc Psychol*, [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC2881638/). Studied spontaneous self-distancing and reflective responses. | Observer question group invites a broader factual perspective, uncertainty and agency. Individual questions remain draft content. |
+| E10 | Bruehlman-Senecal & Ayduk (2015), *J Pers Soc Psychol*, [PubMed](https://pubmed.ncbi.nlm.nih.gov/25603380/). Studied temporal distancing and emotional responses to negative events. | Future perspective questions invite time, care and flexible choices. Do not imply adverse circumstances will pass. |
+| E11 | Breines & Chen (2012), *Pers Soc Psychol Bull*, [PubMed](https://pubmed.ncbi.nlm.nih.gov/22645164/). Experimental work on self-compassion and motivation after a setback. | Friend and kind self-talk questions invite care, fair expectations and honest reflection. The 100-question bank has not been clinically evaluated. |
 
 ## Content rules
 Use gentle invitations, not commands. Keep each exercise 1–5 minutes by default. Offer neutral sensory alternative to positive reflection; acknowledge difficult feelings without forcing gratitude. No breathing holds, trauma recall, guided exposure, diagnosis or scoring clinical risk. Always make exit clear. Keep prompts in bundled versioned content with evidence IDs and review status; any copy change requires review and regression checks. Ratings are product feedback only, not validated clinical scales. Social silence is a hypothesis and not part of the evidence-backed MVP.

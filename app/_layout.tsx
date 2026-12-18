@@ -4,7 +4,7 @@ import { ReduceMotion } from '../src/ui/motion';
 import { useColors } from '../src/ui/primitives';
 
 function Routes() {
-  const { accepted, reduceMotion } = useApp();
+  const { accepted, reduceMotion, session } = useApp();
   const colors = useColors();
   return (
     <ReduceMotion.Provider value={reduceMotion}>
@@ -26,10 +26,24 @@ function Routes() {
           <Stack.Screen name="home" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="check-in" />
-          <Stack.Screen name="experience/perspective" />
+          <Stack.Screen
+            name="experience/perspective"
+            options={{
+              fullScreenGestureEnabled: false,
+              statusBarStyle: 'light',
+              contentStyle: { backgroundColor: '#102B35' },
+            }}
+          />
           <Stack.Screen name="experience/slow" />
           <Stack.Screen name="experience/enough" />
-          <Stack.Screen name="finish" />
+          <Stack.Screen
+            name="finish"
+            options={
+              session?.experience === 'perspective'
+                ? { statusBarStyle: 'light', contentStyle: { backgroundColor: '#102B35' } }
+                : undefined
+            }
+          />
           <Stack.Screen name="experience/waiting" />
           <Stack.Screen name="waiting-room/index" />
           <Stack.Screen name="waiting-room/[id]" />

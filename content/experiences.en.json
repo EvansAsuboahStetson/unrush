@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.1",
+  "contentVersion": "1.0.0-draft.2",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "recommendationReasons": {
@@ -17,7 +17,35 @@
       "title": "A friend",
       "prompt": "If someone you care about were in this situation, what might you say to them?",
       "evidenceIds": [
-        "E02"
+        "E02",
+        "E11"
+      ],
+      "questions": [
+        "What would you want someone you care about to hear before deciding what to do?",
+        "If a friend felt this way, what might you want to understand before offering advice?",
+        "What would you give a friend more time to figure out?",
+        "What kind of help might you offer a friend, if they wanted it?",
+        "What would you want a friend to know about the difference between being heard and being agreed with?",
+        "What question would you ask a friend to understand what matters most to them here?",
+        "If a friend had mixed feelings about this, what room would you make for both?",
+        "What might you say to a friend who was finding it difficult to explain how they felt?",
+        "If a friend faced the same constraints, what would you consider a reasonable expectation of them?",
+        "What context would you keep in mind before judging a friend’s choice?",
+        "What would you say to a friend who needed more information before responding?",
+        "What might a friend need to hear if they had made a mistake they wanted to repair?",
+        "How would you speak to a friend who was coming to terms with a disappointing outcome?",
+        "What would you notice about a friend's effort, even if their plans had fallen through?",
+        "What would you consider when deciding how much responsibility a friend could reasonably take?",
+        "What distinction would you make between a friend's difficult day and the person they are?",
+        "If you were sitting beside a friend in this situation, what kind of company might be helpful?",
+        "What would you want a friend to consider about their own needs before saying yes to something?",
+        "What might you suggest a friend ask for if they were carrying too much on their own?",
+        "How could you support a friend who chose a different pace from yours?",
+        "What might you say if a friend was unsure whether they were ready to make a decision?",
+        "What would you encourage a friend to protect while attending to the needs of others?",
+        "What would you say to a friend who wanted to be honest without being unkind?",
+        "What would it look like to stay beside a friend's uncertainty without trying to solve it immediately?",
+        "Which of the words you would offer a friend might also be worth hearing yourself?"
       ]
     },
     {
@@ -25,7 +53,35 @@
       "title": "An outside observer",
       "prompt": "Describe what happened as if you were an observer. You do not need to judge or explain it.",
       "evidenceIds": [
-        "E02"
+        "E02",
+        "E09"
+      ],
+      "questions": [
+        "Which parts of the situation do you know, and which are still uncertain?",
+        "What might someone notice if they could see what happened but could not hear your thoughts?",
+        "Where might there be room for more than one explanation?",
+        "Which part of this situation could you influence right now, if any?",
+        "What would a neutral description of the event sound like in one sentence?",
+        "Which details are you remembering clearly, and which might need checking?",
+        "What information would help you decide between the explanations you are considering?",
+        "Which thoughts about the situation are predictions about something that has yet to happen?",
+        "What else was going on around this event that might be relevant?",
+        "What was happening just before your attention shifted toward this concern?",
+        "If you watched the situation unfold from a little farther away, what detail might stand out?",
+        "Which parts of this situation seem specific to today, and which have been present for longer?",
+        "What conditions outside your control might be shaping the options available to you?",
+        "What might a neutral observer recognize as a reasonable need on your part?",
+        "Which action can you describe separately from the intention you imagine behind it?",
+        "What would a fair account of the situation have to leave open?",
+        "What options are visible when you describe the problem in practical terms?",
+        "What is one useful distinction between what happened and what you would like to happen next?",
+        "Which responsibilities are yours to decide about, and which involve other people’s choices?",
+        "What information would you need to know before making a commitment here?",
+        "What would an observer notice about the resources or support available to you?",
+        "Which part of this situation might benefit from a clearer boundary?",
+        "What change, if any, would let you approach this situation with more space?",
+        "If you separated the immediate concern from the longer-term concern, what would each involve?",
+        "How might you describe where things stand while leaving room for something new to become clear?"
       ]
     },
     {
@@ -33,7 +89,35 @@
       "title": "A little distance in time",
       "prompt": "What might you want to remember about this situation a month from now? You do not have to decide today.",
       "evidenceIds": [
-        "E02"
+        "E02",
+        "E10"
+      ],
+      "questions": [
+        "What might still deserve your care a month from now?",
+        "What could you leave undecided until you have more information?",
+        "What might your future self want you to protect today?",
+        "What small choice today might still make sense tomorrow?",
+        "Which part of this moment might you want to remember accurately?",
+        "What value would you like to carry with you through whatever happens next?",
+        "What might become clearer if you revisit this after a little time has passed?",
+        "Which consequences do you expect to last, and which might be temporary?",
+        "When you imagine looking back on today, what pace would seem manageable?",
+        "What would you want to give yourself enough time to understand?",
+        "How might you decide what to attend to today and what to revisit later?",
+        "What could be different tomorrow, and what might still need attention?",
+        "What can you do in the next hour that respects the person you will be tomorrow?",
+        "What would you want your future self to remember about the circumstances you faced today?",
+        "If new information arrives later, what part of your decision could you reconsider?",
+        "What would be worth taking slowly, even if other things need immediate attention?",
+        "What would you like to make easier for yourself over the coming days?",
+        "How might today’s choice make room for something that matters to you later?",
+        "What kind of support would you like to have available if this difficulty continues?",
+        "What would you hope to learn from this experience if it becomes clearer over time?",
+        "What would you like to be able to say about how you treated yourself during this moment?",
+        "Which promise to yourself feels realistic to keep through the next few days?",
+        "What is a small thing you might want to preserve while circumstances change?",
+        "How would you like to approach this if the outcome remains uncertain for a while?",
+        "What would allow you to look back at your decision with an understanding of the information you had?"
       ]
     },
     {
@@ -41,7 +125,35 @@
       "title": "Speak to yourself kindly",
       "prompt": "Using your own name instead of “I,” ask what you might need right now.",
       "evidenceIds": [
-        "E02"
+        "E02",
+        "E11"
+      ],
+      "questions": [
+        "Using your own name silently, how might you speak about something you find difficult?",
+        "What would it sound like to acknowledge your feelings with kindness and honesty?",
+        "What might change about your next step if you gave yourself a little more patience?",
+        "What might be a fair way to describe the effort you have made today?",
+        "If you addressed yourself with care, what would be the first words you chose?",
+        "How might you describe a struggle without making it a statement about your whole identity?",
+        "What words might help you feel understood while you make sense of this?",
+        "Using your own name, what might you say about the uncertainty you are living with right now?",
+        "What might your feelings be pointing toward that deserves some attention?",
+        "What need could you acknowledge, even if you cannot meet it immediately?",
+        "What limit would be fair to recognize in the circumstances you are facing?",
+        "What would it mean to give a difficult feeling room without having to act on it straight away?",
+        "What might help you check in with yourself before making a choice?",
+        "What kind of support would you feel comfortable asking for today?",
+        "What would respecting your current energy look like alongside the responsibilities you have?",
+        "What might you want to understand about your own reaction before deciding how to respond?",
+        "How could you acknowledge a mistake while staying open to learning from it?",
+        "What is one expectation you could revisit with a little more kindness?",
+        "What would a compassionate and honest voice say about a task you have not finished?",
+        "How might you make room for learning something at your own pace?",
+        "What does a reasonable next step look like with the time and information you have?",
+        "What would it look like to accept an imperfect outcome while still caring about what matters?",
+        "How might you respond to yourself if a first attempt does not go as you hoped?",
+        "What would help you recognize when you have done enough for this moment?",
+        "What simple words would you like to carry with you after you put the phone down?"
       ]
     }
   ],

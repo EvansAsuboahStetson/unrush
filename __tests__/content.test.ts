@@ -12,6 +12,21 @@ test('T17: bundled draft validates for local work and fails release review', () 
     [],
   );
   expect(
-    validateContent({ ...content, waiting: { ...content.waiting, evidenceIds: ['E09'] } }),
+    validateContent({ ...content, waiting: { ...content.waiting, evidenceIds: ['E99'] } }),
   ).not.toEqual([]);
+});
+
+test('T17: the question bank has exactly 100 distinct reviewed-draft questions', () => {
+  const bank = content.perspectives.map((lens) => lens.questions);
+  expect(bank.map((questions) => questions.length)).toEqual([25, 25, 25, 25]);
+  const questions = bank.flat();
+  expect(new Set(questions).size).toBe(100);
+  expect(questions.every((question) => question.endsWith('?'))).toBe(true);
+  const invalid = {
+    ...content,
+    perspectives: content.perspectives.map((lens, i) =>
+      i === 0 ? { ...lens, questions: [...lens.questions.slice(1), lens.questions[1]] } : lens,
+    ),
+  };
+  expect(validateContent(invalid)).toContain('Invalid perspective question bank.');
 });
