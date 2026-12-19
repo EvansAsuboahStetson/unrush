@@ -24,7 +24,8 @@ appId: com.unrush.app.dev
 - tapOn: Leave
 - assertVisible: A moment for yourself.
 - assertNotVisible: Leave without saving?
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: See it differently
 - tapOn: A friend
 - tapOn: Write for a moment

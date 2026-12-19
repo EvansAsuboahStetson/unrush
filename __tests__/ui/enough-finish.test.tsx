@@ -16,7 +16,15 @@ test('T08: an explicit tomorrow save uses the next local 09:00', async () => {
   );
 });
 test('T09: completion without pre-rating offers no post-rating', async () => {
-  await render(<FinishView before={null} home={jest.fn()} save={jest.fn()} canSave />);
+  const home = jest.fn(),
+    save = jest.fn();
+  await render(<FinishView before={null} home={home} save={save} canSave />);
+  expect(screen.queryByText('Return home')).toBeNull();
+  expect(screen.getByText("You're free to put your phone down.")).toBeVisible();
+  expect(home).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Exit' }));
+  expect(home).toHaveBeenCalledTimes(1);
+  expect(save).not.toHaveBeenCalled();
   expect(screen.getByRole('header', { name: 'A moment for yourself.' })).toBeVisible();
   expect(screen.queryByText('How rushed do you feel right now?')).toBeNull();
 });

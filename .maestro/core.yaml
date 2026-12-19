@@ -20,7 +20,8 @@ appId: com.unrush.app.dev
     element: Finish
 - tapOn: Finish
 - assertVisible: A moment for yourself.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Close my day
 - assertNotVisible:
     id: thought-input
@@ -29,4 +30,5 @@ appId: com.unrush.app.dev
     text: Close my day
     index: 1
 - assertVisible: A moment for yourself.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit

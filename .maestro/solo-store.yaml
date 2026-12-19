@@ -28,13 +28,20 @@ appId: com.unrush.app
 - tapOn: Finish
 - assertVisible: Exit
 - assertNotVisible: Save privately
+- assertVisible: You're free to put your phone down.
 - takeScreenshot: 03-finish
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Set something down
 - takeScreenshot: 04-objects
 - tapOn: Lantern
 - assertVisible: Exit
 - takeScreenshot: 05-lantern
+- tapOn: Let it rise
+- assertVisible: Nothing was saved.
+- assertVisible: Exit
+- assertNotVisible: Return home
+- takeScreenshot: 05-release
 - tapOn: Exit
 - tapOn: Close my day
 - assertNotVisible:
@@ -45,7 +52,8 @@ appId: com.unrush.app
     text: Close my day
     index: 1
 - assertVisible: A moment for yourself.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Notice the moment
 - assertVisible: A universe in a cup
 - takeScreenshot: 07-worlds
@@ -61,5 +69,6 @@ appId: com.unrush.app
     text: Pause
     waitToSettleTimeoutMs: 400
 - tapOn: End early
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - assertVisible: Turn music on

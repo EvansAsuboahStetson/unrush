@@ -136,7 +136,7 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
           : stage === 'confirm'
             ? 'Keep this boat?'
             : done
-              ? 'Set down for now.'
+              ? 'A moment for yourself.'
               : (current?.name ?? content.title)
       }
       brand
@@ -267,7 +267,7 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
                 {stage === 'saved' ? 'Saved in your Waiting Room.' : current.end}
               </Copy>
               {stage === 'done' && <Copy muted>Nothing was saved.</Copy>}
-              <Button primary label="Return home" onPress={exit} />
+              <Copy>{"You're free to put your phone down."}</Copy>
             </>
           ) : (
             <>

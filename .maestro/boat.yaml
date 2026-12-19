@@ -22,7 +22,8 @@ appId: com.unrush.app.dev
     element: Save thought
 - tapOn: Save thought
 - assertVisible: Saved in your Waiting Room.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - stopApp
 - launchApp
 - tapOn: My waiting room

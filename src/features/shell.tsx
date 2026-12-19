@@ -89,7 +89,6 @@ export function HomeView({
     >
       {ephemeral && <Copy>Not saved. Local storage is currently unavailable.</Copy>}
       <Moon />
-      <Button label="I need a moment" onPress={() => open('check-in')} primary />
 
       <View style={styles.grid}>
         {(['waiting', 'perspective', 'slow', 'enough'] as const).map((experience) => (
@@ -98,6 +97,7 @@ export function HomeView({
           </View>
         ))}
       </View>
+      <Button label="I need a moment" onPress={() => open('check-in')} centered />
       <View style={styles.links}>
         <Button label="My waiting room" quiet onPress={() => open('waiting-room')} />
         <Button label="Settings" quiet onPress={() => open('settings')} />

@@ -41,13 +41,17 @@ export function FinishView({
   return (
     <Screen
       title="A moment for yourself."
-      brand
+      contentStyle={
+        !isRating(before) && { flexGrow: 1, justifyContent: 'center', paddingBottom: 96, gap: 32 }
+      }
+      headingStyle={{ textAlign: 'center' }}
+      displayTitle={'A moment\nfor yourself.'}
       exit={home}
       exitDisabled={busy}
       help={help}
       focus={focus}
     >
-      {!isRating(before) && <Moon />}
+      {!isRating(before) && <Moon drift={focus} />}
       {isRating(before) && (
         <>
           <RatingControl
@@ -68,8 +72,7 @@ export function FinishView({
           <Button label="Skip" onPress={home} disabled={busy} />
         </>
       )}
-      <Copy>{"You're free to put your phone down."}</Copy>
-      <Button primary={!isRating(before)} label="Return home" onPress={home} disabled={busy} />
+      <Copy centered>{"You're free to put your phone down."}</Copy>
     </Screen>
   );
 }

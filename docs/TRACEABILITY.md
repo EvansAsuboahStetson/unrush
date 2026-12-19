@@ -66,3 +66,4 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 | R14, R16 | Production CI export, solo-boundary, inspect-solo, no pilot import | config and solo-release tests, app inspection | Signed device traffic and isolation |
 | R19 | check:store, EAS production hook, policy and listing drafts | Draft intentionally blocked | Expert review, final support and operator details |
 | R14, R16, R19 | ADR 0007, website static preview, solo screenshots and release drafts | website/check.mjs, local Chrome network and responsive checks | Physical Safari, VoiceOver, operator and support details, final privacy review, free host and owner approval |
+| R02, R08, R09, R16 | ADR 0008, Home direct choices, Finish drift and Exit, release scene endings, website headline | shell, enough-finish, passage and sky tests, solo-store simulator flow and website/check.mjs | Physical VoiceOver, motion and owner review |

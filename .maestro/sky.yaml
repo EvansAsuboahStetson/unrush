@@ -18,7 +18,8 @@ appId: com.unrush.app.dev
 - tapOn: Pause
 - tapOn: Resume
 - tapOn: End early
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Settings
 - tapOn: Mist
 - tapOn: Back
@@ -26,7 +27,8 @@ appId: com.unrush.app.dev
 - tapOn: A friend
 - assertVisible: Exit
 - tapOn: Finish
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Settings
 - tapOn: Clear
 - tapOn: Back

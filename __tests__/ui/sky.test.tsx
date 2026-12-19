@@ -42,6 +42,7 @@ test('atmosphere is temporary and reduced motion keeps both weather effects and 
         <AtmospherePicker />
         <WeatherLayer focused />
         <Moon running progress={0.1} />
+        <Moon drift />
       </SkyProvider>
     </ReduceMotion.Provider>
   );

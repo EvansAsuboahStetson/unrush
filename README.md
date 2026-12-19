@@ -201,3 +201,7 @@ python3 -m http.server 4179 --bind 127.0.0.1 --directory dist/site
 Open http://127.0.0.1:4179/ or open dist/site/index.html directly. The static generator uses the app's standalone skyPhase function, original moon and skies, four synthetic solo simulator captures and the release drafts. Node may report module detection for sky.ts. No runtime server logic or package installation is needed for the static output. Never serve the repository root.
 
 Local preview checks passed in Chrome at 320, 390 and 1366 CSS pixels, including sky selection, motion preference, activity images and help navigation. Physical Safari and VoiceOver review remain open. Keep this preview unpublished pending operator, support channel, hosting and retention details, final policy, and owner approval. See ADR 0007. No hosting has been provisioned.
+
+### Quiet ending preview
+
+On `codex/quiet-finish`, Home offers the four activities first, then the optional check-in. Exit returns home from Finish or a release scene. The finishing moon drifts while focused unless motion is reduced. No further tap is needed to complete the moment. My waiting room remains user-initiated. Rebuild with the solo instructions above and run `.maestro/solo-store.yaml` to capture the updated screens, including the empty lantern release. The site uses the same Home question and the message “An app designed to help you put your phone down.” This preview does not update the prior device archive.

@@ -13,15 +13,16 @@ const icons = {
 } as const;
 const styles = StyleSheet.create({
   card: {
-    minHeight: 106,
-    padding: 14,
+    minHeight: 92,
+    padding: 12,
     gap: 9,
     borderRadius: 19,
-    borderWidth: 1,
-    justifyContent: 'space-between',
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexGrow: 1,
   },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { fontFamily: editorialFont, fontSize: 18, letterSpacing: -0.4 },
+  label: { textAlign: 'center', fontFamily: editorialFont, fontSize: 18, letterSpacing: -0.4 },
 });
 export function ExperienceCard({
   experience,
@@ -47,13 +48,8 @@ export function ExperienceCard({
         },
       ]}
     >
-      <View
-        style={styles.header}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Feather name={icons[experience]} size={18} color={colors.secondary} />
-        <Feather name="arrow-up-right" size={14} color={colors.secondary} />
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Feather name={icons[experience]} size={19} color={colors.accent} />
       </View>
       <Text accessible={false} style={[styles.label, { color: colors.text }]}>
         {label}

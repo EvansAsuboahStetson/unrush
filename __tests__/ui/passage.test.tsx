@@ -37,7 +37,9 @@ test.each([
   await press(name);
   expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();
   await press(action);
-  await press('Return home');
+  expect(screen.queryByText('Return home')).toBeNull();
+  expect(screen.getByText("You're free to put your phone down.")).toBeVisible();
+  await press('Exit');
   expect(exit).toHaveBeenCalledTimes(1);
   expect(save).not.toHaveBeenCalled();
 });

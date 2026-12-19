@@ -249,10 +249,12 @@ export function Screen({
 export function Copy({
   children,
   muted = false,
+  centered = false,
   editorial = false,
 }: {
   children: ReactNode;
   muted?: boolean;
+  centered?: boolean;
   editorial?: boolean;
 }) {
   const colors = useColors();
@@ -260,6 +262,7 @@ export function Copy({
     <Text
       style={[
         styles.body,
+        centered && { textAlign: 'center' },
         editorial && styles.editorial,
         { color: muted ? colors.secondary : colors.text },
       ]}

@@ -36,7 +36,8 @@ appId: com.unrush.app.dev
 - tapOn: Add a kind word
 - tapOn: Let it rise
 - assertVisible: Nothing was saved.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - assertVisible: Turn music off
 - pressKey: Home
 - launchApp:

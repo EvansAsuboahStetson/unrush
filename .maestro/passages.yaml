@@ -14,7 +14,8 @@ appId: com.unrush.app.dev
 - tapOn:
     id: scene-art
 - assertVisible: Nothing was saved.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Set something down
 - tapOn: Knot
 - swipe:
@@ -22,12 +23,14 @@ appId: com.unrush.app.dev
     end: 73%, 45%
     duration: 600
 - assertVisible: Nothing was saved.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Set something down
 - tapOn: Rain
 - tapOn: Wash it away
 - assertVisible: Nothing was saved.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Set something down
 - tapOn: Lantern
 - swipe:
@@ -35,9 +38,11 @@ appId: com.unrush.app.dev
     end: 50%, 30%
     duration: 600
 - assertVisible: Nothing was saved.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Set something down
 - tapOn: Paper boat
 - tapOn: Sail without saving
 - assertVisible: Nothing was saved.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
