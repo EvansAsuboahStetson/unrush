@@ -67,23 +67,23 @@ for (const page of pages) {
       `<main class="article"><small>Unrush for iPhone · ${support ? 'Help' : 'Draft for review'}</small><h1>${title}</h1>` +
       (support
         ? ''
-        : '<p>This draft covers the solo Unrush 1.0 iPhone app for adults and this website. The operator, effective date and privacy contact are pending.</p>') +
+        : '<p>This page describes the website and the upcoming solo Unrush 1.0 iPhone app for adults. The app policy is a draft. Operator and contact details will be added before the app launches.</p>') +
       blocks
         .map((block) => {
           const [q, ...lines] = block.trim().split('\n');
           if (q === 'Websites and support')
-            return `<h2>Websites and support</h2><p>This site uses your device clock for the sky. It sets no cookies and uses no analytics. Your sky and motion choices last only for this page visit. A web host receives technical details such as your IP address and the page requested. Other sites opened from Help have their own policies.</p><p>Please keep personal reflections out of support requests. Hosting and support providers, retention periods, deletion procedures and applicable privacy rights still need confirmation before publication.</p>`;
+            return `<h2>Websites and support</h2><p>This site uses your device clock for the sky. The site code sets no cookies and includes no analytics. Your sky and motion choices last only for this page visit. GitHub Pages hosts this website. GitHub receives technical details such as your IP address and the page requested. Other sites opened from Help have their own policies.</p><p>Please keep personal reflections out of support requests. Contact options and information about handling support requests will be added before the app launches.</p>`;
           const a = '<p>' + lines.join('\n').trim().replaceAll('\n\n', '</p><p>') + '</p>';
           return support ? `<details><summary>${q}</summary>${a}</details>` : `<h2>${q}</h2>${a}`;
         })
         .join('') +
       (support
-        ? `<h2>Still need help?</h2><p>Direct support isn’t available in this preview. For a technical question, prepare your iOS version, app version and steps to reproduce the issue using a made-up example. Leave out personal thoughts, drawings, ratings and private screenshots.</p>`
+        ? `<h2>Still need help?</h2><p>Direct support isn’t available yet. For a technical question, prepare your iOS version, app version and steps to reproduce the issue using a made-up example. Leave out personal thoughts, drawings, ratings and private screenshots.</p>`
         : '') +
       '</main>';
   }
   write(
     (page ? page + '/' : '') + 'index.html',
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unrush · ${title}</title><link rel="icon" href="${p}moon.png"><link rel="stylesheet" href="${p}style.css"></head><body class="${page ? 'inner' : 'home'}">${body}<footer>${logo}<nav>${links}</nav></footer></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unrush · ${title}</title><link rel="icon" href="${p}moon.png"><link rel="stylesheet" href="${p}style.css"></head><body class="${page ? 'inner' : 'home'}">${body}<footer>${logo}<nav>${links}</nav></footer></body></html>`,
   );
 }

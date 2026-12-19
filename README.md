@@ -186,7 +186,7 @@ reference/prototype/     Original visual reference
 
 Generated iOS targets live in ignored `ios/`. Native source lives under `modules/`. Use `expo prebuild --clean` only to regenerate `ios/` from the tracked sources and intended variant. The [toolchain ADR](docs/adr/0001-toolchain.md) and [storage ADR](docs/adr/0002-encrypted-storage.md) record the local decisions.
 
-## Local website preview
+## Website and local preview
 
 With Node 24.24.0, run from the repository root.
 
@@ -200,7 +200,7 @@ python3 -m http.server 4179 --bind 127.0.0.1 --directory dist/site
 
 Open http://127.0.0.1:4179/ or open dist/site/index.html directly. The static generator uses the app's standalone skyPhase function, original moon and skies, four synthetic solo simulator captures and the release drafts. Node may report module detection for sky.ts. No runtime server logic or package installation is needed for the static output. Never serve the repository root.
 
-Local preview checks passed in Chrome at 320, 390 and 1366 CSS pixels, including sky selection, motion preference, activity images and help navigation. Physical Safari and VoiceOver review remain open. Keep this preview unpublished pending operator, support channel, hosting and retention details, final policy, and owner approval. See ADR 0007. No hosting has been provisioned.
+Local preview checks passed in Chrome at 320, 390 and 1366 CSS pixels, including sky selection, motion preference, activity images and help navigation. Physical Safari and VoiceOver review remain open. The owner approved free publication of the informational website only. GitHub Pages serves the static files from the root of the separate `gh-pages` branch at [Unrush](https://evansasuboahstetson.github.io/unrush/). Source changes on the app branch do not redeploy the website. The iPhone app policy is still a draft pending operator and contact details, support practices and final review. See ADR 0009.
 
 ### Quiet ending preview
 
