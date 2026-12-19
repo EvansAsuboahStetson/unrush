@@ -1,7 +1,7 @@
 name: iOS checks
 on: [push, pull_request]
 env:
-  APP_VARIANT: development
+  APP_VARIANT: production
   EXPO_NO_TELEMETRY: '1'
 jobs:
   checks:

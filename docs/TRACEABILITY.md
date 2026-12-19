@@ -56,3 +56,12 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 | R07, R13, R16 | `slow.tsx`, `worlds.ts`, `MomentWorld.swift`, `PassageView.swift` | `worlds.test.ts`, `slow.test.tsx`, Maestro worlds, worlds-touch and worlds-reduced-motion | Physical gestures, VoiceOver, largest text and lock/return |
 | R10, R12, R18 | Opt-in `music.tsx`, local `Score.swift` and `Soundscape.swift` | `music.test.tsx`, `verify-score.swift` | Listen on device, check interruptions and routing |
 | R19 | Bundled invitations and reflection prompts, draft 5 | Structural validation and release rejection | Expert review |
+
+## Unrush 1.0 solo candidate
+
+| Requirement | Implementation | Verification | Still open |
+| --- | --- | --- | --- |
+| R02, R03 | Home direct cards, one-tap CheckInView, optional alternatives and pre-rating | shell and check-in-perspective tests, solo-store flow | Physical accessibility |
+| R08, R09 | DayClose, optional tomorrow editor, FinishView with Exit | enough-finish tests, solo-store flow | Large text and hardware |
+| R14, R16 | Production CI export, solo-boundary, inspect-solo, no pilot import | config and solo-release tests, app inspection | Signed device traffic and isolation |
+| R19 | check:store, EAS production hook, policy and listing drafts | Draft intentionally blocked | Expert review, final support and operator details |

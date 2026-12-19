@@ -25,6 +25,8 @@ appId: com.unrush.app.dev
 - assertNotVisible:
     id: thought-input
 - assertVisible: Plan for tomorrow
-- tapOn: Close my day
+- tapOn:
+    text: Close my day
+    index: 1
 - assertVisible: A moment for yourself.
 - tapOn: Return home

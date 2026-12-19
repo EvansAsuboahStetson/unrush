@@ -2,6 +2,39 @@
 
 A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The bundled sky and moon artwork is based on a fictional lake scene. The app has no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
 
+## Unrush 1.0 · offline candidate
+
+Branch `codex/unrush-1-0` starts at `codex/notice-worlds` (f030b89). Quiet Together and the Railway client remain on the private development branch `codex/eclipse-duet`. Keep the private pilot installed as Unrush Dev. Never install a solo development build over a tester’s pilot. The solo production bundle is `com.unrush.app`.
+
+Choose any card directly. “I need a moment” accepts one mood tap or Skip check-in. The next screen explains one suggestion. Choose another experience reveals the other three and Add a rating reveals the optional scale. Going back discards the selection and rating. Close my day requires no editor. Plan for tomorrow opens the editor when private storage is available. The four solo experiences, 100 questions, five release objects, six worlds, local sky, music, drawing sounds and haptics remain available.
+
+### Reproduce the candidate
+
+Use a clean checkout without a previously generated `ios/` directory. Use Node 24.24.0, npm 11.11.0, CocoaPods 1.16.2 and Xcode 27.2. Set `UNRUSH_SIMULATOR_ID` to a booted, isolated iPhone simulator identifier. These commands build local review artifacts only.
+
+```sh
+export APP_VARIANT=production EXPO_NO_TELEMETRY=1
+npm ci
+npm run typecheck && npm run lint && npm run format:check
+npm run validate:content && npm run test:ci
+npx --no-install expo prebuild --platform ios --no-install
+(cd ios && pod install --no-repo-update)
+out="$(mktemp -d)"
+xcodebuild -workspace ios/Unrush.xcworkspace -scheme Unrush -configuration Release \
+  -destination "id=$UNRUSH_SIMULATOR_ID" -derivedDataPath "$out/build" CODE_SIGN_IDENTITY=- build
+app="$out/build/Build/Products/Release-iphonesimulator/Unrush.app"
+python3 scripts/inspect-solo.py "$app"
+xcrun simctl install "$UNRUSH_SIMULATOR_ID" "$app"
+maestro test --udid "$UNRUSH_SIMULATOR_ID" --test-output-dir "$out/screens" .maestro/solo-store.yaml
+xcodebuild -workspace ios/Unrush.xcworkspace -scheme Unrush -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath "$out/Unrush.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+python3 scripts/inspect-solo.py "$out/Unrush.xcarchive"
+```
+
+The December 18 solo candidate passed 83 host tests, native world and audio checks, both simulator journeys, encrypted-header and reset checks, and inspection of the simulator app and unsigned device archive. See the release record for limitations. Run `.maestro/solo-controls.yaml` on a separate fresh simulator with the same production app. For the storage check use `sh scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID" com.unrush.app` after assent. Run deletion checks only on a disposable synthetic installation.
+
+Run `npm run check:solo` for source isolation. Run `npm run check:store` before distribution. The production EAS post-install hook runs the latter automatically. The draft is expected to fail this gate. Complete [store details](docs/release/store-details.json), finish the in-app policy and Help contact, and obtain expert review for the exact content. A passing automated check cannot establish privacy, legal approval or authorization to submit. See [the release record](docs/release/ios-rc.md), [listing](docs/release/app-store.md), [privacy draft](docs/release/privacy-draft.md) and [support draft](docs/release/support-draft.md).
+
 ## Notice the moment
 
 Swipe the floating object, use the arrows or choose one of six thumbnails. Choose 1, 3 or 5 minutes or Untimed. Tap the object or Start to enter. Pause and Exit stay at the top. Hide countdown keeps the progress bar and the scene visible. Reflect offers one optional prompt with no response field or storage. The timed ending waits for Finish. Untimed continues until End early or Exit.
