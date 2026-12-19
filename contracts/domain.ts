@@ -4,7 +4,7 @@ export type ISOInstant = string; // normalized UTC ISO 8601, milliseconds
 export type Mood = 'rushed' | 'overthinking' | 'upset' | 'drained' | 'disconnected' | 'unsure';
 export type Experience = 'waiting' | 'perspective' | 'slow' | 'enough';
 export type Rating = number; // integer 0..10, validate at boundary
-export type RevisitChoice = 'later_today' | 'tomorrow' | 'custom' | 'none';
+export type RevisitChoice = 'minute' | 'later_today' | 'tomorrow' | 'custom' | 'none';
 export type ThoughtStatus = 'open' | 'handled';
 /** A boat was kept from the paper boat release; only dated open boats return to the lake. */
 export type ThoughtOrigin = 'note' | 'boat';

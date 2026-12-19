@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Lake } from '../../contracts/domain';
 import { getContent } from '../content/registry';
 import { useReducedMotion } from './motion';
@@ -84,16 +84,34 @@ export function LakeBoat({
         style={({ pressed }) => [styles.target, pressed && styles.pressed]}
       >
         <Animated.View style={motion}>
-          <PaperBoat size={0.8} />
+          <PaperBoat size={1.2} />
         </Animated.View>
+        <Text style={styles.caption}>{getContent().return.title}</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  water: { alignSelf: 'flex-end', marginRight: '14%', marginTop: -12, minHeight: 44 },
-  target: { minWidth: 56, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  water: { alignSelf: 'center', marginTop: -18, minHeight: 44 },
+  caption: {
+    color: '#FFF3D8',
+    fontSize: 17,
+    fontFamily: 'Georgia',
+    textAlign: 'center',
+    flexShrink: 1,
+  },
+  target: {
+    flexDirection: 'row',
+    paddingRight: 16,
+    paddingLeft: 4,
+    borderRadius: 30,
+    backgroundColor: '#0B2636B8',
+    minWidth: 56,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pressed: { opacity: 0.7 },
   light: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#FBE7C4', margin: 19 },
 });

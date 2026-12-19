@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.7",
+  "contentVersion": "1.0.0-draft.8",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "recommendationReasons": {
@@ -355,9 +355,10 @@
   },
   "return": {
     "title": "A paper boat came back",
+    "minute": "In 1 minute",
     "arrival": "A paper boat has come back. Open it when you're ready.",
     "question": "What would you like to do with this now?",
-    "keepNotice": "A dated boat floats back to the lake after that time, when you next open Unrush. No reminder is sent.",
+    "keepNotice": "Your boat will appear on Home when its time comes. No reminder is sent.",
     "choices": {
       "ready": "I'm ready to handle it",
       "time": "I need more time",

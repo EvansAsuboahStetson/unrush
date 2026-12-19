@@ -152,10 +152,23 @@ test('keeping a boat defaults to tomorrow and explains the voluntary return', as
   await press('Keep in Waiting Room');
   expect(screen.getByRole('radio', { name: 'Tomorrow' })).toBeSelected();
   expect(
-    screen.getByText(
-      'A dated boat floats back to the lake after that time, when you next open Unrush. No reminder is sent.',
-    ),
+    screen.getByText('Your boat will appear on Home when its time comes. No reminder is sent.'),
   ).toBeVisible();
   await press('Save thought');
   expect(save.mock.calls[0][0].revisitAt).toEqual(expect.any(String));
+});
+
+test('a one-minute boat starts its minute at explicit save', async () => {
+  const { save } = await setup();
+  await press('Write');
+  await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic one minute');
+  await press('Paper boat');
+  await press('Keep in Waiting Room');
+  await fireEvent.press(screen.getByRole('radio', { name: 'In 1 minute' }));
+  expect(save).not.toHaveBeenCalled();
+  await press('Save thought');
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({ revisitAt: new Date(60000).toISOString() }),
+    0,
+  );
 });
