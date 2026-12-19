@@ -1,3 +1,4 @@
+import { visibleLake } from '../../src/domain/revisit';
 import type { Repository, Thought } from '../../contracts/domain';
 import {
   createThought,
@@ -5,6 +6,7 @@ import {
   editThought,
   lightenBoat,
   sailAgain,
+  releaseBoat,
 } from '../../src/application/waiting-room';
 
 const start = Date.parse('2027-03-13T22:00:00.000Z');
@@ -56,8 +58,8 @@ test('ready to handle it brings the boat ashore: open, undated, with an optional
     updatedAt: iso(start + 120000),
   });
   expect(rows.get('boat-1')).toEqual(docked);
-  await dockBoat('boat-1', '', deps);
-  expect(rows.get('boat-1')?.nextStep).toBeNull();
+  await expect(dockBoat('boat-1', '', deps)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  rows.set('boat-1', { ...docked, revisitAt: iso(start) });
   await expect(dockBoat('boat-1', 'x'.repeat(301), deps)).rejects.toMatchObject({
     code: 'VALIDATION',
   });
@@ -77,6 +79,7 @@ test('needing more time sails the boat out again only to a future time', async (
   });
   const next = iso(start + 86400000);
   await sailAgain('boat-1', next, deps);
+  await expect(lightenBoat('boat-1', deps)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   expect(rows.get('boat-1')).toMatchObject({ status: 'open', revisitAt: next, origin: 'boat' });
 });
 
@@ -95,4 +98,17 @@ test('feeling lighter keeps the boat as handled rather than deleting it', async 
     handledAt: iso(start + 120000),
     text: 'Synthetic boat',
   });
+});
+
+test('a resting lake shows a light only for a future boat', () => {
+  const lake = { returned: 'due', held: false };
+  expect(visibleLake(lake, true)).toBeNull();
+  expect(visibleLake({ ...lake, held: true }, true)).toEqual({ returned: null, held: true });
+  expect(visibleLake(lake, false)).toEqual(lake);
+});
+test('a stale confirmation cannot delete a note', async () => {
+  const { deps, rows } = setup();
+  await createThought({ text: 'Synthetic note' }, deps);
+  await expect(releaseBoat('boat-1', deps)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  expect(rows.size).toBe(1);
 });

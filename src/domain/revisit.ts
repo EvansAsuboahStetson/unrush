@@ -1,4 +1,4 @@
-import type { ISOInstant, RevisitChoice, Thought } from '../../contracts/domain';
+import type { ISOInstant, Lake, RevisitChoice, Thought } from '../../contracts/domain';
 import { AppError } from './errors';
 import { isInstant } from './validation';
 
@@ -26,4 +26,9 @@ export function isDue(thought: Thought, nowMs: number): boolean {
     thought.revisitAt !== null &&
     Date.parse(thought.revisitAt) <= nowMs
   );
+}
+
+export function visibleLake(lake: Lake | null, resting: boolean): Lake | null {
+  if (!resting || !lake?.returned) return lake;
+  return lake.held ? { returned: null, held: true } : null;
 }

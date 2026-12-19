@@ -62,14 +62,14 @@ The artwork uses UIKit and Core Graphics in the local Expo module. After updatin
 
 A kept paper boat can come back. Keeping a boat preselects Tomorrow, though any time or No date can be chosen. After that time, the next time you open Unrush a small paper boat floats on the Home lake. There is no notification, badge, count or overdue label, and Home never shows the boat's words or drawing. While dated boats are still out, only a faint light shows. Tap the boat, or leave it alone.
 
-Opening it unfolds the original thought and asks “How does this feel now?”:
+Opening it unfolds the original thought and asks “What would you like to do with this now?”:
 
 - **I'm ready to handle it** brings it ashore into My waiting room, without a date and with an optional next step.
 - **I need more time** sails it back out to Later today, Tomorrow or a picked time.
 - **It doesn't feel as heavy anymore** keeps it under Handled.
 - **Let it go** deletes it only after a separate confirmation.
 
-One boat appears at a time. Reduce Motion skips the voyage animation. Ratings are no longer saved; schema 3 removes any stored rating pairs. See [ADR 0010](docs/adr/0010-the-return.md).
+One boat appears at a time. Reduce Motion skips the voyage animation. Ratings are no longer saved; earlier encrypted pairs remain until Delete all local data. Home reads only a boat ID and a flag for future boats. See [ADR 0011](docs/adr/0011-return-eligibility.md).
 
 The December 19 host run passed lint, format, strict typecheck, content validation (draft 6), 97 Jest tests in 21 suites, `expo-doctor` and `expo export --platform ios` on Linux with Node 24.24.0. The Return has not been run on a simulator or device yet. `.maestro/return.yaml` is untested, and the returned-boat path needs a simulator clock or device set past a boat's time.
 

@@ -7,6 +7,7 @@ import type {
   ThoughtInput,
   ThoughtOrigin,
 } from '../../contracts/domain';
+import { isDue } from '../domain/revisit';
 import { AppError } from '../domain/errors';
 import { normalizeThought } from '../domain/validation';
 
@@ -73,12 +74,19 @@ export const markHandled = (id: string, deps: ThoughtDeps) => setHandled(id, tru
 export const reopenThought = (id: string, deps: ThoughtDeps) => setHandled(id, false, deps);
 export const deleteThought = (id: string, deps: ThoughtDeps) => deps.repository.deleteThought(id);
 
+export async function readReturnedBoat(id: string, deps: ThoughtDeps) {
+  const thought = await readThought(id, deps.repository);
+  if (thought.origin !== 'boat' || !isDue(thought, deps.clock.nowMs()))
+    throw new AppError('NOT_FOUND');
+  return thought;
+}
+
 async function reopenWith(
   id: string,
   change: Pick<ThoughtInput, 'nextStep' | 'revisitAt'>,
   deps: ThoughtDeps,
 ) {
-  const old = await readThought(id, deps.repository);
+  const old = await readReturnedBoat(id, deps);
   const now = deps.clock.nowMs();
   const { text, drawing, nextStep, revisitAt } = old;
   const thought: Thought = {
@@ -98,4 +106,17 @@ export const dockBoat = (id: string, nextStep: string, deps: ThoughtDeps) =>
 export const sailAgain = (id: string, revisitAt: ISOInstant, deps: ThoughtDeps) =>
   reopenWith(id, { revisitAt }, deps);
 /** "It doesn't feel as heavy anymore": kept, but under Handled. */
-export const lightenBoat = markHandled;
+export async function lightenBoat(id: string, deps: ThoughtDeps) {
+  const boat = await readReturnedBoat(id, deps);
+  const stamp = new Date(deps.clock.nowMs()).toISOString();
+  await deps.repository.updateThought({
+    ...boat,
+    status: 'handled',
+    updatedAt: stamp,
+    handledAt: stamp,
+  });
+}
+export async function releaseBoat(id: string, deps: ThoughtDeps) {
+  await readReturnedBoat(id, deps);
+  await deleteThought(id, deps);
+}

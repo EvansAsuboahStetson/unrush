@@ -29,11 +29,10 @@ export async function migrate(db: Database) {
       await db.execAsync(
         'ALTER TABLE thoughts ADD COLUMN drawing TEXT CHECK(drawing IS NULL OR length(drawing)<=18000);',
       );
-    // Ratings are session-only from schema 3; secure_delete overwrites the dropped pages.
+    // Preserve legacy rating_pairs on upgrade. New databases never create that table.
     await db.execAsync(`
       ALTER TABLE thoughts ADD COLUMN origin TEXT NOT NULL DEFAULT 'note' CHECK(origin IN ('note','boat'));
       CREATE INDEX thoughts_return ON thoughts(origin,status,revisit_at);
-      DROP TABLE IF EXISTS rating_pairs;
       PRAGMA user_version=3;
       COMMIT;
     `);

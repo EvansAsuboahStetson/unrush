@@ -81,7 +81,7 @@ export function LakeBoat({
         accessibilityRole="button"
         accessibilityLabel={getContent().return.arrival}
         hitSlop={12}
-        onPress={() => open?.(returned.id)}
+        onPress={() => open?.(returned)}
         style={({ pressed }) => [styles.target, pressed && styles.pressed]}
       >
         <Animated.View style={motion}>

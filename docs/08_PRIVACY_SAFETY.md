@@ -5,6 +5,7 @@
 |---|---|---|---|
 | Waiting thoughts, next step, revisit, status and origin (note or paper boat) | encrypted device DB until deleted | tab memory only | none |
 | Settings / 18+ attestation | encrypted device DB | tab memory | none |
+| Ratings saved before schema 3 | Encrypted legacy table until full local deletion | none | none |
 | Mood, perspective drafts, felt-rush ratings (never saved since schema 3) | volatile memory only | volatile memory only | none |
 | Logs/crashes | sanitized local dev logs; no SDK | none beyond host standard access logs | no app data |
 

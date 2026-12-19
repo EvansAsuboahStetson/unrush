@@ -17,7 +17,7 @@ export default function Privacy() {
       <Copy>
         Unrush keeps saved thoughts, adult assent and settings in encrypted storage on this iPhone.
         There is no account or sync. Saved thoughts are not backed up and will not move to a new
-        iPhone. Mood selections, ratings and Perspective reflections are session-only. In Set
+        iPhone. Mood selections, new ratings and Perspective reflections are session-only. In Set
         something down, words and drawings disappear when you leave or background the app unless you
         explicitly save them with the paper boat. A saved boat can float back to the lake on Home
         after its time. Home shows only the boat, never its words or drawing, and no reminder is
@@ -25,9 +25,10 @@ export default function Privacy() {
       </Copy>
       <Section>Deletion and access</Section>
       <Copy>
-        Delete a thought in the Waiting Room or delete all local data in Settings. Encryption
-        protects stored data. Someone with access to an unlocked device may see what is on screen,
-        and screenshots can be taken by the system or user.
+        Ratings saved in earlier versions remain encrypted until you delete all local data. Delete a
+        thought in the Waiting Room or delete all local data in Settings. Encryption protects stored
+        data. Someone with access to an unlocked device may see what is on screen, and screenshots
+        can be taken by the system or user.
       </Copy>
       <Section>External websites</Section>
       <Copy>

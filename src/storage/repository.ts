@@ -178,15 +178,15 @@ export function createEncryptedRepository(boundary: Boundary): EncryptedReposito
       withDB(async (db) => {
         if (!Number.isFinite(nowMs)) throw new AppError('VALIDATION');
         const now = new Date(nowMs).toISOString();
-        const returned = await db.getFirstAsync<Thought>(
-          `SELECT ${thoughtColumns} FROM thoughts WHERE origin='boat' AND status='open' AND revisit_at IS NOT NULL AND revisit_at<=? ORDER BY revisit_at, created_at, id LIMIT 1`,
+        const returned = await db.getFirstAsync<{ id: string }>(
+          `SELECT id FROM thoughts WHERE origin='boat' AND status='open' AND revisit_at IS NOT NULL AND revisit_at<=? ORDER BY revisit_at, created_at, id LIMIT 1`,
           now,
         );
         const out = await db.getFirstAsync<{ held: number }>(
           "SELECT EXISTS(SELECT 1 FROM thoughts WHERE origin='boat' AND status='open' AND revisit_at>?) AS held",
           now,
         );
-        return { returned: returned ?? null, held: out?.held === 1 };
+        return { returned: returned?.id ?? null, held: out?.held === 1 };
       }),
     getSettings: () =>
       withDB(async (db) => {

@@ -218,7 +218,7 @@ test('version one upgrades in place and a drawing survives retry and removal', a
   expect(await repo.getThought('boat')).toBeNull();
 });
 
-test('The Return: schema two keeps thoughts as notes and drops stored ratings', async () => {
+test('The Return: schema two keeps thoughts as notes and preserves previously saved ratings', async () => {
   const { file, boundary } = harness();
   const repo = createEncryptedRepository(boundary);
   await repo.init();
@@ -230,8 +230,8 @@ test('The Return: schema two keeps thoughts as notes and drops stored ratings', 
   await repo.init();
   expect(await repo.getThought(fixture.id)).toEqual({ ...fixture, drawing: '[[[1,2]]]' });
   expect(
-    file.prepare("SELECT name FROM sqlite_schema WHERE name='rating_pairs'").get(),
-  ).toBeUndefined();
+    file.prepare("SELECT before_rating FROM rating_pairs WHERE id='synthetic-pair'").get(),
+  ).toEqual({ before_rating: 3 });
   expect(file.prepare('PRAGMA user_version').get()?.user_version).toBe(3);
   expect(() => file.exec("UPDATE thoughts SET origin='raft'")).toThrow();
 });
@@ -260,7 +260,7 @@ test('The Return: the lake shows the earliest returned boat and only whether oth
   await repo.insertThought({ ...boat, id: 'first', revisitAt: at(-30) });
   await repo.insertThought({ ...boat, id: 'exact', revisitAt: at(0) });
   expect(await repo.lake(now)).toEqual({
-    returned: { ...boat, id: 'first', revisitAt: at(-30) },
+    returned: 'first',
     held: true,
   });
   await repo.deleteThought('later');

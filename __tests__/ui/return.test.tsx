@@ -40,7 +40,7 @@ const untouched = (props: Awaited<ReturnType<typeof setup>>) =>
 test('the boat unfolds its thought and can be left without any choice', async () => {
   const props = await setup();
   expect(screen.getByText(boat.text)).toBeVisible();
-  expect(screen.getByText('How does this feel now?')).toBeVisible();
+  expect(screen.getByText('What would you like to do with this now?')).toBeVisible();
   for (const name of [
     "I'm ready to handle it",
     'I need more time',
@@ -88,7 +88,7 @@ test('letting go deletes nothing until the separate confirmation', async () => {
   expect(screen.getByText('Let this boat go? It will be deleted from this iPhone.')).toBeVisible();
   expect(props.letGo).not.toHaveBeenCalled();
   await press('Keep it');
-  expect(screen.getByText('How does this feel now?')).toBeVisible();
+  expect(screen.getByText('What would you like to do with this now?')).toBeVisible();
   await press('Let it go');
   await press('Let it go');
   expect(props.letGo).toHaveBeenCalledTimes(1);
@@ -99,7 +99,7 @@ test('a failed write keeps the boat and says nothing was saved', async () => {
   await setup(true);
   await press("It doesn't feel as heavy anymore");
   expect(screen.getByRole('alert')).toBeVisible();
-  expect(screen.getByText('How does this feel now?')).toBeVisible();
+  expect(screen.getByText('What would you like to do with this now?')).toBeVisible();
 });
 
 test('Home shows a returned boat as one quiet, labelled button and nothing else', async () => {
@@ -116,7 +116,7 @@ test('Home shows a returned boat as one quiet, labelled button and nothing else'
     <HomeView
       choose={jest.fn()}
       open={jest.fn()}
-      lake={{ returned: boat, held: false }}
+      lake={{ returned: boat.id, held: false }}
       openBoat={openBoat}
     />,
   );

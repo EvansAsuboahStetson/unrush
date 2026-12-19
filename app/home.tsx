@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useState } from 'react';
 import type { Lake } from '../contracts/domain';
+import { visibleLake } from '../src/domain/revisit';
 import { HomeView } from '../src/features/shell';
 import { openExperience } from '../src/ui/route';
 import { useApp } from '../src/providers/AppProvider';
@@ -19,10 +20,8 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       let live = true;
-      if (!canSave) {
-        setLake(null);
-        return;
-      }
+      setLake(null);
+      if (!canSave) return;
       deps.repository
         .lake(deps.clock.nowMs())
         .then((value) => {
@@ -40,7 +39,7 @@ export default function Home() {
     <HomeView
       focused={focused}
       ephemeral={app.status === 'unavailable'}
-      lake={app.lakeResting && lake?.returned ? { returned: null, held: true } : lake}
+      lake={visibleLake(lake, app.lakeResting)}
       openBoat={(id) => router.push({ pathname: '/boat/[id]', params: { id } })}
       open={(destination) => {
         if (

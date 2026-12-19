@@ -73,6 +73,6 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 | Requirement | Implementation | Verification | Still open |
 | --- | --- | --- | --- |
 | R05, R05a, R16 · Voluntary return of kept paper boats | `contracts/domain.ts` (`origin`, `Lake`), `migrations.ts` schema 3, `repository.ts` `lake`, `waiting-room.ts` (`dockBoat`, `sailAgain`, `lightenBoat`), `returned-boat.tsx`, `lake.tsx`, `app/boat/[id].tsx`, `app/home.tsx`, [ADR 0010](adr/0010-the-return.md) | `return.test.ts`, `ui/return.test.tsx`, `passage.test.tsx`, repository lake and schema 2 → 3 tests; new tests also pass in UTC, Pacific/Auckland and Asia/Kolkata | `.maestro/return.yaml` written but not yet run; physical VoiceOver, Reduce Motion, largest text, app-switcher cover over an unfolded boat |
-| R09, R11 · Session-only ratings | `finish.tsx`, schema 3 drops `rating_pairs`, `session.ts` removed | `enough-finish.test.tsx`, schema 2 → 3 repository test | Upgrade on a device holding schema 2 data |
+| R09, R11 · Session-only ratings | `finish.tsx`, schema 3 preserves legacy pairs without new writes (ADR 0011), `session.ts` removed | `enough-finish.test.tsx`, schema 2 → 3 repository test | Upgrade on a device holding schema 2 data |
 | R12, R19 · Device-only disclosure and copy | Welcome, Settings, Privacy screen, `privacy-draft.md`, `return` block in content draft 6 | `content.test.ts`, structural validation | Expert content review |
 

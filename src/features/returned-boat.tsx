@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 import type { ISOInstant, RevisitChoice, Thought } from '../../contracts/domain';
 import {
-  deleteThought,
+  releaseBoat,
   dockBoat,
   lightenBoat,
-  readThought,
+  readReturnedBoat,
   sailAgain,
 } from '../application/waiting-room';
 import { getContent } from '../content/registry';
@@ -180,14 +180,22 @@ export function ReturnedBoatView({
           {stage === 'unfold' && (
             <>
               <Copy editorial>{copy.question}</Copy>
-              <Button label={copy.choices.ready} onPress={() => setStage('ready')} />
-              <Button label={copy.choices.time} onPress={() => setStage('time')} />
+              <Button
+                label={copy.choices.ready}
+                disabled={busy}
+                onPress={() => setStage('ready')}
+              />
+              <Button label={copy.choices.time} disabled={busy} onPress={() => setStage('time')} />
               <Button
                 label={copy.choices.lighter}
                 disabled={busy}
                 onPress={() => void settle('lighter', lighten, copy.results.lighter)}
               />
-              <Button label={copy.choices.letGo} onPress={() => setStage('confirm')} />
+              <Button
+                label={copy.choices.letGo}
+                disabled={busy}
+                onPress={() => setStage('confirm')}
+              />
             </>
           )}
           {stage === 'ready' && (
@@ -270,9 +278,12 @@ function Loaded({ id }: { id: string }) {
   const [boat, setBoat] = useState<Thought | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!app.canSave) return;
+    if (!app.canSave) {
+      setBoat(null);
+      return;
+    }
     let live = true;
-    readThought(id, app.deps.repository)
+    readReturnedBoat(id, app.deps)
       .then((thought) => {
         if (live) setBoat(thought);
       })
@@ -314,7 +325,7 @@ function Loaded({ id }: { id: string }) {
       dock={(nextStep) => dockBoat(id, nextStep, app.deps)}
       sail={(revisitAt) => sailAgain(id, revisitAt, app.deps)}
       lighten={() => lightenBoat(id, app.deps)}
-      letGo={() => deleteThought(id, app.deps)}
+      letGo={() => releaseBoat(id, app.deps)}
     />
   );
 }

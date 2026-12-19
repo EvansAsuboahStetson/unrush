@@ -51,7 +51,8 @@ export function SettingsView({
       <Section>Local storage</Section>
       <Copy>
         Saved thoughts and settings are encrypted on this iPhone. There is no account or sync. Saved
-        thoughts are not backed up and will not move to a new iPhone. Ratings are never saved.
+        thoughts are not backed up and will not move to a new iPhone. New ratings stay in this
+        session. Ratings saved in older versions remain encrypted until you delete all local data.
       </Copy>
       <Section>Accessibility</Section>
       <Copy>

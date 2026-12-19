@@ -18,7 +18,7 @@ export interface Thought {
 }
 export interface ThoughtInput { drawing?: string | null; text: string; nextStep?: string | null; revisitAt?: ISOInstant | null; }
 /** What Home may show without revealing contents: the earliest returned boat, and whether any dated boat is still out. */
-export interface Lake { returned: Thought | null; held: boolean; }
+export interface Lake { returned: string | null; held: boolean; }
 export interface Settings { onboardingAccepted: boolean; reduceMotion: boolean; }
 export interface Session { id: UUID; mood: Mood; experience: Experience; before: Rating | null; startedAt: ISOInstant; }
 export type TimerState =
