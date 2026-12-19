@@ -81,6 +81,8 @@ maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/return.yaml
 maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/return-minute.yaml
 ```
 
+The native paper boat in `PassageView.swift` projects the folds, turns with the swell and draws its reflection in separate wave bands. Home renders only the hull and the generic arrival label. Reduce Motion places the boat at rest. Rebuild the iOS app after changing the renderer. The Release simulator passed the one-minute return flow. After centering the reflection, the rebuilt simulator passed Set something down → Paper boat → Sail without saving → Exit with no input.
+
 Use an isolated simulator with the solo app and synthetic data. The iOS export, simulator encrypted-header check and Maestro flow passed on the solo build. The flow verifies Tomorrow selection, saving, relaunch without disclosure, and confirmed deletion before the return time. The one-minute simulator flow passed with a real clock, including arrival on an open Home screen, privacy before tapping, Exit, relaunch and confirmed deletion. The due-time path, VoiceOver, motion settings, large text and app-switcher privacy still need physical review.
 
 ## Optional sound and guided practice
