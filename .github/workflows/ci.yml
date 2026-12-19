@@ -18,6 +18,7 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:ci
+      - run: TZ=Pacific/Auckland npx --no-install jest --ci --runInBand
       - run: npm run validate:content
       - run: npx --no-install expo-doctor
       - run: npx --no-install expo export --platform ios

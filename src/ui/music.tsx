@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { inkNote } from '../domain/music';
 
 export type AudioAdapter = {
@@ -21,6 +21,7 @@ type Controls = Options & {
   toggle: (option: keyof Options) => void;
   release: (name: string) => void;
   note: (point: ReturnType<typeof inkNote>) => void;
+  touch: () => void;
   error: boolean;
   playing: boolean;
   muted: boolean;
@@ -32,6 +33,7 @@ const Sound = createContext<Controls>({
   playWorld: () => {},
   release: () => {},
   note: () => {},
+  touch: () => {},
   error: false,
   playing: false,
   muted: false,
@@ -99,6 +101,9 @@ export function MusicProvider({
     },
     [adapter],
   );
+  const touch = useCallback(() => {
+    if (active && haptics) void adapter.softTouch().catch(() => undefined);
+  }, [active, haptics, adapter]);
   function toggle(key: keyof Options) {
     fail(false);
     set((previous) => {
@@ -117,8 +122,9 @@ export function MusicProvider({
   function release(name: string) {
     if (!active) return;
     if (music) void adapter.playTone(name, 0, 0, 0).catch(() => fail(true));
-    if (haptics) void adapter.softTouch().catch(() => undefined);
+    touch();
   }
+
   function note({ pitch, length, pan }: ReturnType<typeof inkNote>) {
     if (active && ink) void adapter.playTone('ink', pitch, length, pan).catch(() => fail(true));
   }
@@ -132,6 +138,7 @@ export function MusicProvider({
         setWorld,
         playWorld,
         note,
+        touch,
         release,
         error,
         playing: music && active && status === 'playing',

@@ -30,10 +30,10 @@ test('T03: validates Unicode, trims and preserves literal text', () => {
 });
 
 test('T04: calendar dates, exact due boundary and unchanged overdue edits', () => {
-  const nearMidnight = new Date('2027-03-13T23:59:45-05:00').getTime();
+  const nearMidnight = new Date(2027, 2, 13, 23, 59, 45).getTime();
   expect(() => resolveRevisit('later_today', nearMidnight)).toThrow();
-  expect(resolveRevisit('tomorrow', nearMidnight)).toBe('2027-03-14T13:00:00.000Z');
-  const overdue = '2027-03-13T12:00:00.000Z';
+  expect(resolveRevisit('tomorrow', nearMidnight)).toBe(new Date(2027, 2, 14, 9).toISOString());
+  const overdue = new Date(nearMidnight - 43200000).toISOString();
   expect(() => resolveRevisit('custom', nearMidnight, overdue)).toThrow();
   expect(() => normalizeThought({ text: 'edit', revisitAt: overdue }, nearMidnight)).toThrow();
   expect(
