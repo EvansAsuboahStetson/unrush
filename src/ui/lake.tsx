@@ -5,16 +5,6 @@ import { getContent } from '../content/registry';
 import { useReducedMotion } from './motion';
 import { PassageArt } from './passage-art';
 
-// Use the release scene's folded paper and lake reflection, without the inscription.
-export function PaperBoat({ size = 1 }: { size?: number }) {
-  const height = 62 * size;
-  return (
-    <View style={{ width: height * 1.24 }}>
-      <PassageArt scene="boat" height={height} />
-    </View>
-  );
-}
-
 function useBob(enabled: boolean) {
   const [offset] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -49,14 +39,8 @@ export function LakeBoat({
 }) {
   const reduce = useReducedMotion();
   const returned = lake?.returned ?? null;
-  const bob = useBob(!reduce && focused && (returned !== null || !!lake?.held));
+  const bob = useBob(!reduce && focused && !returned && !!lake?.held);
   if (!lake || (!returned && !lake.held)) return null;
-  const motion = {
-    transform: [
-      { translateY: bob.interpolate({ inputRange: [-1, 1], outputRange: [-2, 2] }) },
-      { rotate: bob.interpolate({ inputRange: [-1, 1], outputRange: ['-3deg', '3deg'] }) },
-    ],
-  };
   if (!returned)
     return (
       <View
@@ -83,9 +67,7 @@ export function LakeBoat({
         onPress={() => open?.(returned)}
         style={({ pressed }) => [styles.target, pressed && styles.pressed]}
       >
-        <Animated.View style={motion}>
-          <PaperBoat size={1.2} />
-        </Animated.View>
+        <PassageArt scene="boat:home" height={110} active={focused} />
         <Text style={styles.caption}>{getContent().return.title}</Text>
       </Pressable>
     </View>
@@ -93,8 +75,14 @@ export function LakeBoat({
 }
 
 const styles = StyleSheet.create({
-  water: { alignSelf: 'center', marginTop: -18, minHeight: 44 },
+  water: { alignSelf: 'stretch', alignItems: 'center', marginTop: -18, minHeight: 44 },
   caption: {
+    marginTop: -13,
+    backgroundColor: '#0B2636BC',
+    borderRadius: 15,
+    overflow: 'hidden',
+    paddingHorizontal: 15,
+    paddingVertical: 5,
     color: '#FFF3D8',
     fontSize: 17,
     fontFamily: 'Georgia',
@@ -102,11 +90,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   target: {
-    flexDirection: 'row',
-    paddingRight: 16,
-    paddingLeft: 4,
-    borderRadius: 30,
-    backgroundColor: '#0B2636B8',
+    width: '100%',
     minWidth: 56,
     minHeight: 48,
     alignItems: 'center',

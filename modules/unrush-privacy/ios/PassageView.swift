@@ -65,6 +65,8 @@ final class PassageView: ExpoView {
 
   private var clock: Timer?
   private var start: TimeInterval = 0
+  private var isBoat: Bool { scene == "boat" || scene.hasPrefix("boat:") }
+  private var tide: CGFloat = 0
   private var time: CGFloat = 0
   private var strokes: [[[Int]]] = []
   var practice = 0 { didSet { setNeedsDisplay() } }
@@ -117,6 +119,23 @@ final class PassageView: ExpoView {
     time = released ? 1 : 0
     defer { setNeedsDisplay() }
     guard motion, window != nil, !UIAccessibility.isReduceMotionEnabled else { return }
+    if isBoat {
+      let duration = scene == "boat" ? 3.3 : 2.1
+      let tick = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] timer in
+        guard let self, !UIAccessibility.isReduceMotionEnabled else {
+          timer.invalidate()
+          return
+        }
+        self.tide += 1.0 / 30
+        self.time = self.released ? min(1, (CACurrentMediaTime() - self.start) / duration) : 0
+        self.setNeedsDisplay()
+        if self.time >= 1 { timer.invalidate() }
+      }
+      time = released ? min(1, (CACurrentMediaTime() - start) / duration) : 0
+      clock = tick
+      RunLoop.main.add(tick, forMode: .common)
+      return
+    }
     if worldID != nil {
       let tick = Timer(timeInterval: 1.0 / 24, repeats: true) { [weak self] timer in
         guard let self else {
@@ -207,6 +226,10 @@ final class PassageView: ExpoView {
       trace(bounds, color: pearl, width: 2.5)
       return
     }
+    if isBoat {
+      drawBoat(c)
+      return
+    }
     let unit = min(bounds.width / 310, bounds.height / 250)
     c.translateBy(x: bounds.midX, y: bounds.midY)
     c.scaleBy(x: unit, y: unit)
@@ -216,7 +239,7 @@ final class PassageView: ExpoView {
     let dx: CGFloat = held ? (touchX - 0.5) * 100 : 0
     let dy: CGFloat = held ? (touchY - 0.5) * 85 : 0
     let step = CGFloat(practice)
-    let warm = scene == "lantern" || scene == "boat"
+    let warm = scene == "lantern"
     let light = warm ? gold : ice
     glow(c, 0, 0, 122, light.withAlphaComponent(0.16 + step * 0.055))
     // An elliptical trail passes behind the object and opens out on release.
@@ -337,33 +360,6 @@ final class PassageView: ExpoView {
         c.strokePath()
       }
       c.translateBy(x: 0, y: p * 86)
-    case "boat":
-      c.translateBy(x: dx + 98 * p, y: 32 - 89 * p + sin(p * 13) * 5)
-      c.scaleBy(x: 1 - 0.78 * p, y: 1 - 0.78 * p)
-      let fold: CGFloat = practice == 1 ? -0.85 : practice == 2 ? 0.6 : min(1, p * 4)
-      c.rotate(by: 0.045 * sin(p * 12) + dx * 0.001)
-      for i in 0..<14 {
-        let y = CGFloat(i) * 2.8 + 36
-        let w = CGFloat(52 - i * 3)
-        let offset = sin(CGFloat(i) * 1.7 + p * 10) * 7
-        c.setFillColor(gold.withAlphaComponent(0.27 - CGFloat(i) * 0.017).cgColor)
-        c.fill(CGRect(x: -w + offset, y: y, width: 2 * w, height: 1.4))
-      }
-      let peak = CGPoint(x: 0, y: -46 - 22 * fold)
-      let left = CGPoint(x: -94, y: -13 - 10 * fold)
-      let right = CGPoint(x: 94, y: -13 - 10 * fold)
-      let l = CGPoint(x: -55, y: 32)
-      let r = CGPoint(x: 55, y: 32)
-      polygon([l, peak, r], pearl)
-      polygon([peak, CGPoint(x: 10, y: 20), r], gold)
-      polygon(
-        [left, l, r, right, CGPoint(x: 0, y: 10)],
-        UIColor(red: 0.86, green: 0.57, blue: 0.32, alpha: 1))
-      polygon([left, l, CGPoint(x: 0, y: 10)], gold)
-      polygon([right, r, l], pearl)
-      c.translateBy(x: 0, y: 16)
-      labelColor = .black
-      labelWidth = 80
     default:
       c.translateBy(x: dx * 0.4, y: dy * 0.6 - 104 * p)
       c.scaleBy(x: 1 - p * 0.94, y: 1 - p * 0.94)
@@ -423,16 +419,155 @@ final class PassageView: ExpoView {
         .foregroundColor: labelColor, .paragraphStyle: style,
       ])
     c.restoreGState()
-    if scene == "stone" || scene == "boat" {
+    if scene == "stone" {
       for i in 0..<5 {
         let radius = 32 + CGFloat(i * 16) + 45 * p
-        let y = 70 + CGFloat(i * 6) - (scene == "boat" ? 92 * p : 0)
-        let x = scene == "boat" ? 98 * p : 0
+        let y = 70 + CGFloat(i * 6)
         let wave = UIBezierPath(
-          ovalIn: CGRect(x: x - radius, y: y, width: radius * 2, height: 8 + 15 * p))
+          ovalIn: CGRect(x: -radius, y: y, width: radius * 2, height: 8 + 15 * p))
         light.withAlphaComponent(0.62 - CGFloat(i) * 0.1).setStroke()
         wave.stroke()
       }
     }
+  }
+}
+
+private extension PassageView {
+  // The keel is the origin. Project each fold from the same hull so the inside
+  // and outside edges move past one another as the boat turns.
+  func foldedHull(_ c: CGContext, angle: CGFloat, swell: CGFloat, heel: CGFloat) {
+    let fold: CGFloat = practice == 1 ? 0.28 : practice == 2 ? 0.68 : 1
+    func point(_ x: CGFloat, _ height: CGFloat, _ depth: CGFloat) -> CGPoint {
+      let h = height * cos(heel) - depth * sin(heel)
+      let z = depth * cos(heel) + height * sin(heel)
+      let d = z * cos(angle) - x * sin(angle)
+      let perspective = 580 / (580 - d)
+      return CGPoint(x: (x * cos(angle) + z * sin(angle)) * perspective,
+                     y: (d * 0.26 - h + x * swell) * perspective)
+    }
+    func face(_ vertices: [CGPoint], _ top: Int, _ bottom: Int) {
+      func paper(_ rgb: Int) -> CGColor {
+        UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat((rgb >> 8) & 255) / 255,
+                blue: CGFloat(rgb & 255) / 255, alpha: 1).cgColor
+      }
+      let path = UIBezierPath()
+      path.move(to: vertices[0])
+      for v in vertices.dropFirst() { path.addLine(to: v) }
+      path.close()
+      let box = path.bounds
+      c.saveGState()
+      path.addClip()
+      if let shade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                colors: [paper(top), paper(bottom)] as CFArray, locations: nil) {
+        c.drawLinearGradient(shade, start: CGPoint(x: box.midX, y: box.minY),
+          end: CGPoint(x: box.midX, y: box.maxY), options: [])
+      }
+      c.restoreGState()
+      c.setStrokeColor(pearl.withAlphaComponent(0.55).cgColor)
+      path.lineWidth = 0.65
+      path.stroke()
+    }
+    let bow = point(109, 49 * fold, 0)
+    let stern = point(-109, 49 * fold, 0)
+    let far = point(0, 28, -35)
+    let near = point(0, 28, 35)
+    let peak = point(0, 86 * fold, 0)
+    let ridge = point(0, 9, 29)
+    let left = point(-62, 2, 0)
+    let right = point(62, 2, 0)
+    let keel = point(0, 4, 19)
+    face([stern, far, left], 0xeed5af, 0x765439)
+    face([far, bow, right], 0xffe4ac, 0xb77642)
+    face([left, peak, ridge], 0xfffdf4, 0xe6b577)
+    face([peak, right, ridge], 0xffe4b4, 0x98603d)
+    face([stern, near, keel, left], 0xfff9dc, 0xdba96f)
+    face([stern, left, keel], 0xf6d59c, 0xb48a69)
+    face([near, bow, right, keel], 0xfffef3, 0xead6b6)
+    face([bow, right, keel], 0xffedc9, 0xc7ad96)
+  }
+
+  func drawBoat(_ c: CGContext) {
+    let p = time * time * (3 - 2 * time)
+    let away = scene == "boat" || scene == "boat:time"
+    let dock = scene == "boat:ready"
+    let lift = scene == "boat:lighter"
+    let sink = scene == "boat:letGo"
+    let arrival = scene == "boat:home" && motion ? pow(max(0, 1 - tide / 3.8), 3) : 0
+    let distance: CGFloat = away ? p : arrival * 0.48
+    let size = min(bounds.width / 328, bounds.height / (scene == "boat" ? 200 : 166))
+    let drag = motion && touchX >= 0 && !released ? (touchX - 0.5) * 78 : 0
+    let x = drag + (away ? 99 * p : dock ? -51 * p : -88 * arrival) + 4 * sin(tide * 0.78)
+    let y = 2 * sin(1.67 * tide) - distance * 62 + (dock ? 13 * p : 0)
+    let scale = 1 - 0.77 * distance
+    c.translateBy(x: bounds.midX, y: bounds.height * 0.6)
+    c.scaleBy(x: size, y: size)
+
+    // Low, broken bands of moonlight, with a widening wake left in world space.
+    c.setLineCap(.round)
+    for i in 0..<88 {
+      let k = CGFloat(i)
+      let depth = CGFloat((i * 37) % 89) - 37
+      let phase = k * 8.31 + tide * 1.3
+      let u = 152 * sin(k * 7.43) + 3 * cos(phase)
+      let v = depth + 1.5 * sin(phase)
+      let alpha = 0.22 * (1 - abs(u) / 160) * (1 - abs(depth) / 54)
+      c.setStrokeColor(pearl.withAlphaComponent(alpha * (1 + cos(phase))).cgColor)
+      c.setLineWidth(0.65)
+      c.move(to: CGPoint(x: u, y: v))
+      c.addLine(to: CGPoint(x: u + 11 + 8 * sin(phase), y: v))
+      c.strokePath()
+    }
+    for i in 0..<4 {
+      let age = (tide * 0.28 + CGFloat(i) / 4).truncatingRemainder(dividingBy: 1)
+      let r = (51 + 105 * age) * scale
+      let ring = CGRect(x: x * (1 - age) - r, y: y * (1 - age) - r * 0.12,
+                        width: 2 * r, height: r * 0.24)
+      c.setStrokeColor(gold.withAlphaComponent(0.44 * (1 - age) * min(1, age * 9)).cgColor)
+      c.setLineWidth(0.8)
+      c.strokeEllipse(in: ring)
+    }
+    c.translateBy(x: x, y: y)
+    c.scaleBy(x: scale, y: scale)
+    let alpha: CGFloat = lift || sink ? 1 - p : 1
+    c.setFillColor(UIColor.black.withAlphaComponent(0.39 * alpha).cgColor)
+    c.fillEllipse(in: CGRect(x: -67, y: -4, width: 134, height: 10))
+    glow(c, 0, -26, 88, gold.withAlphaComponent(0.18 * alpha))
+
+    // Rasterize only paper. Never copy the inscription or drawing into the reflection.
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = min(3, max(1, size * contentScaleFactor))
+    let hull = UIGraphicsImageRenderer(size: CGSize(width: 264, height: 144), format: format).image { ctx in
+      ctx.cgContext.translateBy(x: 132, y: 109)
+      let angle = 0.38 + 0.105 * sin(tide * 0.86) + distance * 0.54 - drag * 0.004
+      foldedHull(ctx.cgContext, angle: angle, swell: 0.027 * sin(tide * 1.61),
+                 heel: 0.084 * cos(tide * 1.18))
+    }
+    c.saveGState()
+    c.scaleBy(x: 1, y: -0.65)
+    for i in 0..<28 {
+      let k = CGFloat(i)
+      let phase = k * 1.85 - tide * 2.4
+      let shift = (2 + k * 0.38) * sin(phase)
+      c.saveGState()
+      c.clip(to: CGRect(x: -142, y: -3.3 * k - 3, width: 284, height: 2.5 + 0.6 * sin(phase)))
+      hull.draw(at: CGPoint(x: shift - 132, y: -109 + 3 * cos(phase)), blendMode: .normal,
+                alpha: alpha * 0.48 * (1 - k / 28))
+      c.restoreGState()
+    }
+    c.restoreGState()
+    c.clip(to: CGRect(x: -150, y: -230, width: 300, height: 231))
+    c.translateBy(x: 0, y: sink ? 88 * p : lift ? -82 * p : 0)
+    hull.draw(at: CGPoint(x: -132, y: -109), blendMode: .normal, alpha: alpha)
+    guard scene == "boat", p < 0.5 else { return }
+    c.setAlpha(1 - 2 * p)
+    c.translateBy(x: 8, y: -16)
+    trace(CGRect(x: -35, y: -10, width: 70, height: words.isEmpty ? 18 : 9),
+          color: .darkText, width: 1.4)
+    let style = NSMutableParagraphStyle()
+    style.alignment = .center
+    style.lineBreakMode = .byTruncatingTail
+    (words as NSString).draw(in: CGRect(x: -40, y: strokes.isEmpty ? -7 : -2, width: 80, height: 15),
+      withAttributes: [.font: UIFont.italicSystemFont(ofSize: 11), .foregroundColor: UIColor.darkText,
+                       .paragraphStyle: style])
   }
 }

@@ -4,7 +4,12 @@ import { resolveRevisit } from '../../src/domain/revisit';
 import { HomeView } from '../../src/features/shell';
 import { ReturnedBoatView } from '../../src/features/returned-boat';
 
-jest.mock('../../src/ui/passage-art', () => ({ PassageArt: () => null }));
+jest.mock('../../src/ui/passage-art', () => ({
+  PassageArt: ({ scene, active }: { scene: string; active: boolean }) => {
+    const { View } = jest.requireActual('react-native');
+    return <View testID={scene} accessibilityState={{ disabled: !active }} />;
+  },
+}));
 
 const now = Date.parse('2027-03-14T13:30:00.000Z');
 const boat: Thought = {
@@ -59,6 +64,7 @@ test('ready to handle it brings the boat ashore with an editable next step', asy
   expect(screen.getByLabelText('Next step (optional)')).toHaveDisplayValue(boat.nextStep!);
   await fireEvent.changeText(screen.getByLabelText('Next step (optional)'), 'Call at noon');
   await press('Bring it ashore');
+  expect(screen.getByTestId('boat:ready')).toBeEnabled();
   expect(props.dock).toHaveBeenCalledWith('Call at noon');
   expect(screen.getByText("It's ashore in your Waiting Room.")).toBeVisible();
 });
@@ -121,7 +127,19 @@ test('Home shows a returned boat as one quiet, labelled button and nothing else'
       openBoat={openBoat}
     />,
   );
+  expect(screen.getByTestId('boat:home')).toBeEnabled();
   await press("A paper boat has come back. Open it when you're ready.");
+  await view.rerender(
+    <HomeView
+      choose={jest.fn()}
+      open={jest.fn()}
+      focused={false}
+      lake={{ returned: boat.id, held: false }}
+      openBoat={openBoat}
+    />,
+  );
+  expect(screen.getByTestId('boat:home')).toBeDisabled();
+
   expect(screen.queryByTestId('lake-light', { includeHiddenElements: true })).toBeNull();
   expect(openBoat).toHaveBeenCalledWith('boat');
   expect(screen.queryByText(boat.text)).toBeNull();
