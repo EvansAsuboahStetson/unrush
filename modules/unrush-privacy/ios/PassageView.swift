@@ -66,6 +66,20 @@ final class PassageView: ExpoView {
   private var clock: Timer?
   private var start: TimeInterval = 0
   private var isBoat: Bool { scene == "boat" || scene.hasPrefix("boat:") }
+  private var paper: UIImage?
+  var paperURI = "" {
+    didSet {
+      guard oldValue != paperURI else { return }
+      paper = nil
+      // Resolve only the bundled paper material. No remote image loading.
+      if let url = URL(string: paperURI), url.isFileURL,
+         url.lastPathComponent == "washi.png",
+         url.standardizedFileURL.path.hasPrefix(Bundle.main.bundlePath + "/") {
+        paper = UIImage(contentsOfFile: url.path)
+      }
+      setNeedsDisplay()
+    }
+  }
   private var tide: CGFloat = 0
   private var time: CGFloat = 0
   private var strokes: [[[Int]]] = []
@@ -462,6 +476,14 @@ private extension PassageView {
         c.drawLinearGradient(shade, start: CGPoint(x: box.midX, y: box.minY),
           end: CGPoint(x: box.midX, y: box.maxY), options: [])
       }
+      if let paper = self.paper {
+        // Keep fibers attached to the first edge of each projected face.
+        let edge = vertices[1]
+        c.translateBy(x: vertices[0].x, y: vertices[0].y)
+        c.rotate(by: atan2(edge.y - vertices[0].y, edge.x - vertices[0].x))
+        paper.draw(in: CGRect(x: -140, y: -140, width: 300, height: 300),
+                   blendMode: .multiply, alpha: 0.84)
+      }
       c.restoreGState()
       c.setStrokeColor(pearl.withAlphaComponent(0.55).cgColor)
       path.lineWidth = 0.65
@@ -479,11 +501,11 @@ private extension PassageView {
     face([stern, far, left], 0xeed5af, 0x765439)
     face([far, bow, right], 0xffe4ac, 0xb77642)
     face([left, peak, ridge], 0xfffdf4, 0xe6b577)
-    face([peak, right, ridge], 0xffe4b4, 0x98603d)
+    face([peak, right, ridge], 0xffc696, 0x633832)
     face([stern, near, keel, left], 0xfff9dc, 0xdba96f)
-    face([stern, left, keel], 0xf6d59c, 0xb48a69)
-    face([near, bow, right, keel], 0xfffef3, 0xead6b6)
-    face([bow, right, keel], 0xffedc9, 0xc7ad96)
+    face([stern, left, keel], 0xf5b77f, 0x854e3b)
+    face([near, bow, right, keel], 0xfffef3, 0xffcb90)
+    face([bow, right, keel], 0xffdbab, 0x946653)
   }
 
   func drawBoat(_ c: CGContext) {
@@ -502,35 +524,52 @@ private extension PassageView {
     c.translateBy(x: bounds.midX, y: bounds.height * 0.6)
     c.scaleBy(x: size, y: size)
 
-    // Low, broken bands of moonlight, with a widening wake left in world space.
+    // Glints trace travelling wave crests. Their spacing opens toward the viewer.
     c.setLineCap(.round)
-    for i in 0..<88 {
+    for i in 0..<112 {
       let k = CGFloat(i)
-      let depth = CGFloat((i * 37) % 89) - 37
-      let phase = k * 8.31 + tide * 1.3
-      let u = 152 * sin(k * 7.43) + 3 * cos(phase)
-      let v = depth + 1.5 * sin(phase)
-      let alpha = 0.22 * (1 - abs(u) / 160) * (1 - abs(depth) / 54)
-      c.setStrokeColor(pearl.withAlphaComponent(alpha * (1 + cos(phase))).cgColor)
-      c.setLineWidth(0.65)
-      c.move(to: CGPoint(x: u, y: v))
-      c.addLine(to: CGPoint(x: u + 11 + 8 * sin(phase), y: v))
+      let depth = CGFloat((i * 37) % 113) / 113
+      let phase = k * 8.31 + tide * (1.2 + depth)
+      let u = 128 * sin(k * 7.43) + 4 * cos(phase)
+      let v = 110 * depth * depth - 38 + 2 * sin(phase)
+      let sun = exp(-pow((u + 73) / 48, 2))
+      let shimmer = max(0, cos(phase))
+      let intensity = (0.16 + sun * 0.7) * shimmer * shimmer
+      guard intensity > 0.02 else { continue }
+      glow(c, u, v, 1.4 + depth * 2.1, gold.withAlphaComponent(intensity))
+      c.setStrokeColor(pearl.withAlphaComponent(intensity).cgColor)
+      c.setLineWidth(0.35 + depth * 0.65)
+      c.move(to: CGPoint(x: u - depth * 4, y: v))
+      c.addLine(to: CGPoint(x: u + depth * 5, y: v - 0.55 * sin(phase)))
       c.strokePath()
     }
-    for i in 0..<4 {
-      let age = (tide * 0.28 + CGFloat(i) / 4).truncatingRemainder(dividingBy: 1)
-      let r = (51 + 105 * age) * scale
-      let ring = CGRect(x: x * (1 - age) - r, y: y * (1 - age) - r * 0.12,
-                        width: 2 * r, height: r * 0.24)
-      c.setStrokeColor(gold.withAlphaComponent(0.44 * (1 - age) * min(1, age * 9)).cgColor)
-      c.setLineWidth(0.8)
-      c.strokeEllipse(in: ring)
+    // Short arcs break apart as the disturbance spreads away from the keel.
+    for i in 0..<3 {
+      let age = (tide * 0.33 + CGFloat(i) / 3).truncatingRemainder(dividingBy: 1)
+      let radius = (49 + 90 * age) * scale
+      for j in 0..<18 {
+        let a = CGFloat(j) * 0.349 + 0.1 * sin(tide + CGFloat(j))
+        let opacity = (1 - age) * min(1, age * 9) * (0.28 + 0.22 * cos(5 * a + tide))
+        c.setStrokeColor(gold.withAlphaComponent(opacity).cgColor)
+        c.setLineWidth(0.8)
+        for sample in 0...6 {
+          let theta = a + CGFloat(sample) * 0.04
+          let ripple = 1.4 * sin(15 * theta - tide * 2 + age * 5)
+          let u = x * (1 - age) + radius * cos(theta)
+          let v = y * (1 - age) + radius * 0.14 * sin(theta) + ripple
+          let pt = CGPoint(x: u, y: v)
+          if sample == 0 { c.move(to: pt) } else { c.addLine(to: pt) }
+        }
+        c.strokePath()
+      }
     }
     c.translateBy(x: x, y: y)
     c.scaleBy(x: scale, y: scale)
     let alpha: CGFloat = lift || sink ? 1 - p : 1
-    c.setFillColor(UIColor.black.withAlphaComponent(0.39 * alpha).cgColor)
-    c.fillEllipse(in: CGRect(x: -67, y: -4, width: 134, height: 10))
+    c.saveGState()
+    c.scaleBy(x: 1, y: 0.14)
+    glow(c, 0, 0, 91, UIColor.black.withAlphaComponent(0.92 * alpha))
+    c.restoreGState()
     glow(c, 0, -26, 88, gold.withAlphaComponent(0.18 * alpha))
 
     // Rasterize only paper. Never copy the inscription or drawing into the reflection.
@@ -546,12 +585,22 @@ private extension PassageView {
     c.scaleBy(x: 1, y: -0.65)
     for i in 0..<28 {
       let k = CGFloat(i)
-      let phase = k * 1.85 - tide * 2.4
-      let shift = (2 + k * 0.38) * sin(phase)
+      let phase = k * 0.81 - tide * 2.4 + 0.7 * sin(k * 2.3 + tide)
+      let shift = (1 + k * 0.52) * sin(phase)
       c.saveGState()
-      c.clip(to: CGRect(x: -142, y: -3.3 * k - 3, width: 284, height: 2.5 + 0.6 * sin(phase)))
+      let band = UIBezierPath()
+      for j in 0...36 {
+        let u = CGFloat(j) * 7 - 126
+        let wave = sin(u * 0.094 + phase) * min(2.4, k * 0.26)
+        let pt = CGPoint(x: u, y: -3.3 * k - 1 + wave)
+        if j == 0 { band.move(to: pt) } else { band.addLine(to: pt) }
+      }
+      c.addPath(band.cgPath)
+      c.setLineWidth(3.3 + sin(phase))
+      c.replacePathWithStrokedPath()
+      c.clip()
       hull.draw(at: CGPoint(x: shift - 132, y: -109 + 3 * cos(phase)), blendMode: .normal,
-                alpha: alpha * 0.48 * (1 - k / 28))
+                alpha: alpha * (0.51 + 0.19 * cos(phase)) * (1 - k / 28))
       c.restoreGState()
     }
     c.restoreGState()

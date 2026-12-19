@@ -36,6 +36,7 @@ public final class UnrushPrivacyModule: Module {
       Prop("worldProgress") { (view, value: Double) in view.worldProgress = value }
       Prop("worldStill") { (view, value: Bool) in view.worldStill = value }
       Prop("pulse") { (view, value: Int) in view.pulse = value }
+      Prop("paperURI") { (view, value: String) in view.paperURI = value }
       Prop("scene") { (view, value: String) in view.scene = value }
       Prop("words") { (view, value: String) in view.words = value }
       Prop("ink") { (view, value: String) in view.ink = value }

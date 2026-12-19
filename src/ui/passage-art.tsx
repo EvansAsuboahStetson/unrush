@@ -1,5 +1,5 @@
 import { requireNativeView } from 'expo';
-import type { ViewProps } from 'react-native';
+import { Image, StyleSheet, View, type ViewProps } from 'react-native';
 import type { Ink } from '../domain/ink';
 import { useReducedMotion } from './motion';
 
@@ -13,6 +13,7 @@ export type Trace = {
   };
 };
 type Props = ViewProps & {
+  paperURI: string;
   scene: string;
   ink: string;
   words: string;
@@ -53,8 +54,11 @@ export function PassageArt({
   active?: boolean;
 }) {
   const reduced = useReducedMotion();
-  return (
+  const boat = scene === 'boat' || scene.startsWith('boat:');
+  const paper = boat ? Image.resolveAssetSource(require('../../assets/washi.png')) : null;
+  const canvas = (
     <Canvas
+      paperURI={paper?.uri ?? ''}
       style={{ height, width: '100%' }}
       pointerEvents={onTrace ? 'auto' : 'none'}
       accessibilityElementsHidden
@@ -72,5 +76,22 @@ export function PassageArt({
       interactive={!!onTrace}
       onTrace={onTrace}
     />
+  );
+  // Home already has a full-bleed lake behind the returning boat.
+  if (!boat || scene === 'boat:home') return canvas;
+  return (
+    <View
+      style={{ height, width: '100%', borderRadius: Math.min(32, height / 5), overflow: 'hidden' }}
+    >
+      <Image
+        testID="boat-lake"
+        source={require('../../assets/boat-lake.png')}
+        resizeMode="cover"
+        style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+        accessible={false}
+        pointerEvents="none"
+      />
+      {canvas}
+    </View>
   );
 }
