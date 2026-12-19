@@ -59,7 +59,7 @@ export function PassageArt({
   const paper = boat ? Image.resolveAssetSource(require('../../assets/washi.png')) : null;
   const canvas = (
     <Canvas
-      liveWater={boat && scene !== 'boat:home' && active && !reduced}
+      liveWater={boat && active && !reduced}
       paperURI={paper?.uri ?? ''}
       style={{ height, width: '100%' }}
       pointerEvents={onTrace ? 'auto' : 'none'}
@@ -79,7 +79,7 @@ export function PassageArt({
       onTrace={onTrace}
     />
   );
-  // Home already has a full-bleed lake behind the returning boat.
+  // Home blends just the moving surface into its existing full-screen landscape.
   if (!boat || scene === 'boat:home') return canvas;
   return (
     <View

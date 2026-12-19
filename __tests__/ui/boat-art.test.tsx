@@ -40,8 +40,24 @@ test('only the active lake uses live water and tapping still reaches the boat', 
   expect(canvas()).toHaveProp('interactive', true);
   await view.rerender(scene(false, false));
   expect(canvas()).toHaveProp('liveWater', false);
-  await view.rerender(scene(true, false, 'boat:home'));
-  expect(canvas()).toHaveProp('liveWater', false);
   await view.rerender(scene(true, false, 'boat:open'));
   expect(canvas()).toHaveProp('liveWater', true);
+});
+
+test('the returning boat adds waves over Home without intercepting the open button', async () => {
+  const hidden = { includeHiddenElements: true };
+  const home = (active: boolean, reduced: boolean) => (
+    <ReduceMotion.Provider value={reduced}>
+      <PassageArt scene="boat:home" active={active} />
+    </ReduceMotion.Provider>
+  );
+  const view = await render(home(true, false));
+  const canvas = () => screen.getByTestId('canvas', hidden);
+  expect(canvas()).toHaveProp('liveWater', true);
+  expect(canvas()).toHaveProp('pointerEvents', 'none');
+  expect(screen.queryByTestId('boat-lake', hidden)).toBeNull();
+  await view.rerender(home(false, false));
+  expect(canvas()).toHaveProp('liveWater', false);
+  await view.rerender(home(true, true));
+  expect(canvas()).toHaveProp('liveWater', false);
 });

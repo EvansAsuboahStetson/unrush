@@ -79,7 +79,12 @@ final class PassageView: ExpoView {
       water = nil
       return
     }
-    guard water == nil, let surface = LakeSurface() else { return }
+    if let water {
+      water.layer.isOpaque = scene != "boat:home"
+      return
+    }
+    guard let surface = LakeSurface() else { return }
+    surface.layer.isOpaque = scene != "boat:home"
     water = surface
     layer.addSublayer(surface.layer)
     let paper = PaperOverlay(frame: bounds)
@@ -578,7 +583,8 @@ private extension PassageView {
 
     if let water {
       let boat = CGPoint(x: 0.5 + x * size / bounds.width, y: 0.6 + y * size / bounds.height)
-      water.render(time: tide, boat: boat, scale: scale, wake: away ? sin(.pi * p) : 0)
+      let wake = away ? sin(.pi * p) : 0.65 * sin(.pi * arrival)
+      water.render(time: tide, boat: boat, scale: scale, wake: wake)
     } else {
       // Glints trace travelling wave crests. Their spacing opens toward the viewer.
       c.setLineCap(.round)
@@ -726,7 +732,6 @@ private final class LakeSurface {
     layer.device = device
     layer.pixelFormat = .bgra8Unorm
     layer.framebufferOnly = true
-    layer.isOpaque = true
   }
 
   func disturb(_ point: CGPoint, time: CGFloat, began: Bool) {
@@ -744,7 +749,8 @@ private final class LakeSurface {
     pass.colorAttachments[0].loadAction = .dontCare
     pass.colorAttachments[0].storeAction = .store
     guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return }
-    let screen = Vector(Float(drawable.texture.width), Float(drawable.texture.height), Float(time), 0)
+    let screen = Vector(Float(drawable.texture.width), Float(drawable.texture.height), Float(time),
+                        layer.isOpaque ? 0 : 1)
     let hull = Vector(Float(boat.x), Float(boat.y), Float(scale), Float(wake))
     let inputs = [screen, hull] + Self.modes + impulses
     encoder.setRenderPipelineState(pipeline)
@@ -786,7 +792,10 @@ private final class LakeSurface {
     float aspect = data[0].x / data[0].y;
     float imageAspect = float(lake.get_width()) / lake.get_height();
     float2 crop = min(float2(aspect / imageAspect, imageAspect / aspect), float2(1));
+    bool home = data[0].w > 0;
     float2 st = 0.5 + (uv - 0.5) * crop;
+    // Keep the original Home horizon. Sample water only, even on narrow screens.
+    if (home) st.y = 0.64 + (uv.y - 0.6) * min(crop.y, 0.58);
     float depth = smoothstep(0.19, 0.43, st.y);
     if (depth == 0) return lake.sample(sampleLake, st);
 
@@ -808,7 +817,7 @@ private final class LakeSurface {
 
     // A pair of diverging stern waves follows the keel. The wake fades behind it.
     float2 v = (uv - data[1].xy) * float2(aspect, 1.75);
-    float2 heading = normalize(float2(1, -1.1));
+    float2 heading = normalize(float2(1, home ? 0.59 : -1.1));
     float aft = -dot(v, heading);
     float2 side = float2(-heading.y, heading.x);
     float across = dot(v, side);
@@ -831,6 +840,13 @@ private final class LakeSurface {
     color *= 1.0 + depth * clamp(slope.y * 0.085, -0.12, 0.12);
     color += depth * gold * spec * (0.045 + sun * (0.1 + 0.54 * flecks));
     color += depth * mix(float3(0.36, 0.85, 0.96), gold, sun) * gleam * 0.8;
+    if (home) {
+      // Premultiplied edges let the water disappear into the time-of-day sky.
+      float acrossLake = smoothstep(0.0, 0.23, min(uv.x, 1.0 - uv.x));
+      float shore = smoothstep(0.18, 0.59, uv.y) * (1.0 - smoothstep(0.71, 1.0, uv.y));
+      float alpha = 0.86 * acrossLake * shore;
+      return float4(saturate(color) * alpha, alpha);
+    }
     return float4(color, 1);
   }
   """
