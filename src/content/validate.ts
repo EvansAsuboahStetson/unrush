@@ -103,6 +103,20 @@ export function validateContent(raw: unknown, release = false): string[] {
   ) {
     errors.push('Invalid closure copy.');
   }
+  const back = object(data.return);
+  const within = (value: unknown, keys: string[]) =>
+    keys.every((key) => nonempty(object(value)[key]));
+  if (
+    !refs(back.evidenceIds) ||
+    !within(back, ['title', 'arrival', 'question', 'keepNotice']) ||
+    !within(back.choices, ['ready', 'time', 'lighter', 'letGo']) ||
+    !within(back.ready, ['prompt', 'action']) ||
+    !within(back.time, ['prompt', 'action']) ||
+    !within(back.letGo, ['prompt', 'confirm', 'keep']) ||
+    !within(back.results, ['ready', 'time', 'lighter', 'letGo']) ||
+    !String(object(back.results).time).includes('{time}')
+  )
+    errors.push('Invalid return copy.');
   if (
     !Array.isArray(data.durationsSeconds) ||
     JSON.stringify(data.durationsSeconds) !== '[60,180,300,null]'

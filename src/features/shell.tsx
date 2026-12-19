@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import type { Experience } from '../../contracts/domain';
+import type { Experience, Lake } from '../../contracts/domain';
 import { Moon } from '../ui/dream';
 import { wellness } from '../ui/copy';
 import { ExperienceCard } from '../ui/experience-card';
+import { LakeBoat } from '../ui/lake';
 import { Button, Copy, Screen } from '../ui/primitives';
 
 export function WelcomeView({
@@ -34,7 +35,8 @@ export function WelcomeView({
       <Moon />
       <Copy>{wellness}</Copy>
       <Copy>
-        Saved thoughts and settings stay encrypted on this device. There is no account or sync.
+        Saved thoughts and settings stay encrypted on this iPhone. There is no account, sync or
+        backup, so they will not move to a new phone.
       </Copy>
       {ephemeral && (
         <Copy>
@@ -71,11 +73,15 @@ export function HomeView({
   open,
   ephemeral = false,
   focused = true,
+  lake,
+  openBoat,
 }: {
   choose: (value: Experience) => void;
   open: (value: Destination) => void;
   ephemeral?: boolean;
   focused?: boolean;
+  lake?: Lake | null;
+  openBoat?: (id: string) => void;
 }) {
   const { width, fontScale } = useWindowDimensions();
   const columns = width >= 360 && fontScale <= 1.3;
@@ -89,6 +95,7 @@ export function HomeView({
     >
       {ephemeral && <Copy>Not saved. Local storage is currently unavailable.</Copy>}
       <Moon />
+      <LakeBoat lake={lake} open={openBoat} focused={focused} />
 
       <View style={styles.grid}>
         {(['waiting', 'perspective', 'slow', 'enough'] as const).map((experience) => (

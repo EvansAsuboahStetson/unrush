@@ -296,6 +296,8 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
           <ThoughtEditor
             now={now}
             draft={{ text, drawing: ink.length ? JSON.stringify(ink) : null }}
+            defaultChoice="tomorrow"
+            notice={getContent().return.keepNotice}
             canSave={canSave}
             allowText={allowText}
             save={async (input, at) => {

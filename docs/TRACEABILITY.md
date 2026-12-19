@@ -67,3 +67,12 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 | R19 | check:store, EAS production hook, policy and listing drafts | Draft intentionally blocked | Expert review, final support and operator details |
 | R14, R16, R19 | ADR 0007, website static preview, solo screenshots and release drafts | website/check.mjs, local Chrome network and responsive checks | Physical Safari, VoiceOver, operator and support details, final privacy review, free host and owner approval |
 | R02, R08, R09, R16 | ADR 0008, Home direct choices, Finish drift and Exit, release scene endings, website headline | shell, enough-finish, passage and sky tests, solo-store simulator flow and website/check.mjs | Physical VoiceOver, motion and owner review |
+
+## The Return
+
+| Requirement | Implementation | Verification | Still open |
+| --- | --- | --- | --- |
+| R05, R05a, R16 · Voluntary return of kept paper boats | `contracts/domain.ts` (`origin`, `Lake`), `migrations.ts` schema 3, `repository.ts` `lake`, `waiting-room.ts` (`dockBoat`, `sailAgain`, `lightenBoat`), `returned-boat.tsx`, `lake.tsx`, `app/boat/[id].tsx`, `app/home.tsx`, [ADR 0010](adr/0010-the-return.md) | `return.test.ts`, `ui/return.test.tsx`, `passage.test.tsx`, repository lake and schema 2 → 3 tests; route eligibility and reschedule/resume covered in `ui/boat-route.test.tsx`. 27 focused tests also pass in UTC, Pacific/Auckland and Asia/Kolkata. Solo simulator `.maestro/return.yaml` and encrypted header checks passed | Due-time visual review, physical VoiceOver, Reduce Motion, largest text, app-switcher cover over an unfolded boat |
+| R09, R11 · Session-only ratings | `finish.tsx`, schema 3 preserves legacy pairs without new writes (ADR 0011), `session.ts` removed | `enough-finish.test.tsx`, schema 2 → 3 repository test | Upgrade on a device holding schema 2 data |
+| R12, R19 · Device-only disclosure and copy | Welcome, Settings, Privacy screen, `privacy-draft.md`, `return` block in content draft 7 | `content.test.ts`, structural validation | Expert content review |
+

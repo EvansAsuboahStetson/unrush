@@ -2,7 +2,6 @@ import { DayClose } from '../../src/features/day-close';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThoughtEditor } from '../../src/features/thought-editor';
 import { FinishView } from '../../src/features/finish';
-import { completeSession } from '../../src/application/session';
 
 test('T08: an explicit tomorrow save uses the next local 09:00', async () => {
   const at = Date.parse('2027-03-13T23:59:45-05:00');
@@ -16,51 +15,25 @@ test('T08: an explicit tomorrow save uses the next local 09:00', async () => {
   );
 });
 test('T09: completion without pre-rating offers no post-rating', async () => {
-  const home = jest.fn(),
-    save = jest.fn();
-  await render(<FinishView before={null} home={home} save={save} canSave />);
+  const home = jest.fn();
+  await render(<FinishView before={null} home={home} />);
   expect(screen.queryByText('Return home')).toBeNull();
   expect(screen.getByText("You're free to put your phone down.")).toBeVisible();
   expect(home).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Exit' }));
   expect(home).toHaveBeenCalledTimes(1);
-  expect(save).not.toHaveBeenCalled();
   expect(screen.getByRole('header', { name: 'A moment for yourself.' })).toBeVisible();
   expect(screen.queryByText('How rushed do you feel right now?')).toBeNull();
 });
-test('T09: both integers and explicit consent are required, including zero', async () => {
-  const saveRatingPair = jest.fn();
-  const deps = { repository: { saveRatingPair }, clock: { nowMs: () => 0 } };
-  const before = {
-    id: 'fixture',
-    mood: 'unsure',
-    experience: 'slow',
-    before: 0,
-    startedAt: '1970-01-01T00:00:00.000Z',
-  } as const;
-  expect(await completeSession(before, 10, false, deps)).toBe('skipped');
-  expect(await completeSession(before, undefined, true, deps)).toBe('skipped');
-  expect(await completeSession({ ...before, before: null }, 10, true, deps)).toBe('skipped');
-  expect(saveRatingPair).not.toHaveBeenCalled();
-  expect(await completeSession(before, 10, true, deps)).toBe('saved');
-  expect(saveRatingPair).toHaveBeenCalledWith({
-    id: 'fixture',
-    experience: 'slow',
-    before: 0,
-    after: 10,
-    contentVersion: '1.0.0-draft.5',
-    createdAt: '1970-01-01T00:00:00.000Z',
-  });
-});
 
-test('all finishes can exit without saving an optional rating', async () => {
-  const home = jest.fn(),
-    save = jest.fn();
-  await render(<FinishView before={0} home={home} save={save} canSave />);
+test('T09: an optional after-rating stays in the moment and offers no save', async () => {
+  const home = jest.fn();
+  await render(<FinishView before={0} home={home} />);
   await fireEvent.press(screen.getByText('5'));
+  expect(screen.getByText("Ratings stay in this moment. Unrush doesn't save them.")).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Save privately' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Exit' }));
   expect(home).toHaveBeenCalledTimes(1);
-  expect(save).not.toHaveBeenCalled();
 });
 
 test('T08: closing the day is available before opening the optional editor', async () => {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.5",
+  "contentVersion": "1.0.0-draft.7",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "recommendationReasons": {
@@ -348,6 +348,41 @@
     "prompt": "Is there one unfinished thing you would like to make a plan for tomorrow? You can also leave this blank.",
     "closing": "You can stop here, even if things are unfinished.",
     "safety": "If something needs your attention now, you can leave this exercise.",
+    "evidenceIds": [
+      "E01",
+      "E04"
+    ]
+  },
+  "return": {
+    "title": "A paper boat came back",
+    "arrival": "A paper boat has come back. Open it when you're ready.",
+    "question": "What would you like to do with this now?",
+    "keepNotice": "A dated boat floats back to the lake after that time, when you next open Unrush. No reminder is sent.",
+    "choices": {
+      "ready": "I'm ready to handle it",
+      "time": "I need more time",
+      "lighter": "It doesn't feel as heavy anymore",
+      "letGo": "Let it go"
+    },
+    "ready": {
+      "prompt": "You can add one small next step, or leave it blank.",
+      "action": "Bring it ashore"
+    },
+    "time": {
+      "prompt": "When would you like it to float back?",
+      "action": "Sail back out"
+    },
+    "letGo": {
+      "prompt": "Let this boat go? It will be deleted from this iPhone.",
+      "confirm": "Let it go",
+      "keep": "Keep it"
+    },
+    "results": {
+      "ready": "It's ashore in your Waiting Room.",
+      "time": "Back on the lake until {time}.",
+      "lighter": "Lighter now. It's kept under Handled.",
+      "letGo": "Let go. It's no longer on this iPhone."
+    },
     "evidenceIds": [
       "E01",
       "E04"

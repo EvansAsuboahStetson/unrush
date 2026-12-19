@@ -58,6 +58,30 @@ A boat can always sail without saving. To keep words or a drawing, choose **Keep
 
 The artwork uses UIKit and Core Graphics in the local Expo module. After updating this native module, run `(cd ios && pod install --no-repo-update)` and rebuild the app. A JavaScript refresh alone cannot register the new view.
 
+## The Return
+
+A kept paper boat can come back. Keeping a boat preselects Tomorrow, though any time or No date can be chosen. After that time, the next time you open Unrush a small paper boat floats on the Home lake. There is no notification, badge, count or overdue label, and Home never shows the boat's words or drawing. While dated boats are still out, only a faint light shows. Tap the boat, or leave it alone.
+
+Opening it unfolds the original thought and asks “What would you like to do with this now?”:
+
+- **I'm ready to handle it** brings it ashore into My waiting room, without a date and with an optional next step.
+- **I need more time** sails it back out to Later today, Tomorrow or a picked time.
+- **It doesn't feel as heavy anymore** keeps it under Handled.
+- **Let it go** deletes it only after a separate confirmation.
+
+One boat appears at a time. Reduce Motion skips the voyage animation. Ratings are no longer saved; earlier encrypted pairs remain until Delete all local data. Home reads only a boat ID and a flag for future boats. See [ADR 0011](docs/adr/0011-return-eligibility.md).
+
+The revised build passed lint, formatting, strict typecheck, draft 7 content validation, 104 Jest tests across 22 suites, website checks, the Xcode Release simulator build and solo binary inspection. The following focused tests cover returning boats, backgrounding after rescheduling, migration and deletion. Run these from the repository root with Node 24.24.0.
+
+```sh
+for zone in UTC Pacific/Auckland Asia/Kolkata; do
+  TZ="$zone" node_modules/.bin/jest --ci --runInBand --runTestsByPath __tests__/domain/return.test.ts __tests__/ui/return.test.tsx __tests__/ui/boat-route.test.tsx __tests__/repository/repository.test.ts
+done
+maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/return.yaml
+```
+
+Use an isolated simulator with the solo app and synthetic data. The iOS export, simulator encrypted-header check and Maestro flow passed on the solo build. The flow verifies Tomorrow selection, saving, relaunch without disclosure, and confirmed deletion before the return time. The due-time path, VoiceOver, motion settings, large text and app-switcher privacy still need physical review.
+
 ## Optional sound and guided practice
 
 Tap the speaker on Home, Notice the moment or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Settings → Sound and touch also offers independent gentle haptics. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory. After opt-in, music and drawing tones use media playback even in Silent Mode. Adjust media volume with the iPhone buttons and check the selected output in Control Center if audio is going to headphones. The speaker control indicates startup until the native playback clock advances. A zero-volume message clears when the volume comes back up.
@@ -170,7 +194,7 @@ The 100-question surreal revision (content `1.0.0-draft.2`) passed all 34 host t
 ```text
 app/                     Expo Router routes and onboarding guard
 assets/                  Offline app icons for each iOS identity
-src/application/         Thought and optional rating use cases
+src/application/         Thought and return use cases
 src/domain/              Validation, calendar, recommendation and timer
 src/features/            Native screen flows and shared thought editor
 src/providers/           Settings, foreground lifecycle and volatile session

@@ -1,7 +1,7 @@
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import type { Thought, ThoughtInput, ThoughtStatus } from '../../contracts/domain';
+import type { Thought, ThoughtInput, ThoughtOrigin, ThoughtStatus } from '../../contracts/domain';
 import {
   createThought,
   deleteThought,
@@ -41,9 +41,9 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
   const id = useRef<string | null>(null);
   const permitLeave = useLeaveGuard(dirty, () => setDirty(false));
   const content = getContent();
-  async function save(input: ThoughtInput, at: number) {
+  async function save(input: ThoughtInput, at: number, origin: ThoughtOrigin = 'note') {
     id.current ??= app.deps.ids.next();
-    await createThought(input, app.deps, { id: id.current, at });
+    await createThought(input, app.deps, { id: id.current, at }, origin);
     setDirty(false);
     setSaved(true);
   }
@@ -73,7 +73,7 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
         allowText={app.privateUI}
         canSave={app.canSave}
         now={app.deps.clock.nowMs}
-        save={save}
+        save={(input, at) => save(input, at, 'boat')}
         exit={exit}
         help={openHelp}
       />

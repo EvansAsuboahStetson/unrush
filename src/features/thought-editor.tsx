@@ -29,6 +29,8 @@ export function ThoughtEditor({
   initial,
   draft,
   tomorrow = false,
+  defaultChoice = 'none',
+  notice,
   now,
   save,
   cancel,
@@ -40,6 +42,8 @@ export function ThoughtEditor({
   initial?: Thought;
   draft?: ThoughtInput;
   tomorrow?: boolean;
+  defaultChoice?: RevisitChoice;
+  notice?: string;
   now: () => number;
   save: (input: ThoughtInput, at: number) => Promise<void>;
   cancel: () => void;
@@ -51,7 +55,7 @@ export function ThoughtEditor({
   const [text, setText] = useState(initial?.text ?? draft?.text ?? '');
   const [next, setNext] = useState(initial?.nextStep ?? '');
   const [choice, setChoice] = useState<RevisitChoice>(
-    initial?.revisitAt ? 'custom' : tomorrow ? 'tomorrow' : 'none',
+    initial?.revisitAt ? 'custom' : tomorrow ? 'tomorrow' : defaultChoice,
   );
   const [custom, setCustom] = useState(() => new Date(initial?.revisitAt ?? now() + 3600000));
   const [keepDate, setKeepDate] = useState(Boolean(initial?.revisitAt));
@@ -160,6 +164,7 @@ export function ThoughtEditor({
         </>
       )}
       {error.length > 0 && <InlineError message={error} />}
+      {notice && <Copy muted>{notice}</Copy>}
       <Copy muted>
         {canSave ? storageNotice : 'Local storage is unavailable. Your thought will not be saved.'}
       </Copy>
