@@ -60,6 +60,9 @@ test('ready to handle it brings the boat ashore: open, undated, with an optional
   expect(rows.get('boat-1')).toEqual(docked);
   await expect(dockBoat('boat-1', '', deps)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   rows.set('boat-1', { ...docked, revisitAt: iso(start) });
+  await dockBoat('boat-1', '', deps);
+  expect(rows.get('boat-1')?.nextStep).toBeNull();
+  rows.set('boat-1', { ...docked, revisitAt: iso(start) });
   await expect(dockBoat('boat-1', 'x'.repeat(301), deps)).rejects.toMatchObject({
     code: 'VALIDATION',
   });

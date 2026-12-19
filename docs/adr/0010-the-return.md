@@ -1,5 +1,7 @@
 # 0010 · The Return
 
+[ADR 0011](0011-return-eligibility.md) supersedes the rating deletion, prompt and return eligibility decisions below.
+
 The owner chose The Return as Unrush's signature feature on December 19, 2026: let people put something down and trust that they can find it again when they're ready. The app remembers what you gave it permission to hold. It never demands your attention.
 
 Only paper boats return. Schema 3 adds `thoughts.origin` (`note` or `boat`), set when the paper boat's explicit save runs and never changed by later edits. Existing rows become notes. Keeping a boat preselects Tomorrow, and every date choice, including No date, remains available. Undated and handled boats stay in My waiting room and never appear on the lake.

@@ -71,7 +71,16 @@ Opening it unfolds the original thought and asks “What would you like to do wi
 
 One boat appears at a time. Reduce Motion skips the voyage animation. Ratings are no longer saved; earlier encrypted pairs remain until Delete all local data. Home reads only a boat ID and a flag for future boats. See [ADR 0011](docs/adr/0011-return-eligibility.md).
 
-The December 19 host run passed lint, format, strict typecheck, content validation (draft 6), 97 Jest tests in 21 suites, `expo-doctor` and `expo export --platform ios` on Linux with Node 24.24.0. The Return has not been run on a simulator or device yet. `.maestro/return.yaml` is untested, and the returned-boat path needs a simulator clock or device set past a boat's time.
+The revised build passed lint, formatting, strict typecheck, draft 7 content validation, 104 Jest tests across 22 suites, website checks, the Xcode Release simulator build and solo binary inspection. The following focused tests cover returning boats, backgrounding after rescheduling, migration and deletion. Run these from the repository root with Node 24.24.0.
+
+```sh
+for zone in UTC Pacific/Auckland Asia/Kolkata; do
+  TZ="$zone" node_modules/.bin/jest --ci --runInBand --runTestsByPath __tests__/domain/return.test.ts __tests__/ui/return.test.tsx __tests__/ui/boat-route.test.tsx __tests__/repository/repository.test.ts
+done
+maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/return.yaml
+```
+
+Use an isolated simulator with the solo app and synthetic data. The iOS export, simulator encrypted-header check and Maestro flow passed on the solo build. The flow verifies Tomorrow selection, saving, relaunch without disclosure, and confirmed deletion before the return time. The due-time path, VoiceOver, motion settings, large text and app-switcher privacy still need physical review.
 
 ## Optional sound and guided practice
 

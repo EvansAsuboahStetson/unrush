@@ -222,6 +222,9 @@ test('The Return: schema two keeps thoughts as notes and preserves previously sa
   const { file, boundary } = harness();
   const repo = createEncryptedRepository(boundary);
   await repo.init();
+  const ratingTable = () =>
+    file.prepare("SELECT name FROM sqlite_schema WHERE name='rating_pairs'").get();
+  expect(ratingTable()).toBeUndefined();
   await repo.insertThought({ ...fixture, drawing: '[[[1,2]]]' });
   await repo.suspend();
   file.exec(`DROP INDEX thoughts_return; ALTER TABLE thoughts DROP COLUMN origin;
@@ -234,6 +237,9 @@ test('The Return: schema two keeps thoughts as notes and preserves previously sa
   ).toEqual({ before_rating: 3 });
   expect(file.prepare('PRAGMA user_version').get()?.user_version).toBe(3);
   expect(() => file.exec("UPDATE thoughts SET origin='raft'")).toThrow();
+  await repo.wipeAll();
+  await repo.init();
+  expect(ratingTable()).toBeUndefined();
 });
 
 test('The Return: the lake shows the earliest returned boat and only whether others are out', async () => {

@@ -1,8 +1,11 @@
-appId: com.unrush.app.dev
+appId: com.unrush.app
 ---
 # The Return: a kept boat defaults to tomorrow, and Home never shows its words before it returns.
 # The returned path needs a due boat: set the simulator clock past the boat's time, or test on a device.
 - launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|I need a moment"
+    timeout: 30000
 - runFlow:
     when:
       visible: I am 18 or older
@@ -14,8 +17,19 @@ appId: com.unrush.app.dev
 - tapOn:
     id: passage-text
 - inputText: Synthetic return marker
+- runFlow:
+    when:
+      visible: Done typing
+    commands:
+      - tapOn: Done typing
+- scrollUntilVisible:
+    element: Paper boat
 - tapOn: Paper boat
+- scrollUntilVisible:
+    element: Keep in Waiting Room
 - tapOn: Keep in Waiting Room
+- scrollUntilVisible:
+    element: Tomorrow
 - assertVisible:
     text: Tomorrow
     selected: true
@@ -31,9 +45,20 @@ appId: com.unrush.app.dev
 - assertVisible: What would help right now?
 - assertNotVisible: Synthetic return marker
 - assertNotVisible: "A paper boat has come back. Open it when you're ready."
+- scrollUntilVisible:
+    element: My waiting room
 - tapOn: My waiting room
 - tapOn: Synthetic return marker
-- scrollUntilVisible:
-    element: Delete thought
+- assertVisible: Revisit a thought
+# Swipe along the outer margin so the date picker cannot intercept the gesture.
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: 96%, 84%
+          end: 96%, 23%
+          duration: 500
 - tapOn: Delete thought
 - tapOn: Confirm deletion
+- assertVisible: My waiting room
+- assertNotVisible: Synthetic return marker

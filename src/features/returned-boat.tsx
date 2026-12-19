@@ -270,7 +270,7 @@ export function ReturnedBoatView({
 
 export function ReturnedBoat({ id }: { id: string }) {
   const app = useApp();
-  return <Loaded key={`${id}:${app.backgrounds}`} id={id} />;
+  return <Loaded key={`${id}:${app.backgrounds}:${app.canSave}`} id={id} />;
 }
 function Loaded({ id }: { id: string }) {
   const app = useApp();
@@ -278,10 +278,7 @@ function Loaded({ id }: { id: string }) {
   const [boat, setBoat] = useState<Thought | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!app.canSave) {
-      setBoat(null);
-      return;
-    }
+    if (!app.canSave) return;
     let live = true;
     readReturnedBoat(id, app.deps)
       .then((thought) => {

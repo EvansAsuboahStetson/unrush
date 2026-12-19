@@ -3,16 +3,14 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import type { Lake } from '../../contracts/domain';
 import { getContent } from '../content/registry';
 import { useReducedMotion } from './motion';
+import { PassageArt } from './passage-art';
 
-const paper = '#F6EBD7';
-const fold = '#D9C6A5';
-
+// Use the release scene's folded paper and lake reflection, without the inscription.
 export function PaperBoat({ size = 1 }: { size?: number }) {
+  const height = 62 * size;
   return (
-    <View style={[styles.boat, { transform: [{ scale: size }] }]}>
-      <View style={styles.sail} />
-      <View style={styles.hull} />
-      <View style={styles.reflection} />
+    <View style={{ width: height * 1.24 }}>
+      <PassageArt scene="boat" height={height} />
     </View>
   );
 }
@@ -62,6 +60,7 @@ export function LakeBoat({
   if (!returned)
     return (
       <View
+        testID="lake-light"
         pointerEvents="none"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -97,32 +96,4 @@ const styles = StyleSheet.create({
   target: { minWidth: 56, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.7 },
   light: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#FBE7C4', margin: 19 },
-  boat: { alignItems: 'center' },
-  sail: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 9,
-    borderRightWidth: 9,
-    borderBottomWidth: 15,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: paper,
-  },
-  hull: {
-    width: 22,
-    height: 0,
-    borderTopWidth: 9,
-    borderLeftWidth: 9,
-    borderRightWidth: 9,
-    borderTopColor: fold,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-  },
-  reflection: {
-    width: 34,
-    height: 2,
-    marginTop: 3,
-    borderRadius: 1,
-    backgroundColor: '#FBE7C433',
-  },
 });

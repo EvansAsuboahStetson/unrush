@@ -112,6 +112,7 @@ test('Home shows a returned boat as one quiet, labelled button and nothing else'
       name: "A paper boat has come back. Open it when you're ready.",
     }),
   ).toBeNull();
+  expect(screen.getByTestId('lake-light', { includeHiddenElements: true })).toBeOnTheScreen();
   await view.rerender(
     <HomeView
       choose={jest.fn()}
@@ -121,6 +122,7 @@ test('Home shows a returned boat as one quiet, labelled button and nothing else'
     />,
   );
   await press("A paper boat has come back. Open it when you're ready.");
+  expect(screen.queryByTestId('lake-light', { includeHiddenElements: true })).toBeNull();
   expect(openBoat).toHaveBeenCalledWith('boat');
   expect(screen.queryByText(boat.text)).toBeNull();
   expect(screen.queryByText(/\d+ (boats?|thoughts?)/)).toBeNull();
