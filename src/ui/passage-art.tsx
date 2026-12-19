@@ -13,6 +13,7 @@ export type Trace = {
   };
 };
 type Props = ViewProps & {
+  liveWater: boolean;
   paperURI: string;
   scene: string;
   ink: string;
@@ -58,6 +59,7 @@ export function PassageArt({
   const paper = boat ? Image.resolveAssetSource(require('../../assets/washi.png')) : null;
   const canvas = (
     <Canvas
+      liveWater={boat && scene !== 'boat:home' && active && !reduced}
       paperURI={paper?.uri ?? ''}
       style={{ height, width: '100%' }}
       pointerEvents={onTrace ? 'auto' : 'none'}
