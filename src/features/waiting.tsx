@@ -1,7 +1,7 @@
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import type { Thought, ThoughtInput, ThoughtStatus } from '../../contracts/domain';
+import type { Thought, ThoughtInput, ThoughtOrigin, ThoughtStatus } from '../../contracts/domain';
 import {
   createThought,
   deleteThought,
@@ -15,7 +15,11 @@ import { isDue } from '../domain/revisit';
 import { useApp } from '../providers/AppProvider';
 import { unsaved } from '../ui/copy';
 import { Busy, Button, Copy, InlineError, MomentPanel, Screen, Section } from '../ui/primitives';
-import { finishExercise, goBack, openHelp, useLeaveGuard } from '../ui/route';
+import { finishExercise, goBack, openHelp, useLeaveGuard, returnHome } from '../ui/route';
+import { DayClose } from './day-close';
+import { Passage } from './passage';
+import { PassageArt } from '../ui/passage-art';
+import { decodeInk } from '../domain/ink';
 import { ThoughtEditor, localDateTime } from './thought-editor';
 
 export function WaitingExercise({
@@ -32,16 +36,48 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
   const app = useApp();
   const focused = useIsFocused();
   const [dirty, setDirty] = useState(false);
+  const [planning, plan] = useState(false);
   const [saved, setSaved] = useState(false);
   const id = useRef<string | null>(null);
   const permitLeave = useLeaveGuard(dirty, () => setDirty(false));
   const content = getContent();
-  async function save(input: ThoughtInput, at: number) {
+  async function save(input: ThoughtInput, at: number, origin: ThoughtOrigin = 'note') {
     id.current ??= app.deps.ids.next();
-    await createThought(input, app.deps, { id: id.current, at });
+    await createThought(input, app.deps, { id: id.current, at }, origin);
     setDirty(false);
     setSaved(true);
   }
+  function exit() {
+    app.endSession();
+    returnHome();
+  }
+  if (tomorrow && !planning)
+    return (
+      <DayClose
+        focus={focused}
+        exit={exit}
+        finish={finishExercise}
+        edit={app.canSave && app.privateUI ? () => plan(true) : undefined}
+        help={openHelp}
+      />
+    );
+  function cancel() {
+    if (tomorrow && !dirty && !saved) plan(false);
+    else goBack();
+  }
+  if (!tomorrow && !direct)
+    return (
+      <Passage
+        active={app.active}
+        focus={focused}
+        allowText={app.privateUI}
+        canSave={app.canSave}
+        now={app.deps.clock.nowMs}
+        save={(input, at) => save(input, at, 'boat')}
+        exit={exit}
+        help={openHelp}
+      />
+    );
   const title = tomorrow
     ? 'What can wait until tomorrow?'
     : 'You can give this thought a time of its own.';
@@ -49,7 +85,8 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
     <Screen
       title={saved ? 'Set down for now.' : title}
       focus={focused}
-      back={goBack}
+      back={cancel}
+      exit={tomorrow ? returnHome : undefined}
       help={openHelp}
     >
       {saved ? (
@@ -68,15 +105,12 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
           <ThoughtEditor
             now={app.deps.clock.nowMs}
             save={save}
-            cancel={goBack}
+            cancel={cancel}
             tomorrow={tomorrow}
             canSave={app.canSave}
             allowText={app.privateUI}
             onDirty={setDirty}
           />
-          {!direct && (
-            <Button label={tomorrow ? 'Close my day' : 'Skip'} onPress={finishExercise} />
-          )}
         </>
       )}
     </Screen>
@@ -250,6 +284,7 @@ function Detail({ id }: { id: string }) {
         <Copy>Local storage is unavailable. This thought is hidden.</Copy>
       ) : item ? (
         <>
+          {item.drawing && <PassageArt scene="ink" ink={decodeInk(item.drawing)} height={180} />}
           {item.revisitAt && <Copy muted>{localDateTime(new Date(item.revisitAt))}</Copy>}
           <ThoughtEditor
             initial={item}

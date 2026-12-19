@@ -31,3 +31,48 @@ Host tests exercise deterministic behavior, native SQL statements against an in-
 |---|---|---|---|
 | R02, R07, R13, R16 · Shared local sky and timed moon | `app/_layout.tsx`, `src/domain/sky.ts`, `src/ui/dream.tsx`, `src/features/slow.tsx` | `sky.test.ts` checks local boundaries, pause, resume, completion and untimed. `sky.test.tsx` checks refresh and static motion. | Physical-device interaction and contrast review |
 | R10, R12, R13, R16 · Optional offline weather | `src/ui/atmosphere.tsx`, `src/features/settings.tsx` | `sky.test.tsx` checks selection, restart, focus, foreground and reduced motion. `.maestro/sky.yaml` exercises both effects and Clear. | On-device accessibility and network capture |
+
+## Set something down
+
+| Requirement | Implementation | Verification | Remaining gate |
+|---|---|---|---|
+| R04, R05, R11 · Explicit boat storage | `passage.tsx`, `thought-editor.tsx`, `ink.ts`, encrypted schema 2 and [ADR 0004](adr/0004-set-something-down.md) | `ink.test.ts`, `repository.test.ts`, `passage.test.tsx`, `.maestro/boat.yaml` cover validation, migration, explicit confirmation, retry, reopening and deletion | Physical-device backup and lock behavior |
+| R09, R13, R18 · Temporary expression and accessible release | `waiting.tsx`, `passage.tsx`, `PassageView.swift` | `passage.test.tsx`, `.maestro/passages.yaml`, `.maestro/passage-privacy.yaml`, `.maestro/passages-reduced-motion.yaml` | Physical touch, VoiceOver and app switcher review |
+| R19 · Bundled scene copy | `experiences.en.json`, `validate.ts` | Draft 3 structural validation | Expert content review |
+
+## Optional music and practice
+
+| Requirement | Implementation | Verification | Remaining gate |
+|---|---|---|---|
+| R04, R13, R19 · Optional object exercises | `passage.tsx`, `PassageView.swift`, bundled draft 4 | `passage.test.tsx` and `content.test.ts` check the five question sets, skip and direct completion | Content and VoiceOver review |
+| R10, R12, R13, R16, R18 · Offline, opt-in sound and touch | `music.tsx`, `music.ts`, `Score.swift`, `Soundscape.swift`, [ADR 0005](adr/0005-optional-music.md) | Music domain and UI tests, `verify-score.swift`, `.maestro/soundscape.yaml` | Physical listening, haptic, interruptions and route-change checks |
+
+R10, R12, R13 · Playback follow-up. The native session checks player startup and media volume. `music.test.tsx` covers pending startup, zero volume, rejection and retry. The soundscape simulator flow checks the speaker state after native confirmation and background reset. Physical listening remains a separate check.
+
+## Notice the moment
+
+| Requirement | Implementation | Verification | Remaining review |
+| --- | --- | --- | --- |
+| R07, R13, R16 | `slow.tsx`, `worlds.ts`, `MomentWorld.swift`, `PassageView.swift` | `worlds.test.ts`, `slow.test.tsx`, Maestro worlds, worlds-touch and worlds-reduced-motion | Physical gestures, VoiceOver, largest text and lock/return |
+| R10, R12, R18 | Opt-in `music.tsx`, local `Score.swift` and `Soundscape.swift` | `music.test.tsx`, `verify-score.swift` | Listen on device, check interruptions and routing |
+| R19 | Bundled invitations and reflection prompts, draft 5 | Structural validation and release rejection | Expert review |
+
+## Unrush 1.0 solo candidate
+
+| Requirement | Implementation | Verification | Still open |
+| --- | --- | --- | --- |
+| R02, R03 | Home direct cards, one-tap CheckInView, optional alternatives and pre-rating | shell and check-in-perspective tests, solo-store flow | Physical accessibility |
+| R08, R09 | DayClose, optional tomorrow editor, FinishView with Exit | enough-finish tests, solo-store flow | Large text and hardware |
+| R14, R16 | Production CI export, solo-boundary, inspect-solo, no pilot import | config and solo-release tests, app inspection | Signed device traffic and isolation |
+| R19 | check:store, EAS production hook, policy and listing drafts | Draft intentionally blocked | Expert review, final support and operator details |
+| R14, R16, R19 | ADR 0007, website static preview, solo screenshots and release drafts | website/check.mjs, local Chrome network and responsive checks | Physical Safari, VoiceOver, operator and support details, final privacy review, free host and owner approval |
+| R02, R08, R09, R16 | ADR 0008, Home direct choices, Finish drift and Exit, release scene endings, website headline | shell, enough-finish, passage and sky tests, solo-store simulator flow and website/check.mjs | Physical VoiceOver, motion and owner review |
+
+## The Return
+
+| Requirement | Implementation | Verification | Still open |
+| --- | --- | --- | --- |
+| R05, R05a, R16 · Voluntary return of kept paper boats | `contracts/domain.ts` (`origin`, `Lake`), `migrations.ts` schema 3, `repository.ts` `lake`, `waiting-room.ts` (`dockBoat`, `sailAgain`, `lightenBoat`), `returned-boat.tsx`, `lake.tsx`, `app/boat/[id].tsx`, `app/home.tsx`, [ADR 0010](adr/0010-the-return.md) | `return.test.ts`, `ui/return.test.tsx`, `passage.test.tsx`, repository lake and schema 2 → 3 tests; route eligibility and reschedule/resume covered in `ui/boat-route.test.tsx`. 27 focused tests also pass in UTC, Pacific/Auckland and Asia/Kolkata. Solo simulator `.maestro/return.yaml` and encrypted header checks passed | Due-time visual review, physical VoiceOver, Reduce Motion, largest text, app-switcher cover over an unfolded boat |
+| R09, R11 · Session-only ratings | `finish.tsx`, schema 3 preserves legacy pairs without new writes (ADR 0011), `session.ts` removed | `enough-finish.test.tsx`, schema 2 → 3 repository test | Upgrade on a device holding schema 2 data |
+| R12, R19 · Device-only disclosure and copy | Welcome, Settings, Privacy screen, `privacy-draft.md`, `return` block in content draft 7 | `content.test.ts`, structural validation | Expert content review |
+

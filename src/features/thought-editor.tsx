@@ -27,7 +27,10 @@ const offsetLabel = (date: Date) =>
 
 export function ThoughtEditor({
   initial,
+  draft,
   tomorrow = false,
+  defaultChoice = 'none',
+  notice,
   now,
   save,
   cancel,
@@ -37,7 +40,10 @@ export function ThoughtEditor({
   allowText = true,
 }: {
   initial?: Thought;
+  draft?: ThoughtInput;
   tomorrow?: boolean;
+  defaultChoice?: RevisitChoice;
+  notice?: string;
   now: () => number;
   save: (input: ThoughtInput, at: number) => Promise<void>;
   cancel: () => void;
@@ -46,10 +52,10 @@ export function ThoughtEditor({
   onBusyChange?: (value: boolean) => void;
   allowText?: boolean;
 }) {
-  const [text, setText] = useState(initial?.text ?? '');
+  const [text, setText] = useState(initial?.text ?? draft?.text ?? '');
   const [next, setNext] = useState(initial?.nextStep ?? '');
   const [choice, setChoice] = useState<RevisitChoice>(
-    initial?.revisitAt ? 'custom' : tomorrow ? 'tomorrow' : 'none',
+    initial?.revisitAt ? 'custom' : tomorrow ? 'tomorrow' : defaultChoice,
   );
   const [custom, setCustom] = useState(() => new Date(initial?.revisitAt ?? now() + 3600000));
   const [keepDate, setKeepDate] = useState(Boolean(initial?.revisitAt));
@@ -70,7 +76,7 @@ export function ThoughtEditor({
       const revisitAt =
         keepDate && initial ? initial.revisitAt : resolveRevisit(choice, at, custom.toISOString());
       const input = normalizeThought(
-        { text, nextStep: next, revisitAt },
+        { text, nextStep: next, revisitAt, drawing: draft?.drawing ?? initial?.drawing },
         at,
         keepDate ? initial?.revisitAt : undefined,
       );
@@ -158,6 +164,7 @@ export function ThoughtEditor({
         </>
       )}
       {error.length > 0 && <InlineError message={error} />}
+      {notice && <Copy muted>{notice}</Copy>}
       <Copy muted>
         {canSave ? storageNotice : 'Local storage is unavailable. Your thought will not be saved.'}
       </Copy>

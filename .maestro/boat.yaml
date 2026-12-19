@@ -1,0 +1,35 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Set something down
+- tapOn: Draw
+- swipe:
+    start: 29%, 48%
+    end: 71%, 54%
+    duration: 700
+- assertVisible: Clear
+- takeScreenshot: sketch
+- tapOn: Draw
+- tapOn: Paper boat
+- tapOn: Keep in Waiting Room
+- scrollUntilVisible:
+    element: Save thought
+- tapOn: Save thought
+- assertVisible: Saved in your Waiting Room.
+- assertNotVisible: Return home
+- tapOn: Exit
+- stopApp
+- launchApp
+- tapOn: My waiting room
+- tapOn: Drawing
+- takeScreenshot: stored-sketch
+- scrollUntilVisible:
+    element: Delete thought
+- tapOn: Delete thought
+- tapOn: Confirm deletion

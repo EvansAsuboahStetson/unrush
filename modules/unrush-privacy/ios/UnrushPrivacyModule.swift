@@ -3,10 +3,48 @@ import UIKit
 
 public final class UnrushPrivacyModule: Module {
   private let files = ProtectedFiles()
+  private let audio = Soundscape()
   private let cover = SceneCover()
 
   public func definition() -> ModuleDefinition {
     Name("UnrushPrivacy")
+
+    AsyncFunction("configureSound") {
+      (phase: String, weather: String, music: Bool, ink: Bool, world: String, promise: Promise) in
+      do {
+        try self.audio.configure(phase, weather, music, ink, world) { status in
+          if status == "stopped" {
+            promise.reject("PLAYBACK_FAILED", "Audio could not start.")
+          } else {
+            promise.resolve(status)
+          }
+        }
+      } catch { promise.reject("SESSION_FAILED", "Audio is unavailable.") }
+    }.runOnQueue(.main)
+    AsyncFunction("soundStatus") {
+      self.audio.status()
+    }.runOnQueue(.main)
+    AsyncFunction("playTone") { (scene: String, pitch: Int, length: Double, pan: Double) in
+      try self.audio.sound(scene, pitch, length, pan)
+    }.runOnQueue(.main)
+    AsyncFunction("softTouch") {
+      UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.5)
+    }.runOnQueue(.main)
+
+    View(PassageView.self) {
+      Prop("timedWorld") { (view, value: Bool) in view.timedWorld = value }
+      Prop("worldProgress") { (view, value: Double) in view.worldProgress = value }
+      Prop("worldStill") { (view, value: Bool) in view.worldStill = value }
+      Prop("pulse") { (view, value: Int) in view.pulse = value }
+      Prop("scene") { (view, value: String) in view.scene = value }
+      Prop("words") { (view, value: String) in view.words = value }
+      Prop("ink") { (view, value: String) in view.ink = value }
+      Events("onTrace")
+      Prop("interactive") { (view, value: Bool) in view.isUserInteractionEnabled = value }
+      Prop("practice") { (view, value: Int) in view.practice = value }
+      Prop("motion") { (view, value: Bool) in view.motion = value }
+      Prop("released") { (view, value: Bool) in view.released = value }
+    }
 
     AsyncFunction("startCover") {
       self.cover.start()
@@ -30,8 +68,9 @@ private final class ProtectedFiles {
   private let attributes: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.complete]
 
   private func root() throws -> URL {
-    let support = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                             appropriateFor: nil, create: true)
+    let support = try fm.url(
+      for: .applicationSupportDirectory, in: .userDomainMask,
+      appropriateFor: nil, create: true)
     return support.appendingPathComponent("UnrushPrivate", isDirectory: true)
   }
 
@@ -48,7 +87,8 @@ private final class ProtectedFiles {
       _ = try fm.attributesOfItem(atPath: url.path)
       return true
     } catch let error as CocoaError
-      where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
+      where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile
+    {
       return false
     }
   }
@@ -60,7 +100,8 @@ private final class ProtectedFiles {
     var values = URLResourceValues()
     values.isExcludedFromBackup = true
     try url.setResourceValues(values)
-    guard try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true else {
+    guard try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true
+    else {
       throw CocoaError(.fileWriteUnknown)
     }
   }

@@ -1,4 +1,5 @@
 import type { ISOInstant, Rating, ThoughtInput } from '../../contracts/domain';
+import { decodeInk } from './ink';
 import { AppError } from './errors';
 
 export function isRating(value: unknown): value is Rating {
@@ -17,7 +18,10 @@ export function isInstant(value: string): boolean {
 const forbidden = /[\x00-\x08\x0b-\x1f\x7f-\x9f]/u;
 
 export function normalizeThought(input: ThoughtInput, nowMs: number, previous?: ISOInstant | null) {
-  const text = input.text.trim();
+  const drawing = input.drawing;
+  if (drawing != null && !decodeInk(drawing).length)
+    throw new AppError('VALIDATION', 'Check the drawing and try again.');
+  const text = input.text.trim() || (drawing ? 'Drawing' : '');
   const nextStep = input.nextStep?.trim() || null;
   const revisitAt = input.revisitAt ?? null;
   if (!text || [...text].length > 1000 || forbidden.test(input.text)) {
@@ -32,5 +36,5 @@ export function normalizeThought(input: ThoughtInput, nowMs: number, previous?: 
   ) {
     throw new AppError('VALIDATION', 'Choose a future date and time.');
   }
-  return { text, nextStep, revisitAt };
+  return { text, nextStep, revisitAt, ...(drawing ? { drawing } : {}) };
 }

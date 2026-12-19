@@ -1,0 +1,39 @@
+appId: com.unrush.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|I need a moment"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Turn music on
+- assertVisible: Turn music off
+- tapOn: Turn music off
+- tapOn: Close my day
+- tapOn: Plan for tomorrow
+- assertVisible:
+    id: thought-input
+- tapOn: Back
+- assertVisible: Plan for tomorrow
+- tapOn: Exit
+- tapOn: Settings
+- tapOn: Reduce motion
+- tapOn: Back
+- tapOn: Notice the moment
+- tapOn: Follow the light
+- scrollUntilVisible:
+    element: Untimed
+- tapOn: Untimed
+- tapOn: Start
+- tapOn: Focus the light
+- assertVisible: Exit
+- assertNotVisible: Hide countdown
+- tapOn: Exit
+- tapOn: Settings
+- tapOn: Reduce motion
+- tapOn: Back
+- assertVisible: What would help right now?

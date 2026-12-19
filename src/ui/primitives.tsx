@@ -28,6 +28,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import Feather from '@expo/vector-icons/Feather';
+import { useMusic } from './music';
 const light = {
   background: '#F5F1E8',
   surface: '#FCF9F1',
@@ -110,6 +112,7 @@ const styles = StyleSheet.create({
 export function Screen({
   title,
   displayTitle,
+  leadingControl,
   brand = false,
   back,
   exit,
@@ -124,6 +127,7 @@ export function Screen({
 }: {
   title: string;
   displayTitle?: string;
+  leadingControl?: ReactNode;
   brand?: boolean;
   back?: () => void;
   exit?: () => void;
@@ -137,6 +141,7 @@ export function Screen({
   focus?: boolean;
 }) {
   const colors = useColors();
+  const audio = useMusic();
   const renderBackdrop = useContext(Backdrop);
   const compactType = useWindowDimensions().fontScale >= 2.1;
   const heading = useRef<ComponentRef<typeof Text>>(null);
@@ -164,14 +169,35 @@ export function Screen({
   }, [title, focus]);
   const controls = (back || exit || help || showBrand) && (
     <View style={[styles.bar, exit && styles.fixedBar]}>
-      {back ? (
-        <Button label="Back" quiet onPress={back} />
-      ) : showBrand ? (
-        <Text style={[styles.brand, compactType && { fontSize: 20 }, { color: colors.text }]}>
-          unrush.
-        </Text>
-      ) : (
-        <View />
+      {leadingControl ??
+        (back ? (
+          <Button label="Back" quiet onPress={back} />
+        ) : showBrand ? (
+          <Text style={[styles.brand, compactType && { fontSize: 20 }, { color: colors.text }]}>
+            unrush.
+          </Text>
+        ) : (
+          <View />
+        ))}
+      {(brand || audio.music) && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            audio.music
+              ? audio.playing || audio.muted
+                ? 'Turn music off'
+                : 'Cancel music start'
+              : 'Turn music on'
+          }
+          style={{ height: 44, width: 44, alignItems: 'center', justifyContent: 'center' }}
+          onPress={() => audio.toggle('music')}
+        >
+          <Feather
+            name={audio.playing ? 'volume-2' : audio.music && !audio.muted ? 'loader' : 'volume-x'}
+            size={20}
+            color={audio.music ? colors.accent : colors.secondary}
+          />
+        </Pressable>
       )}
       {help && <Button label="Help" quiet onPress={help} />}
       {exit && <Button label="Exit" quiet onPress={exit} disabled={exitDisabled} />}
@@ -189,6 +215,12 @@ export function Screen({
           keyboardDismissMode="on-drag"
         >
           {!exit && controls}
+          {audio.muted && (
+            <Copy muted>Media volume is at zero. Use the iPhone volume buttons to turn it up.</Copy>
+          )}
+          {audio.error && (
+            <Copy muted>Sound is unavailable. Check your audio output and try again.</Copy>
+          )}
           <Text
             ref={heading}
             accessibilityRole="header"
@@ -217,10 +249,12 @@ export function Screen({
 export function Copy({
   children,
   muted = false,
+  centered = false,
   editorial = false,
 }: {
   children: ReactNode;
   muted?: boolean;
+  centered?: boolean;
   editorial?: boolean;
 }) {
   const colors = useColors();
@@ -228,6 +262,7 @@ export function Copy({
     <Text
       style={[
         styles.body,
+        centered && { textAlign: 'center' },
         editorial && styles.editorial,
         { color: muted ? colors.secondary : colors.text },
       ]}

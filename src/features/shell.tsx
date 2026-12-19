@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import type { Experience } from '../../contracts/domain';
+import type { Experience, Lake } from '../../contracts/domain';
 import { Moon } from '../ui/dream';
 import { wellness } from '../ui/copy';
 import { ExperienceCard } from '../ui/experience-card';
-import { Button, Copy, Screen, Section } from '../ui/primitives';
+import { LakeBoat } from '../ui/lake';
+import { Button, Copy, Screen } from '../ui/primitives';
 
 export function WelcomeView({
   busy,
@@ -34,7 +35,8 @@ export function WelcomeView({
       <Moon />
       <Copy>{wellness}</Copy>
       <Copy>
-        Saved thoughts and settings stay encrypted on this device. There is no account or sync.
+        Saved thoughts and settings stay encrypted on this iPhone. There is no account, sync or
+        backup, so they will not move to a new phone.
       </Copy>
       {ephemeral && (
         <Copy>
@@ -71,11 +73,15 @@ export function HomeView({
   open,
   ephemeral = false,
   focused = true,
+  lake,
+  openBoat,
 }: {
   choose: (value: Experience) => void;
   open: (value: Destination) => void;
   ephemeral?: boolean;
   focused?: boolean;
+  lake?: Lake | null;
+  openBoat?: (id: string) => void;
 }) {
   const { width, fontScale } = useWindowDimensions();
   const columns = width >= 360 && fontScale <= 1.3;
@@ -89,9 +95,8 @@ export function HomeView({
     >
       {ephemeral && <Copy>Not saved. Local storage is currently unavailable.</Copy>}
       <Moon />
-      <Button label="I need a moment" onPress={() => open('check-in')} primary />
+      <LakeBoat lake={lake} open={openBoat} focused={focused} />
 
-      <Section>Choose a moment</Section>
       <View style={styles.grid}>
         {(['waiting', 'perspective', 'slow', 'enough'] as const).map((experience) => (
           <View key={experience} style={columns ? styles.half : styles.full}>
@@ -99,6 +104,7 @@ export function HomeView({
           </View>
         ))}
       </View>
+      <Button label="I need a moment" onPress={() => open('check-in')} centered />
       <View style={styles.links}>
         <Button label="My waiting room" quiet onPress={() => open('waiting-room')} />
         <Button label="Settings" quiet onPress={() => open('settings')} />

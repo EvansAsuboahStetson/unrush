@@ -65,7 +65,35 @@ export function validateContent(raw: unknown, release = false): string[] {
   }
   if (!hasItems(data.perspectives, perspectives)) errors.push('Invalid perspectives.');
   if (!hasQuestionBank(data.perspectives)) errors.push('Invalid perspective question bank.');
-  if (!hasItems(data.invitations, invitations)) errors.push('Invalid invitations.');
+  if (
+    !hasItems(data.invitations, invitations) ||
+    !Array.isArray(data.invitations) ||
+    !data.invitations.every((item) =>
+      ['world', 'gesture', 'action', 'question'].every((key) => nonempty(object(item)[key])),
+    )
+  )
+    errors.push('Invalid invitations.');
+  const waiting = object(data.waiting);
+  const scenes = object(waiting.scenes);
+  if (
+    !nonempty(waiting.invitation) ||
+    !nonempty(waiting.guide) ||
+    !['stone', 'knot', 'rain', 'lantern', 'boat'].every((id) => {
+      const scene = object(scenes[id]);
+      const list = (value: unknown, count: number) =>
+        Array.isArray(value) &&
+        value.length === count &&
+        new Set(value).size === count &&
+        value.every(nonempty);
+      return (
+        ['name', 'hint', 'action', 'end'].every((key) => nonempty(scene[key])) &&
+        list(scene.questions, 3) &&
+        list(scene.steps, 2) &&
+        list(scene.actions, 2)
+      );
+    })
+  )
+    errors.push('Invalid release scenes.');
   if (!hasCopy(data.waiting) || !nonempty(object(data.waiting).safety))
     errors.push('Invalid waiting copy.');
   if (
@@ -75,6 +103,20 @@ export function validateContent(raw: unknown, release = false): string[] {
   ) {
     errors.push('Invalid closure copy.');
   }
+  const back = object(data.return);
+  const within = (value: unknown, keys: string[]) =>
+    keys.every((key) => nonempty(object(value)[key]));
+  if (
+    !refs(back.evidenceIds) ||
+    !within(back, ['title', 'arrival', 'question', 'keepNotice']) ||
+    !within(back.choices, ['ready', 'time', 'lighter', 'letGo']) ||
+    !within(back.ready, ['prompt', 'action']) ||
+    !within(back.time, ['prompt', 'action']) ||
+    !within(back.letGo, ['prompt', 'confirm', 'keep']) ||
+    !within(back.results, ['ready', 'time', 'lighter', 'letGo']) ||
+    !String(object(back.results).time).includes('{time}')
+  )
+    errors.push('Invalid return copy.');
   if (
     !Array.isArray(data.durationsSeconds) ||
     JSON.stringify(data.durationsSeconds) !== '[60,180,300,null]'

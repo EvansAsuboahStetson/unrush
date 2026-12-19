@@ -11,9 +11,11 @@ const scenes = {
 };
 const moon = require('../../assets/moon.png');
 export function Moon({
+  drift = false,
   progress = 0.5,
   running = false,
 }: {
+  drift?: boolean;
   progress?: number;
   running?: boolean;
 }) {
@@ -21,6 +23,22 @@ export function Moon({
   const reduce = useReducedMotion();
   const [position] = useState(() => new Animated.Value(progress));
   useEffect(() => {
+    if (drift && !reduce) {
+      const glide = (toValue: number, duration: number) =>
+        Animated.timing(position, {
+          toValue,
+          duration,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+          isInteraction: false,
+        });
+      position.setValue(0.5);
+      const movement = Animated.loop(
+        Animated.sequence([glide(0.56, 6400), glide(0.44, 12800), glide(0.5, 6400)]),
+      );
+      movement.start();
+      return () => movement.stop();
+    }
     if (reduce || !running) {
       position.setValue(reduce ? 0.5 : progress);
       return;
@@ -34,7 +52,7 @@ export function Moon({
     });
     tween.start();
     return () => tween.stop();
-  }, [position, progress, running, reduce]);
+  }, [position, progress, running, reduce, drift]);
   return (
     <View
       pointerEvents="none"

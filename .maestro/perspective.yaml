@@ -21,7 +21,8 @@ appId: com.unrush.app.dev
 - assertVisible: A moment for yourself.
 - assertVisible: Exit
 - assertNotVisible: Save privately
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - assertVisible: What would help right now?
 - tapOn: See it differently
 - tapOn: Exit

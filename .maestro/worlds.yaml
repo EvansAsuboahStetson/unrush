@@ -1,0 +1,163 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn:
+          text: I am 18 or older
+          waitToSettleTimeoutMs: 450
+      - tapOn:
+          text: Continue
+          waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice the moment
+    waitToSettleTimeoutMs: 450
+- takeScreenshot: objects
+- tapOn:
+    text: Taste your moment
+    waitToSettleTimeoutMs: 450
+- assertVisible: A universe in a cup
+- scrollUntilVisible:
+    element: Start
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 450
+- assertVisible: Exit
+- tapOn:
+    text: Stir the stars
+    waitToSettleTimeoutMs: 450
+- takeScreenshot: moment-warm-drink
+- tapOn:
+    text: Hide countdown
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Pause
+    waitToSettleTimeoutMs: 450
+- assertVisible: Exit
+- tapOn:
+    text: Resume
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Show countdown
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice the moment
+    waitToSettleTimeoutMs: 450
+- swipe:
+    start: 74%, 42%
+    end: 26%, 42%
+    duration: 500
+- assertVisible: The sky beneath you
+- scrollUntilVisible:
+    element: Start
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 450
+- assertVisible: Exit
+- tapOn:
+    text: Part the clouds
+    waitToSettleTimeoutMs: 450
+- takeScreenshot: moment-sky
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice the moment
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice a texture
+    waitToSettleTimeoutMs: 450
+- assertVisible: The garden of touch
+- scrollUntilVisible:
+    element: Start
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 450
+- assertVisible: Exit
+- tapOn:
+    text: Brush the garden
+    waitToSettleTimeoutMs: 450
+- takeScreenshot: moment-texture
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice the moment
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Listen to what is here
+    waitToSettleTimeoutMs: 450
+- assertVisible: The invisible orchestra
+- tapOn:
+    text: 3 minutes
+    waitToSettleTimeoutMs: 450
+- scrollUntilVisible:
+    element: Start
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 450
+- assertVisible: Exit
+- tapOn:
+    text: Turn music on
+    waitToSettleTimeoutMs: 450
+- assertVisible: Turn music off
+- tapOn:
+    text: Play the next orb
+    waitToSettleTimeoutMs: 450
+- takeScreenshot: moment-sounds
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          text: Play the next orb
+          waitToSettleTimeoutMs: 450
+- assertVisible: Turn music on
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice the moment
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Follow the light
+    waitToSettleTimeoutMs: 450
+- assertVisible: Catching sunlight
+- scrollUntilVisible:
+    element: Start
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 450
+- assertVisible: Exit
+- tapOn:
+    text: Focus the light
+    waitToSettleTimeoutMs: 450
+- takeScreenshot: moment-light
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice the moment
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: An unoccupied moment
+    waitToSettleTimeoutMs: 450
+- assertVisible: The world that waits
+- scrollUntilVisible:
+    element: Start
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 450
+- assertVisible: Exit
+- tapOn:
+    text: Send a ripple
+    waitToSettleTimeoutMs: 450
+- takeScreenshot: moment-unoccupied
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 450
+- assertVisible: Notice the moment

@@ -15,4 +15,5 @@ appId: com.unrush.app.dev
 - tapOn: Resume
 - tapOn: End early
 - assertVisible: A moment for yourself.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit

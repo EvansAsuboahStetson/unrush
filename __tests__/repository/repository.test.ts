@@ -1,6 +1,6 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { createEncryptedRepository, type Boundary } from '../../src/storage/repository';
-import type { RatingPair, Thought } from '../../contracts/domain';
+import type { Thought } from '../../contracts/domain';
 
 function harness() {
   const file = new DatabaseSync(':memory:');
@@ -92,10 +92,12 @@ function harness() {
 const stamp = '2027-03-14T13:00:00.000Z';
 const fixture: Thought = {
   id: 'synthetic',
+  drawing: null,
   text: "A <tag> and a 'quote'",
   nextStep: null,
   revisitAt: null,
   status: 'open',
+  origin: 'note',
   createdAt: stamp,
   updatedAt: stamp,
   handledAt: null,
@@ -119,26 +121,6 @@ test('T05: migrations and literal retention, ordering, pagination, update and de
   await repository.deleteThought(fixture.id);
   await repository.deleteThought(fixture.id);
   await expect(repository.updateThought(fixture)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-});
-
-test('T09: identical same-ID rating retries are idempotent', async () => {
-  const { boundary, file } = harness();
-  const repository = createEncryptedRepository(boundary);
-  await repository.init();
-  const pair: RatingPair = {
-    id: 'synthetic-pair',
-    experience: 'slow',
-    before: 0,
-    after: 10,
-    contentVersion: '1.0.0-draft.1',
-    createdAt: stamp,
-  };
-  await repository.saveRatingPair(pair);
-  await repository.saveRatingPair(pair);
-  await expect(repository.saveRatingPair({ ...pair, after: 0 })).rejects.toMatchObject({
-    code: 'CORRUPT_DATA',
-  });
-  expect(file.prepare('SELECT count(*) AS total FROM rating_pairs').get()?.total).toBe(1);
 });
 
 test('T10: fresh installs rotate stale keys, lost and wrong keys fail closed', async () => {
@@ -193,21 +175,13 @@ test('T11: interrupted wipe locks access and completes before next open', async 
   expect(await restarted.getSettings()).toEqual({ onboardingAccepted: false, reduceMotion: false });
 });
 
-test('T18: 1,000 synthetic thoughts and rating pairs fit and paginate without truncation', async () => {
-  const { boundary, file } = harness();
+test('T18: 1,000 synthetic thoughts fit and paginate without truncation', async () => {
+  const { boundary } = harness();
   const repository = createEncryptedRepository(boundary);
   await repository.init();
   for (let index = 0; index < 1000; index++) {
     const id = String(index).padStart(4, '0');
     await repository.insertThought({ ...fixture, id });
-    await repository.saveRatingPair({
-      id,
-      experience: 'slow',
-      before: 0,
-      after: 10,
-      contentVersion: '1.0.0-draft.1',
-      createdAt: stamp,
-    });
   }
   const seen: string[] = [];
   let offset: number | null = 0;
@@ -223,5 +197,78 @@ test('T18: 1,000 synthetic thoughts and rating pairs fit and paginate without tr
   }
   expect(new Set(seen).size).toBe(1000);
   expect(seen.at(-1)).toBe('0999');
-  expect(file.prepare('SELECT count(*) AS total FROM rating_pairs').get()?.total).toBe(1000);
+});
+
+test('version one upgrades in place and a drawing survives retry and removal', async () => {
+  const { file, boundary } = harness();
+  const repo = createEncryptedRepository(boundary);
+  await repo.init();
+  await repo.insertThought(fixture);
+  await repo.suspend();
+  file.exec(
+    'DROP INDEX thoughts_return; ALTER TABLE thoughts DROP COLUMN origin; ALTER TABLE thoughts DROP COLUMN drawing; PRAGMA user_version=1',
+  );
+  await repo.init();
+  expect((await repo.getThought(fixture.id))?.text).toBe(fixture.text);
+  const boat = { ...fixture, id: 'boat', drawing: '[[[1,2],[3,4]]]' };
+  await repo.insertThought(boat);
+  await repo.insertThought(boat);
+  expect(await repo.getThought('boat')).toEqual(boat);
+  await repo.deleteThought('boat');
+  expect(await repo.getThought('boat')).toBeNull();
+});
+
+test('The Return: schema two keeps thoughts as notes and preserves previously saved ratings', async () => {
+  const { file, boundary } = harness();
+  const repo = createEncryptedRepository(boundary);
+  await repo.init();
+  const ratingTable = () =>
+    file.prepare("SELECT name FROM sqlite_schema WHERE name='rating_pairs'").get();
+  expect(ratingTable()).toBeUndefined();
+  await repo.insertThought({ ...fixture, drawing: '[[[1,2]]]' });
+  await repo.suspend();
+  file.exec(`DROP INDEX thoughts_return; ALTER TABLE thoughts DROP COLUMN origin;
+    CREATE TABLE rating_pairs (id TEXT PRIMARY KEY NOT NULL, before_rating INTEGER);
+    INSERT INTO rating_pairs VALUES ('synthetic-pair', 3); PRAGMA user_version=2`);
+  await repo.init();
+  expect(await repo.getThought(fixture.id)).toEqual({ ...fixture, drawing: '[[[1,2]]]' });
+  expect(
+    file.prepare("SELECT before_rating FROM rating_pairs WHERE id='synthetic-pair'").get(),
+  ).toEqual({ before_rating: 3 });
+  expect(file.prepare('PRAGMA user_version').get()?.user_version).toBe(3);
+  expect(() => file.exec("UPDATE thoughts SET origin='raft'")).toThrow();
+  await repo.wipeAll();
+  await repo.init();
+  expect(ratingTable()).toBeUndefined();
+});
+
+test('The Return: the lake shows the earliest returned boat and only whether others are out', async () => {
+  const { boundary } = harness();
+  const repo = createEncryptedRepository(boundary);
+  await repo.init();
+  const now = Date.parse('2027-03-14T13:00:00.000Z');
+  const at = (minutes: number) => new Date(now + minutes * 60000).toISOString();
+  const boat: Thought = { ...fixture, origin: 'boat' };
+  expect(await repo.lake(now)).toEqual({ returned: null, held: false });
+  await repo.insertThought({ ...boat, id: 'undated' });
+  await repo.insertThought({ ...fixture, id: 'note', revisitAt: at(-60) });
+  await repo.insertThought({
+    ...boat,
+    id: 'handled',
+    revisitAt: at(-90),
+    status: 'handled',
+    handledAt: at(-1),
+  });
+  expect(await repo.lake(now)).toEqual({ returned: null, held: false });
+  await repo.insertThought({ ...boat, id: 'later', revisitAt: at(1) });
+  expect(await repo.lake(now)).toEqual({ returned: null, held: true });
+  await repo.insertThought({ ...boat, id: 'second', revisitAt: at(-5) });
+  await repo.insertThought({ ...boat, id: 'first', revisitAt: at(-30) });
+  await repo.insertThought({ ...boat, id: 'exact', revisitAt: at(0) });
+  expect(await repo.lake(now)).toEqual({
+    returned: 'first',
+    held: true,
+  });
+  await repo.deleteThought('later');
+  expect((await repo.lake(now)).held).toBe(false);
 });

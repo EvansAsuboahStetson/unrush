@@ -30,3 +30,28 @@ test('T17: the question bank has exactly 100 distinct reviewed-draft questions',
   };
   expect(validateContent(invalid)).toContain('Invalid perspective question bank.');
 });
+
+test('every object includes three separate questions and a two-step practice', () => {
+  for (const scene of Object.values(content.waiting.scenes)) {
+    expect(new Set(scene.questions).size).toBe(3);
+    expect(scene.questions.every((question) => question.endsWith('?'))).toBe(true);
+    expect(scene.steps).toHaveLength(2);
+    expect(scene.actions).toHaveLength(2);
+  }
+  const waiting = {
+    ...content.waiting,
+    scenes: { ...content.waiting.scenes, rain: { ...content.waiting.scenes.rain, steps: [] } },
+  };
+  expect(validateContent({ ...content, waiting })).toContain('Invalid release scenes.');
+});
+
+test('The Return has four choices, a confirmation and a time placeholder', () => {
+  expect(Object.keys(content.return.choices)).toEqual(['ready', 'time', 'lighter', 'letGo']);
+  expect(content.return.results.time).toContain('{time}');
+  const results = { ...content.return.results, time: 'Back on the lake.' };
+  expect(validateContent({ ...content, return: { ...content.return, results } })).toContain(
+    'Invalid return copy.',
+  );
+  const { letGo: _letGo, ...missing } = content.return;
+  expect(validateContent({ ...content, return: missing })).toContain('Invalid return copy.');
+});

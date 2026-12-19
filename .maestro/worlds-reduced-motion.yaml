@@ -1,0 +1,60 @@
+appId: com.unrush.app.dev
+---
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn:
+          text: I am 18 or older
+          waitToSettleTimeoutMs: 450
+      - tapOn:
+          text: Continue
+          waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Settings
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Reduce motion
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Back
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Notice the moment
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Follow the light
+    waitToSettleTimeoutMs: 450
+- scrollUntilVisible:
+    element: Untimed
+- tapOn:
+    text: Untimed
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Focus the light
+    waitToSettleTimeoutMs: 450
+- assertVisible: Exit
+- assertNotVisible: Hide countdown
+- takeScreenshot: still-prism
+- tapOn:
+    text: Reflect
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Back to moment
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Settings
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Reduce motion
+    waitToSettleTimeoutMs: 450
+- tapOn:
+    text: Back
+    waitToSettleTimeoutMs: 450

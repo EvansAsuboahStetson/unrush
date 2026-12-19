@@ -15,7 +15,10 @@
     "format:check": "prettier --check app src scripts __tests__ plugins app.config.ts",
     "typecheck": "tsc --noEmit",
     "test:ci": "TZ=America/New_York jest --ci --runInBand",
-    "validate:content": "node --import tsx scripts/validate-content.ts"
+    "validate:content": "node --import tsx scripts/validate-content.ts",
+    "check:solo": "npm run test:ci -- --runTestsByPath __tests__/solo-release.test.ts",
+    "check:store": "npm run check:solo && node --import tsx scripts/check-store.ts",
+    "eas-build-post-install": "if [ \"$EAS_BUILD_PROFILE\" = production ] || [ \"$APP_VARIANT\" = production ]; then npm run check:store; fi"
   },
   "dependencies": {
     "@expo/vector-icons": "15.0.3",

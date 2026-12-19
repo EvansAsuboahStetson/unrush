@@ -1,12 +1,17 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 1 ]; then
-  printf '%s\n' 'Pass one local simulator UDID with Unrush Dev and a saved synthetic thought.' >&2
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  printf '%s\n' 'Pass a simulator UDID and optionally the solo bundle ID. Use synthetic data only.' >&2
   exit 2
 fi
 
-container=$(xcrun simctl get_app_container "$1" com.unrush.app.dev data)
+bundle=${2:-com.unrush.app.dev}
+case "$bundle" in
+  com.unrush.app.dev|com.unrush.app) ;;
+  *) exit 2 ;;
+esac
+container=$(xcrun simctl get_app_container "$1" "$bundle" data)
 database="$container/Library/Application Support/UnrushPrivate/Database/unrush.db"
 
 python3 - "$database" <<'PY'

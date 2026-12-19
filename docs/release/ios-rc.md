@@ -1,8 +1,20 @@
 # Unrush iOS release candidate
 
-**Release blocked.** The redesigned development build is installed and launched on the attached iPhone. The local implementation is for synthetic data. The current content package is `1.0.0-draft.2` with a 100-question bank and expert review pending. The earlier physical-device evidence below predates this revision. The bundled policy is a draft. The attached iPhone 17 Pro reached the development launch step. Physical-device storage protection settings are verified. App-switcher, live lock and backup behavior, accessibility, and performance verification remain open. Owner release acceptance and permission to start web are outstanding.
+**Unrush 1.0 is blocked for distribution.** The solo branch starts at f030b89. This is an offline iPhone release candidate for synthetic testing. The private development app on the attached phone remains a separate pilot. Its installation and test results do not validate this candidate.
 
-## Local verification
+## Solo 1.0 · December 18, 2026
+
+- Production identity `com.unrush.app`, version 1.0.0 (1). No exact matching local provisioning profile was found. No signing registration, TestFlight upload, store submission or hosting change was made.
+- 83 host tests in 19 suites passed, including isolated migration, interrupted wipe, explicit rating consent, optional planning, variant mapping and pilot exclusion. Typecheck, lint, Prettier and structural validation passed. The standalone Swift checks verified 6 worlds, timers, still frames, touch, 12 soundscapes, 6 world mixes, 6 touch sounds, 5 releases and 10 drawing tones.
+- `npm run check:store` deliberately fails on the unapproved content, draft version and privacy policy, missing operator, support email, public URLs and effective date. Check [the listing](app-store.md), [support](support-draft.md) and [policy](privacy-draft.md) before publication. Populate [store details](store-details.json) and update in-app Help and Privacy together. Verify the live URLs and all representations against the final signed build.
+- Export a printable review sheet with `python3 scripts/review-copy.py > /tmp/unrush-review.html`. Have a qualified reviewer review the exact canonical content and record its hash and scope. Do not set approved solely to enable a build.
+- Xcode built the Release simulator app and an unsigned generic iOS archive from the solo app sources at 412650b. Both passed `scripts/inspect-solo.py` with 11 privacy manifests, OTA disabled, no declared tracking or collected data, no usage descriptions and no detected pilot markers. These inspections cannot verify network traffic.
+- The iPhone 17 Pro simulator completed all four journeys without typing or saving. Eight opaque 1206 × 2622 PNGs were captured. The 17 Pro Max simulator verified the on/off music control, optional tomorrow editor, reduced-motion untimed world and Exit. An unkeyed SQLite read of its initialized encrypted database failed as expected. Canceling deletion, confirming deletion and relaunch to Welcome passed on that synthetic installation. The reruns used a startup wait and selected the closing button separately from its same-named heading.
+- Physical-device privacy, accessibility, audio routing, network capture, performance, region, export, distribution signing and owner sign-off remain open. Earlier evidence below applies to older development builds.
+
+## Historical development evidence
+
+### Local verification
 
 - Environment: macOS 27.2.1, Xcode 27.2 (27B52), iOS SDK 27.2, iOS 27.2 Simulator, Apple Git 2.54.0, Node 24.24.0, npm 11.11.0, Expo 58.1.4, TypeScript 6.0.3, CocoaPods 1.16.2 with Ruby 4.0.6. Maestro 2.14.0 ran locally with Temurin Java 21.0.13.1.
 - `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:ci`, and `npm run validate:content` were exercised locally. Expo Doctor passed 20/20.
@@ -42,3 +54,7 @@ Use a signed, release-like staging build only after owner authorization. Record 
 Approve final branding, bundle IDs, legal operator, contact details, privacy/support URLs and content version/hash with a qualified reviewer. Finalize privacy labels from the binary/network audit, age rating, export compliance for SQLCipher, signed-build access, and distribution approval. Attach actual device results and resolve all P0/P1 defects. Approve the iOS candidate and separately authorize the web phase.
 
 For a failed development candidate, stop distribution, preserve the evidence and rebuild the last verified source/lockfile in a clean checkout. Review schema compatibility before installing any older binary over existing data. No remote wipe is available.
+
+## Notice the moment release checks
+
+The six worlds still need hands-on checking with VoiceOver, largest text, system Reduce Motion, offline launch, lock and return, pinch, multi-orb harmony and audio routes on hardware. Confirm the dark orb silences playback. Review the six bundled prompts before release. Developer installation and generated audio checks do not establish these results.

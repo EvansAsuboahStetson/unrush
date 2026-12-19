@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.2",
+  "contentVersion": "1.0.0-draft.7",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "recommendationReasons": {
@@ -161,6 +161,10 @@
     {
       "id": "warm-drink",
       "title": "Taste your moment",
+      "world": "A universe in a cup",
+      "gesture": "Circle the rim to stir the stars.",
+      "action": "Stir the stars",
+      "question": "What changes between the first sip and the next?",
       "prompt": "If you have a drink nearby, notice its temperature, smell or taste without needing to do anything else.",
       "evidenceIds": [
         "E03",
@@ -170,6 +174,10 @@
     {
       "id": "sky",
       "title": "Look toward the sky",
+      "world": "The sky beneath you",
+      "gesture": "Move the clouds apart or hold one still.",
+      "action": "Part the clouds",
+      "question": "What shape have you walked past without noticing?",
       "prompt": "If it is safe, look toward a window or outside. Notice the light or shapes. You do not need to feel anything special.",
       "evidenceIds": [
         "E03",
@@ -179,6 +187,10 @@
     {
       "id": "texture",
       "title": "Notice a texture",
+      "world": "The garden of touch",
+      "gesture": "Brush the luminous grass with a finger.",
+      "action": "Brush the garden",
+      "question": "Where does one texture give way to another?",
       "prompt": "Notice the feel of an ordinary object, your clothes or the chair beneath you.",
       "evidenceIds": [
         "E03",
@@ -188,6 +200,10 @@
     {
       "id": "sounds",
       "title": "Listen to what is here",
+      "world": "The invisible orchestra",
+      "gesture": "Move two orbs together for harmony. The dark orb turns music off.",
+      "action": "Play the next orb",
+      "question": "What’s the farthest sound you can hear?",
       "prompt": "Notice one sound around you, or simply the quiet. You can choose a visual detail instead.",
       "evidenceIds": [
         "E03",
@@ -197,6 +213,10 @@
     {
       "id": "light",
       "title": "Follow the light",
+      "world": "Catching sunlight",
+      "gesture": "Move the prism through the light. Pinch to gather the colors.",
+      "action": "Focus the light",
+      "question": "Where does the light end and the shadow begin?",
       "prompt": "Notice a patch of light or shadow. If vision is not comfortable, notice a sensation instead.",
       "evidenceIds": [
         "E03",
@@ -206,6 +226,10 @@
     {
       "id": "unoccupied",
       "title": "An unoccupied moment",
+      "world": "The world that waits",
+      "gesture": "Touch the seed or leave it alone. Either way, the forest grows.",
+      "action": "Send a ripple",
+      "question": "What happens when nothing needs you for a moment?",
       "prompt": "If you are somewhere safe, put the phone down and spend a moment without adding another task.",
       "evidenceIds": [
         "E05"
@@ -214,6 +238,105 @@
   ],
   "waiting": {
     "title": "Set something down",
+    "invitation": "What’s taking up space in you?",
+    "guide": "Write, draw, or choose an object as you are.",
+    "scenes": {
+      "stone": {
+        "name": "Stone",
+        "hint": "Hold the stone, then lift your finger.",
+        "action": "Let it sink",
+        "end": "It can rest here.",
+        "questions": [
+          "What are you carrying because someone else expects you to?",
+          "What would still matter if you put the responsibility down for an hour?",
+          "Which part of this weight belongs to you?"
+        ],
+        "steps": [
+          "Notice where you feel the weight. Touch the stone to mark that spot.",
+          "If it feels comfortable, soften your grip. Touch the stone again."
+        ],
+        "actions": [
+          "Mark the weight",
+          "Soften my grip"
+        ]
+      },
+      "knot": {
+        "name": "Knot",
+        "hint": "Pull the threads, then let go.",
+        "action": "Let it unravel",
+        "end": "You don’t have to untangle everything tonight.",
+        "questions": [
+          "Which part of this thought is a fact, and which part is a prediction?",
+          "What question are you trying to answer with information you don’t have yet?",
+          "What changes if you say “I’m having the thought that…” first?"
+        ],
+        "steps": [
+          "Think of one thing you know happened. Pull a thread to one side.",
+          "Notice what you imagine might happen next. Pull a thread the other way."
+        ],
+        "actions": [
+          "Find a fact",
+          "Notice a prediction"
+        ]
+      },
+      "rain": {
+        "name": "Rain",
+        "hint": "Wipe across the glass.",
+        "action": "Wash it away",
+        "end": "Some things can pass through you.",
+        "questions": [
+          "What is asking for your attention beneath all the noise?",
+          "Which feeling could you let be here without explaining it?",
+          "What might you notice if you stopped rehearsing your reply?"
+        ],
+        "steps": [
+          "Find a color near you. Brush a small opening in the rain.",
+          "Notice one sound or texture nearby. Brush across the glass again."
+        ],
+        "actions": [
+          "Notice a color",
+          "Notice a detail"
+        ]
+      },
+      "lantern": {
+        "name": "Lantern",
+        "hint": "Swipe up to send the lantern into the sky.",
+        "action": "Let it rise",
+        "end": "You can care about something without carrying it everywhere.",
+        "questions": [
+          "What kindness would you offer a friend who had exactly your day?",
+          "What effort went unnoticed today, even by you?",
+          "What would you say to yourself if you didn’t have to earn rest?"
+        ],
+        "steps": [
+          "Remember one thing you tried today. Touch the lantern to warm it.",
+          "Find a kind word for that effort. Lift the light a little."
+        ],
+        "actions": [
+          "Recognize the effort",
+          "Add a kind word"
+        ]
+      },
+      "boat": {
+        "name": "Paper boat",
+        "hint": "Swipe across the water to sail without saving.",
+        "action": "Sail without saving",
+        "end": "Set down for now.",
+        "questions": [
+          "What can wait without getting worse while you rest?",
+          "What is the smallest next step that would be enough?",
+          "When would you have more room to make this decision?"
+        ],
+        "steps": [
+          "Name one part that can wait. Touch the paper to make a fold.",
+          "Imagine when you might return to it. Touch the boat to finish folding."
+        ],
+        "actions": [
+          "Make a fold",
+          "Finish folding"
+        ]
+      }
+    },
     "prompt": "Choose one thought and, if helpful, a specific time or next step to return to it.",
     "safety": "If something needs your attention now, you can leave this exercise.",
     "evidenceIds": [
@@ -225,6 +348,41 @@
     "prompt": "Is there one unfinished thing you would like to make a plan for tomorrow? You can also leave this blank.",
     "closing": "You can stop here, even if things are unfinished.",
     "safety": "If something needs your attention now, you can leave this exercise.",
+    "evidenceIds": [
+      "E01",
+      "E04"
+    ]
+  },
+  "return": {
+    "title": "A paper boat came back",
+    "arrival": "A paper boat has come back. Open it when you're ready.",
+    "question": "What would you like to do with this now?",
+    "keepNotice": "A dated boat floats back to the lake after that time, when you next open Unrush. No reminder is sent.",
+    "choices": {
+      "ready": "I'm ready to handle it",
+      "time": "I need more time",
+      "lighter": "It doesn't feel as heavy anymore",
+      "letGo": "Let it go"
+    },
+    "ready": {
+      "prompt": "You can add one small next step, or leave it blank.",
+      "action": "Bring it ashore"
+    },
+    "time": {
+      "prompt": "When would you like it to float back?",
+      "action": "Sail back out"
+    },
+    "letGo": {
+      "prompt": "Let this boat go? It will be deleted from this iPhone.",
+      "confirm": "Let it go",
+      "keep": "Keep it"
+    },
+    "results": {
+      "ready": "It's ashore in your Waiting Room.",
+      "time": "Back on the lake until {time}.",
+      "lighter": "Lighter now. It's kept under Handled.",
+      "letGo": "Let go. It's no longer on this iPhone."
+    },
     "evidenceIds": [
       "E01",
       "E04"

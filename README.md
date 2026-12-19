@@ -2,11 +2,105 @@
 
 A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The bundled sky and moon artwork is based on a fictional lake scene. The app has no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
 
+## Unrush 1.0 · offline candidate
+
+Branch `codex/unrush-1-0` starts at `codex/notice-worlds` (f030b89). Quiet Together and the Railway client remain on the private development branch `codex/eclipse-duet`. Keep the private pilot installed as Unrush Dev. Never install a solo development build over a tester’s pilot. The solo production bundle is `com.unrush.app`.
+
+Choose any card directly. “I need a moment” accepts one mood tap or Skip check-in. The next screen explains one suggestion. Choose another experience reveals the other three and Add a rating reveals the optional scale. Going back discards the selection and rating. Close my day requires no editor. Plan for tomorrow opens the editor when private storage is available. The four solo experiences, 100 questions, five release objects, six worlds, local sky, music, drawing sounds and haptics remain available.
+
+### Reproduce the candidate
+
+Use a clean checkout without a previously generated `ios/` directory. Use Node 24.24.0, npm 11.11.0, CocoaPods 1.16.2 and Xcode 27.2. Set `UNRUSH_SIMULATOR_ID` to a booted, isolated iPhone simulator identifier. These commands build local review artifacts only.
+
+```sh
+export APP_VARIANT=production EXPO_NO_TELEMETRY=1
+npm ci
+npm run typecheck && npm run lint && npm run format:check
+npm run validate:content && npm run test:ci
+npx --no-install expo prebuild --platform ios --no-install
+(cd ios && pod install --no-repo-update)
+out="$(mktemp -d)"
+xcodebuild -workspace ios/Unrush.xcworkspace -scheme Unrush -configuration Release \
+  -destination "id=$UNRUSH_SIMULATOR_ID" -derivedDataPath "$out/build" CODE_SIGN_IDENTITY=- build
+app="$out/build/Build/Products/Release-iphonesimulator/Unrush.app"
+python3 scripts/inspect-solo.py "$app"
+xcrun simctl install "$UNRUSH_SIMULATOR_ID" "$app"
+maestro test --udid "$UNRUSH_SIMULATOR_ID" --test-output-dir "$out/screens" .maestro/solo-store.yaml
+xcodebuild -workspace ios/Unrush.xcworkspace -scheme Unrush -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath "$out/Unrush.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+python3 scripts/inspect-solo.py "$out/Unrush.xcarchive"
+```
+
+The December 18 solo candidate passed 83 host tests, native world and audio checks, both simulator journeys, encrypted-header and reset checks, and inspection of the simulator app and unsigned device archive. See the release record for limitations. Run `.maestro/solo-controls.yaml` on a separate fresh simulator with the same production app. For the storage check use `sh scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID" com.unrush.app` after assent. Run deletion checks only on a disposable synthetic installation.
+
+Run `npm run check:solo` for source isolation. Run `npm run check:store` before distribution. The production EAS post-install hook runs the latter automatically. The draft is expected to fail this gate. Complete [store details](docs/release/store-details.json), finish the in-app policy and Help contact, and obtain expert review for the exact content. A passing automated check cannot establish privacy, legal approval or authorization to submit. See [the release record](docs/release/ios-rc.md), [listing](docs/release/app-store.md), [privacy draft](docs/release/privacy-draft.md) and [support draft](docs/release/support-draft.md).
+
+## Notice the moment
+
+Swipe the floating object, use the arrows or choose one of six thumbnails. Choose 1, 3 or 5 minutes or Untimed. Tap the object or Start to enter. Pause and Exit stay at the top. Hide countdown keeps the progress bar and the scene visible. Reflect offers one optional prompt with no response field or storage. The timed ending waits for Finish. Untimed continues until End early or Exit.
+
+| World | Touch | Visual timer |
+| --- | --- | --- |
+| A universe in a cup | Stir the galaxy | A gold star circles the rim |
+| The sky beneath you | Drag or hold a cloud | The moon crosses the floating islands |
+| The garden of touch | Brush the grass | Flowers open in sequence |
+| The invisible orchestra | Bring orbs together for a chord, touch the dark one to mute | Stars connect into a ring |
+| Catching sunlight | Move the prism or pinch the beams together | The sun traces an arc |
+| The world that waits | Touch the seed or let it grow by itself | A forest branches out |
+
+Every scene has a labeled button. Reduce Motion replaces continuous movement with still artwork, direct touch feedback and a readable timer. Music starts off. Tap the speaker to hear a local arrangement for the current world, time of day and atmosphere. Touch adds notes. No microphone, network or account is needed. After a native change, run `(cd ios && pod install --no-repo-update)` and rebuild.
+
+## Set something down
+
+From Home or check-in, pick Stone, Knot, Rain, Lantern or Paper boat. Write and Draw are optional and can be combined. Use a gesture or the equivalent button. The release returns directly to Home without asking for a rating. The system and in-app motion settings both skip animation. Exit and backgrounding discard unsaved work.
+
+A boat can always sail without saving. To keep words or a drawing, choose **Keep in Waiting Room**, review the contents and optional revisit time, then **Save thought**. A drawing alone appears as “Drawing”. The original is shown on its Waiting Room detail screen. Sketches are viewable there and removed with their thought. The editor can change the text and date. A sketch is limited to 64 strokes and 1,200 points. The artwork shows a short inscription while the confirmation editor shows the full text. See [ADR 0004](docs/adr/0004-set-something-down.md) for the encrypted schema upgrade.
+
+The artwork uses UIKit and Core Graphics in the local Expo module. After updating this native module, run `(cd ios && pod install --no-repo-update)` and rebuild the app. A JavaScript refresh alone cannot register the new view.
+
+## The Return
+
+A kept paper boat can come back. Keeping a boat preselects Tomorrow, though any time or No date can be chosen. After that time, the next time you open Unrush a small paper boat floats on the Home lake. There is no notification, badge, count or overdue label, and Home never shows the boat's words or drawing. While dated boats are still out, only a faint light shows. Tap the boat, or leave it alone.
+
+Opening it unfolds the original thought and asks “What would you like to do with this now?”:
+
+- **I'm ready to handle it** brings it ashore into My waiting room, without a date and with an optional next step.
+- **I need more time** sails it back out to Later today, Tomorrow or a picked time.
+- **It doesn't feel as heavy anymore** keeps it under Handled.
+- **Let it go** deletes it only after a separate confirmation.
+
+One boat appears at a time. Reduce Motion skips the voyage animation. Ratings are no longer saved; earlier encrypted pairs remain until Delete all local data. Home reads only a boat ID and a flag for future boats. See [ADR 0011](docs/adr/0011-return-eligibility.md).
+
+The revised build passed lint, formatting, strict typecheck, draft 7 content validation, 104 Jest tests across 22 suites, website checks, the Xcode Release simulator build and solo binary inspection. The following focused tests cover returning boats, backgrounding after rescheduling, migration and deletion. Run these from the repository root with Node 24.24.0.
+
+```sh
+for zone in UTC Pacific/Auckland Asia/Kolkata; do
+  TZ="$zone" node_modules/.bin/jest --ci --runInBand --runTestsByPath __tests__/domain/return.test.ts __tests__/ui/return.test.tsx __tests__/ui/boat-route.test.tsx __tests__/repository/repository.test.ts
+done
+maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/return.yaml
+```
+
+Use an isolated simulator with the solo app and synthetic data. The iOS export, simulator encrypted-header check and Maestro flow passed on the solo build. The flow verifies Tomorrow selection, saving, relaunch without disclosure, and confirmed deletion before the return time. The due-time path, VoiceOver, motion settings, large text and app-switcher privacy still need physical review.
+
+## Optional sound and guided practice
+
+Tap the speaker on Home, Notice the moment or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Settings → Sound and touch also offers independent gentle haptics. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory. After opt-in, music and drawing tones use media playback even in Silent Mode. Adjust media volume with the iPhone buttons and check the selected output in Control Center if audio is going to headphones. The speaker control indicates startup until the native playback clock advances. A zero-volume message clears when the volume comes back up.
+
+Choose an object → Explore to cycle three questions or try a two-step exercise. Touch the object or use the labeled buttons. Skip practice returns to the object. All five original gestures still work without opening Explore. See [ADR 0005](docs/adr/0005-optional-music.md).
+
+Check the original PCM score offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to the executable to export the twelve sky loops and six daylight world loops for review.
+
+```sh
+score_dir="$(mktemp -d)"
+xcrun swiftc -O -module-cache-path "$score_dir/cache" modules/unrush-privacy/ios/Score.swift scripts/verify-score.swift -o "$score_dir/verify"
+"$score_dir/verify"
+```
+
 ## Sky and motion
 
 All screens share a lake backdrop. The device clock sets dawn at 05:00, daylight at 08:00, dusk at 17:00 and night at 20:00 in local time. Dawn blends daylight and dusk artwork. The foreground clock is checked every 30 seconds and again on return. These are artistic time bands, independent of sunrise, location, weather services and check-in answers.
 
-In Settings → Atmosphere, choose Clear, Rain or Mist. The effect lasts until changed or the app process restarts. No extra data is saved. Rain and mist stop moving when the screen loses focus or the app leaves the foreground. In Notice the moment, the moon follows elapsed timer progress along an arc. Pausing stops it, and Untimed omits it. Either iOS Reduce Motion or the in-app setting keeps weather and moon static while the countdown remains readable.
+In Settings → Atmosphere, choose Clear, Rain or Mist. The effect lasts until changed or the app process restarts. No extra data is saved. Rain and mist stop moving when the screen loses focus or the app leaves the foreground. In timed worlds a moon follows elapsed time and stops when paused. Untimed omits the countdown and lets the scene unfold at its own pace. Either iOS Reduce Motion or the in-app setting keeps weather and moon static while the countdown remains readable.
 
 ## Run locally
 
@@ -53,6 +147,12 @@ xcodebuild -workspace ios/UnrushDev.xcworkspace -scheme UnrushDev \
 xcrun simctl install "${UNRUSH_SIMULATOR_ID}" \
   "${UNRUSH_DERIVED_DATA}/Build/Products/Release-iphonesimulator/UnrushDev.app"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+# Compare native frames in memory on an Apple Silicon simulator
+xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios16.0-simulator \
+  -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+  modules/unrush-privacy/ios/MomentWorld.swift scripts/verify-worlds.swift \
+  -o "$UNRUSH_DERIVED_DATA/verify-worlds"
+xcrun simctl spawn "$UNRUSH_SIMULATOR_ID" "$UNRUSH_DERIVED_DATA/verify-worlds"
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/core.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-swipe.yaml
@@ -62,10 +162,26 @@ maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/perspective-background.yam
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/waiting.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/sky.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/slow.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/worlds.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/worlds-reduced-motion.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/worlds-touch.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/soundscape.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passages.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passages-reduced-motion.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/boat.yaml
+maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/passage-privacy.yaml
 maestro test --udid "${UNRUSH_SIMULATOR_ID}" .maestro/wipe.yaml
 ```
 
 After saving a synthetic thought and before wiping, run `scripts/check-simulator-storage.sh "$UNRUSH_SIMULATOR_ID"`. This checks the header and unkeyed SQLite behavior without printing file contents. Physical Keychain/file protection and backup behavior have a separate gate.
+
+The playback fix passed 67 host tests, lint, formatting, strict typechecking and structural content validation. Both Release builds succeeded. The simulator soundscape flow reached the native playback confirmation and reset after backgrounding. The signed app installed and launched on iPhone 17 Pro. These checks cannot confirm what was audible through the physical output.
+
+Notice the moment (draft 5) passed 78 tests across 18 suites, strict typechecking, lint, formatting and structural content validation. The score check verified six distinct world arrangements and six touch sounds alongside the original audio checks. Native simulator renders verified ambient motion, progress, still frames and button feedback in every world. Maestro exercised all six selections, the sky swipe, Pause and Resume, countdown visibility, music and silence, direct orb dragging, untimed reduced-motion reflection and Exit. Both embedded Release builds succeeded. The signed development app installed and launched on iPhone 17 Pro. Hands-on listening, gestures and system accessibility checks are pending on hardware. The release content check remains blocked by expert review.
+
+Optional music and practice (draft 4) passed all 65 host tests, lint, formatting, strict typechecking and structural content validation. The Swift score check verified distinct non-silent PCM for 12 sky mixes, five release cues and ten pitches. Both Release builds succeeded. On the iOS 27.2 simulator, soundscape, reduced-motion passages, temporary draft clearing and boat save/reopen/delete passed. The signed development build installed and launched on an iPhone 17 Pro. Physical listening, haptics, VoiceOver and interruptions remain unverified. The release validator still requires expert review.
+
+Set something down (draft 3) passed all 56 host tests, lint, formatting, strict typechecking and structural content validation. Simulator and physical iPhone Release builds succeeded. On iOS 27.2 simulator the six flows for passages, sketch boats, background clearing, reduced motion, existing Waiting Room operations and wipe passed. Unkeyed database access was rejected. The signed development build installed and launched on an iPhone 17 Pro. Physical gestures, VoiceOver and runtime network capture remain unverified. Expert review still blocks release.
 
 The living sky revision passed 45 tests across 13 suites, formatting, lint, strict typecheck and structural content validation. Both simulator and device Release builds of Unrush Dev succeeded. On the isolated iOS 27.2 simulator, the sky flow passed for Rain, timer controls, Mist, a no-writing reflection and Clear. After correcting the moon glow, Home and timer screenshots, reduced-motion navigation, core and wipe flows passed. Unkeyed SQLite access was rejected before wiping. The signed build installed and launched on an iPhone 17 Pro. Physical touch, VoiceOver, airplane mode and runtime network capture remain unverified. The release content check continues to block on expert review.
 
@@ -78,13 +194,13 @@ The 100-question surreal revision (content `1.0.0-draft.2`) passed all 34 host t
 ```text
 app/                     Expo Router routes and onboarding guard
 assets/                  Offline app icons for each iOS identity
-src/application/         Thought and optional rating use cases
+src/application/         Thought and return use cases
 src/domain/              Validation, calendar, recommendation and timer
 src/features/            Native screen flows and shared thought editor
 src/providers/           Settings, foreground lifecycle and volatile session
 src/storage/             Serialized SQLCipher repository, migration and Keychain
 src/ui/                  Accessible components, tokens, shared copy and navigation
-modules/unrush-privacy/  Swift scene cover and protected storage directory
+modules/unrush-privacy/  Swift scene cover, protected directory, drawing and audio
 plugins/                 Simulator-only Keychain build configuration
 content/ and contracts/  Canonical versioned prompts and TypeScript interfaces
 __tests__/ and .maestro/ Host tests and local simulator flows
@@ -93,3 +209,23 @@ reference/prototype/     Original visual reference
 ```
 
 Generated iOS targets live in ignored `ios/`. Native source lives under `modules/`. Use `expo prebuild --clean` only to regenerate `ios/` from the tracked sources and intended variant. The [toolchain ADR](docs/adr/0001-toolchain.md) and [storage ADR](docs/adr/0002-encrypted-storage.md) record the local decisions.
+
+## Website and local preview
+
+With Node 24.24.0, run from the repository root.
+
+```sh
+node website/build.mjs
+node website/check.mjs
+node_modules/.bin/eslint website/*.js website/*.mjs
+node_modules/.bin/prettier --check website
+python3 -m http.server 4179 --bind 127.0.0.1 --directory dist/site
+```
+
+Open http://127.0.0.1:4179/ or open dist/site/index.html directly. The static generator uses the app's standalone skyPhase function, original moon and skies, four synthetic solo simulator captures and the release drafts. Node may report module detection for sky.ts. No runtime server logic or package installation is needed for the static output. Never serve the repository root.
+
+Local preview checks passed in Chrome at 320, 390 and 1366 CSS pixels, including sky selection, motion preference, activity images and help navigation. Physical Safari and VoiceOver review remain open. The owner approved free publication of the informational website only. GitHub Pages serves the static files from the root of the separate `gh-pages` branch at [Unrush](https://evansasuboahstetson.github.io/unrush/). Source changes on the app branch do not redeploy the website. The iPhone app policy is still a draft pending operator and contact details, support practices and final review. See ADR 0009.
+
+### Quiet ending preview
+
+On `codex/quiet-finish`, Home offers the four activities first, then the optional check-in. Exit returns home from Finish or a release scene. The finishing moon drifts while focused unless motion is reduced. No further tap is needed to complete the moment. My waiting room remains user-initiated. Rebuild with the solo instructions above and run `.maestro/solo-store.yaml` to capture the updated screens, including the empty lantern release. The site uses the same Home question and the message “An app designed to help you put your phone down.” This preview does not update the prior device archive.

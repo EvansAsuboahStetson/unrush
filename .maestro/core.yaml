@@ -10,10 +10,8 @@ appId: com.unrush.app.dev
 - assertVisible: What would help right now?
 - tapOn: I need a moment
 - tapOn: I'm upset
-- swipe:
-    direction: UP
-    duration: 450
-- tapOn: Continue
+- assertVisible: A moment you could try
+- assertNotVisible: How rushed do you feel right now?
 - tapOn: See it differently
 - assertVisible: You don't have to explain.
 - tapOn: A friend
@@ -22,10 +20,15 @@ appId: com.unrush.app.dev
     element: Finish
 - tapOn: Finish
 - assertVisible: A moment for yourself.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit
 - tapOn: Close my day
-- scrollUntilVisible:
-    element: Close my day
-- tapOn: Close my day
+- assertNotVisible:
+    id: thought-input
+- assertVisible: Plan for tomorrow
+- tapOn:
+    text: Close my day
+    index: 1
 - assertVisible: A moment for yourself.
-- tapOn: Return home
+- assertNotVisible: Return home
+- tapOn: Exit

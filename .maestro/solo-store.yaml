@@ -1,0 +1,74 @@
+appId: com.unrush.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|I need a moment"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- assertVisible: What would help right now?
+- assertNotVisible: Quiet Together
+- assertVisible: Turn music on
+- takeScreenshot: 01-home
+- tapOn: I need a moment
+- assertNotVisible: How rushed do you feel right now?
+- tapOn: I'm upset
+- assertVisible: A moment you could try
+- assertNotVisible: Close my day
+- tapOn: See it differently
+- tapOn: A friend
+- assertVisible: Exit
+- assertNotVisible:
+    id: perspective-reflection
+- takeScreenshot: 02-perspective
+- tapOn: Finish
+- assertVisible: Exit
+- assertNotVisible: Save privately
+- assertVisible: You're free to put your phone down.
+- takeScreenshot: 03-finish
+- assertNotVisible: Return home
+- tapOn: Exit
+- tapOn: Set something down
+- takeScreenshot: 04-objects
+- tapOn: Lantern
+- assertVisible: Exit
+- takeScreenshot: 05-lantern
+- tapOn: Let it rise
+- assertVisible: Nothing was saved.
+- assertVisible: Exit
+- assertNotVisible: Return home
+- takeScreenshot: 05-release
+- tapOn: Exit
+- tapOn: Close my day
+- assertNotVisible:
+    id: thought-input
+- assertVisible: Plan for tomorrow
+- takeScreenshot: 06-close
+- tapOn:
+    text: Close my day
+    index: 1
+- assertVisible: A moment for yourself.
+- assertNotVisible: Return home
+- tapOn: Exit
+- tapOn: Notice the moment
+- assertVisible: A universe in a cup
+- takeScreenshot: 07-worlds
+- scrollUntilVisible:
+    element: Start
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 400
+- assertVisible: Pause
+- assertVisible: Exit
+- takeScreenshot: 08-stars
+- tapOn:
+    text: Pause
+    waitToSettleTimeoutMs: 400
+- tapOn: End early
+- assertNotVisible: Return home
+- tapOn: Exit
+- assertVisible: Turn music on

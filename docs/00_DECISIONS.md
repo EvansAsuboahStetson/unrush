@@ -17,6 +17,7 @@ Status: proposed engineering defaults for owner review, 2026-12-17. Product dire
 | D12 | No notifications in MVP; revisit is an in-app date, not a reminder | Reduce permissions and pressure; revisit UI never implies a notification was scheduled. |
 | D13 | iOS minimum target 17.0 if selected SDK supports it; support newer SDK floor if needed with owner notice | Proposed baseline, verify against chosen SDK and Apple requirements before pinning. |
 | D14 | No persisted perspective text; waiting-room notes and optional paired session ratings only | Data minimization. Closure can create a waiting thought only by explicit choice. |
+| D15 | The Return: kept paper boats may return to the Home lake after their time, only when the user opens the app; ratings are no longer persisted | Owner decision 2026-12-19, [ADR 0010](adr/0010-the-return.md). Supersedes the paired-rating part of D14. |
 
 ## Owner inputs before public release
 Legal entity and contact, final brand and bundle ID, Apple Developer membership and signing access, Expo project owner, domains, approved privacy/support URLs, target storefronts, reviewer for psychology content, accessibility review and release approval. Do not block local scaffolding on these. Do not purchase or register anything automatically.

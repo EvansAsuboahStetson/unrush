@@ -1,0 +1,161 @@
+import { MusicProvider } from '../../src/ui/music';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Passage } from '../../src/features/passage';
+jest.mock('../../src/ui/passage-art', () => ({
+  PassageArt: (props: { onTrace?: unknown }) => {
+    const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+    return props.onTrace ? <View testID="touch-surface" {...props} /> : null;
+  },
+}));
+const press = async (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+const setup = async () => {
+  const save = jest.fn().mockResolvedValue(undefined);
+  const exit = jest.fn();
+  await render(
+    <Passage
+      now={() => 0}
+      save={save}
+      exit={exit}
+      help={jest.fn()}
+      canSave
+      allowText
+      focus
+      active
+    />,
+  );
+  return { save, exit };
+};
+test.each([
+  ['Stone', 'Let it sink'],
+  ['Knot', 'Let it unravel'],
+  ['Rain', 'Wash it away'],
+  ['Lantern', 'Let it rise'],
+  ['Paper boat', 'Sail without saving'],
+])('%s finishes empty without a save', async (name, action) => {
+  const { save, exit } = await setup();
+  expect(screen.queryByLabelText('Thought')).toBeNull();
+  await press(name);
+  expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();
+  await press(action);
+  expect(screen.queryByText('Return home')).toBeNull();
+  expect(screen.getByText("You're free to put your phone down.")).toBeVisible();
+  await press('Exit');
+  expect(exit).toHaveBeenCalledTimes(1);
+  expect(save).not.toHaveBeenCalled();
+});
+test('writing stays temporary until the separate boat confirmation', async () => {
+  const { save } = await setup();
+  await press('Write');
+  await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic note');
+  await press('Paper boat');
+  await press('Keep in Waiting Room');
+  expect(save).not.toHaveBeenCalled();
+  await press('Save thought');
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({ text: 'Synthetic note' }), 0);
+  expect(screen.getByText('Saved in your Waiting Room.')).toBeVisible();
+});
+
+test('a sketch can sail without saving or be kept by explicit confirmation', async () => {
+  const { save } = await setup();
+  await press('Draw');
+  const pad = screen.getByTestId('touch-surface');
+  await fireEvent(pad, 'trace', { nativeEvent: { phase: 'begin', x: 0.4, y: 0.2 } });
+  await fireEvent(pad, 'trace', { nativeEvent: { phase: 'end', x: 0.4, y: 0.2 } });
+  await press('Paper boat');
+  await press('Keep in Waiting Room');
+  await press('Cancel');
+  expect(save).not.toHaveBeenCalled();
+  await press('Keep in Waiting Room');
+  await press('Save thought');
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({ drawing: '[[[400,200]]]', text: 'Drawing' }),
+    0,
+  );
+});
+
+test('a swipe on the boat discards a written draft without opening the editor', async () => {
+  const { save } = await setup();
+  await press('Write');
+  await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic boat');
+  await press('Paper boat');
+  const art = screen.getByTestId('touch-surface');
+  await fireEvent(art, 'trace', { nativeEvent: { phase: 'begin', x: 0.2, y: 0.5 } });
+  await fireEvent(art, 'trace', { nativeEvent: { phase: 'end', x: 0.9, y: 0.5 } });
+  expect(screen.getByText('Nothing was saved.')).toBeVisible();
+  expect(save).not.toHaveBeenCalled();
+});
+
+test.each(['Stone', 'Knot', 'Rain', 'Lantern', 'Paper boat'])(
+  '%s has optional questions and practice without saving',
+  async (name) => {
+    const { save } = await setup();
+    await press(name);
+    await press('Explore');
+    const question = screen.getByText(/\?$/).props.children;
+    await press('Another question');
+    expect(screen.queryByText(question)).toBeNull();
+    await press('Try it');
+    await press('Skip practice');
+    expect(screen.getByRole('button', { name: 'Choose again' })).toBeVisible();
+    expect(save).not.toHaveBeenCalled();
+  },
+);
+
+test('sketch strokes play only when enabled and send only musical parameters', async () => {
+  const adapter = {
+    soundStatus: jest.fn().mockResolvedValue('playing'),
+    configureSound: jest.fn().mockResolvedValue(undefined),
+    playTone: jest.fn().mockResolvedValue(undefined),
+    softTouch: jest.fn().mockResolvedValue(undefined),
+  };
+  let time = 0;
+  const save = jest.fn();
+  await render(
+    <MusicProvider adapter={adapter} phase="dusk" weather="Mist" active visit={1}>
+      <Passage
+        now={() => time}
+        save={save}
+        exit={jest.fn()}
+        help={jest.fn()}
+        canSave
+        allowText
+        focus
+        active
+      />
+    </MusicProvider>,
+  );
+  await press('Draw');
+  const trace = (phase: string, y: number) =>
+    fireEvent(screen.getByTestId('touch-surface'), 'trace', { nativeEvent: { phase, x: 0.5, y } });
+  await trace('begin', 1);
+  await trace('end', 1);
+  expect(adapter.playTone).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Drawing sounds' }));
+  await trace('begin', 1);
+  time = 50;
+  await trace('move', 0.8);
+  time = 200;
+  await trace('move', 0);
+  await trace('end', 0);
+  expect(adapter.playTone.mock.calls).toEqual([
+    ['ink', 0, 1.8, 0],
+    ['ink', 9, expect.closeTo(0.65), 0],
+  ]);
+  expect(save).not.toHaveBeenCalled();
+});
+
+test('keeping a boat defaults to tomorrow and explains the voluntary return', async () => {
+  const { save } = await setup();
+  await press('Write');
+  await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic boat');
+  await press('Paper boat');
+  await press('Keep in Waiting Room');
+  expect(screen.getByRole('radio', { name: 'Tomorrow' })).toBeSelected();
+  expect(
+    screen.getByText(
+      'A dated boat floats back to the lake after that time, when you next open Unrush. No reminder is sent.',
+    ),
+  ).toBeVisible();
+  await press('Save thought');
+  expect(save.mock.calls[0][0].revisitAt).toEqual(expect.any(String));
+});
