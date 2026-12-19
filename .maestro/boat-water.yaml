@@ -1,0 +1,29 @@
+appId: com.unrush.app
+---
+# Solo simulator, default text size. Tap below the hull, then swipe across the water.
+- launchApp
+- tapOn: Set something down
+- scrollUntilVisible:
+    element: Paper boat
+- tapOn: Paper boat
+- assertVisible: Sail without saving
+- takeScreenshot: afloat
+- startRecording: voyage
+- tapOn:
+    point: "30%,43%"
+    waitToSettleTimeoutMs: 100
+- takeScreenshot: ripple
+- assertVisible: Sail without saving
+- assertVisible: Exit
+- swipe:
+    start: "21%,40%"
+    end: "77%,40%"
+    duration: 900
+    waitToSettleTimeoutMs: 200
+- assertVisible: A moment for yourself.
+- takeScreenshot: sailing
+- waitForAnimationToEnd:
+    timeout: 4500
+- stopRecording
+- tapOn: Exit
+- assertVisible: What would help right now?
