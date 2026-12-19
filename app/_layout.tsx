@@ -60,6 +60,7 @@ function Routes() {
               <Stack.Screen name="experience/waiting" />
               <Stack.Screen name="waiting-room/index" />
               <Stack.Screen name="waiting-room/[id]" />
+              <Stack.Screen name="boat/[id]" />
             </Stack.Protected>
           </Stack>
         </Music>

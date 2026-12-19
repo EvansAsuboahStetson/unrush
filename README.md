@@ -58,6 +58,21 @@ A boat can always sail without saving. To keep words or a drawing, choose **Keep
 
 The artwork uses UIKit and Core Graphics in the local Expo module. After updating this native module, run `(cd ios && pod install --no-repo-update)` and rebuild the app. A JavaScript refresh alone cannot register the new view.
 
+## The Return
+
+A kept paper boat can come back. Keeping a boat preselects Tomorrow, though any time or No date can be chosen. After that time, the next time you open Unrush a small paper boat floats on the Home lake. There is no notification, badge, count or overdue label, and Home never shows the boat's words or drawing. While dated boats are still out, only a faint light shows. Tap the boat, or leave it alone.
+
+Opening it unfolds the original thought and asks “How does this feel now?”:
+
+- **I'm ready to handle it** brings it ashore into My waiting room, without a date and with an optional next step.
+- **I need more time** sails it back out to Later today, Tomorrow or a picked time.
+- **It doesn't feel as heavy anymore** keeps it under Handled.
+- **Let it go** deletes it only after a separate confirmation.
+
+One boat appears at a time. Reduce Motion skips the voyage animation. Ratings are no longer saved; schema 3 removes any stored rating pairs. See [ADR 0010](docs/adr/0010-the-return.md).
+
+The December 19 host run passed lint, format, strict typecheck, content validation (draft 6), 97 Jest tests in 21 suites, `expo-doctor` and `expo export --platform ios` on Linux with Node 24.24.0. The Return has not been run on a simulator or device yet. `.maestro/return.yaml` is untested, and the returned-boat path needs a simulator clock or device set past a boat's time.
+
 ## Optional sound and guided practice
 
 Tap the speaker on Home, Notice the moment or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Settings → Sound and touch also offers independent gentle haptics. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory. After opt-in, music and drawing tones use media playback even in Silent Mode. Adjust media volume with the iPhone buttons and check the selected output in Control Center if audio is going to headphones. The speaker control indicates startup until the native playback clock advances. A zero-volume message clears when the volume comes back up.
@@ -170,7 +185,7 @@ The 100-question surreal revision (content `1.0.0-draft.2`) passed all 34 host t
 ```text
 app/                     Expo Router routes and onboarding guard
 assets/                  Offline app icons for each iOS identity
-src/application/         Thought and optional rating use cases
+src/application/         Thought and return use cases
 src/domain/              Validation, calendar, recommendation and timer
 src/features/            Native screen flows and shared thought editor
 src/providers/           Settings, foreground lifecycle and volatile session

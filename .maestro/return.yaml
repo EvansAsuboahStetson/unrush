@@ -1,0 +1,39 @@
+appId: com.unrush.app.dev
+---
+# The Return: a kept boat defaults to tomorrow, and Home never shows its words before it returns.
+# The returned path needs a due boat: set the simulator clock past the boat's time, or test on a device.
+- launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Set something down
+- tapOn: Write
+- tapOn:
+    id: passage-text
+- inputText: Synthetic return marker
+- tapOn: Paper boat
+- tapOn: Keep in Waiting Room
+- assertVisible:
+    text: Tomorrow
+    selected: true
+- scrollUntilVisible:
+    element: A dated boat floats back to the lake after that time, when you next open Unrush. No reminder is sent.
+- scrollUntilVisible:
+    element: Save thought
+- tapOn: Save thought
+- assertVisible: Saved in your Waiting Room.
+- tapOn: Exit
+- stopApp
+- launchApp
+- assertVisible: What would help right now?
+- assertNotVisible: Synthetic return marker
+- assertNotVisible: "A paper boat has come back. Open it when you're ready."
+- tapOn: My waiting room
+- tapOn: Synthetic return marker
+- scrollUntilVisible:
+    element: Delete thought
+- tapOn: Delete thought
+- tapOn: Confirm deletion

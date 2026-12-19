@@ -44,3 +44,14 @@ test('every object includes three separate questions and a two-step practice', (
   };
   expect(validateContent({ ...content, waiting })).toContain('Invalid release scenes.');
 });
+
+test('The Return has four choices, a confirmation and a time placeholder', () => {
+  expect(Object.keys(content.return.choices)).toEqual(['ready', 'time', 'lighter', 'letGo']);
+  expect(content.return.results.time).toContain('{time}');
+  const results = { ...content.return.results, time: 'Back on the lake.' };
+  expect(validateContent({ ...content, return: { ...content.return, results } })).toContain(
+    'Invalid return copy.',
+  );
+  const { letGo: _letGo, ...missing } = content.return;
+  expect(validateContent({ ...content, return: missing })).toContain('Invalid return copy.');
+});

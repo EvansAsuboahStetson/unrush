@@ -34,6 +34,7 @@ function useAppModel() {
   const [resumeRequest, setResumeRequest] = useState(0);
   const resumed = useRef(0);
   const [backgrounds, setBackgrounds] = useState(0);
+  const [lakeRest, setLakeRest] = useState(-1);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const statusRef = useRef(status);
@@ -176,6 +177,9 @@ function useAppModel() {
     session,
     startSession,
     endSession: useCallback(() => setSession(null), []),
+    /** After one boat is answered, the next returned boat waits until the app has been backgrounded. */
+    lakeResting: lakeRest === backgrounds,
+    restLake: useCallback(() => setLakeRest(backgrounds), [backgrounds]),
     setSavedSettings,
     accept,
     wipe,

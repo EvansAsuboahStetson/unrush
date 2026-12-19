@@ -50,8 +50,8 @@ export function SettingsView({
       <AtmospherePicker />
       <Section>Local storage</Section>
       <Copy>
-        Saved thoughts, private ratings and settings are encrypted on this device. There is no
-        account or sync.
+        Saved thoughts and settings are encrypted on this iPhone. There is no account or sync. Saved
+        thoughts are not backed up and will not move to a new iPhone. Ratings are never saved.
       </Copy>
       <Section>Accessibility</Section>
       <Copy>

@@ -143,3 +143,19 @@ test('sketch strokes play only when enabled and send only musical parameters', a
   ]);
   expect(save).not.toHaveBeenCalled();
 });
+
+test('keeping a boat defaults to tomorrow and explains the voluntary return', async () => {
+  const { save } = await setup();
+  await press('Write');
+  await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic boat');
+  await press('Paper boat');
+  await press('Keep in Waiting Room');
+  expect(screen.getByRole('radio', { name: 'Tomorrow' })).toBeSelected();
+  expect(
+    screen.getByText(
+      'A dated boat floats back to the lake after that time, when you next open Unrush. No reminder is sent.',
+    ),
+  ).toBeVisible();
+  await press('Save thought');
+  expect(save.mock.calls[0][0].revisitAt).toEqual(expect.any(String));
+});
