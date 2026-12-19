@@ -1,7 +1,7 @@
 appId: com.unrush.app
 ---
 # The Return: a kept boat defaults to tomorrow, and Home never shows its words before it returns.
-# The returned path needs a due boat: set the simulator clock past the boat's time, or test on a device.
+# Run return-minute.yaml separately to exercise arrival with a real clock.
 - launchApp
 - extendedWaitUntil:
     visible: "I am 18 or older|I need a moment"
@@ -34,7 +34,7 @@ appId: com.unrush.app
     text: Tomorrow
     selected: true
 - scrollUntilVisible:
-    element: A dated boat floats back to the lake after that time, when you next open Unrush. No reminder is sent.
+    element: Your boat will appear on Home when its time comes. No reminder is sent.
 - scrollUntilVisible:
     element: Save thought
 - tapOn: Save thought
