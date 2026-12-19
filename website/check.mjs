@@ -5,6 +5,8 @@ const base = 'dist/site';
 for (const page of ['index.html', 'privacy/index.html', 'support/index.html']) {
   const html = readFileSync(join(base, page), 'utf8');
   assert.match(html, /<h1/);
+  if (page === 'index.html')
+    assert(html.includes('An app designed to help you put your phone down.'));
   assert.match(html, /Privacy/);
   assert.match(html, /Support/);
   for (const [, path] of html.matchAll(/(?:href|src)="([^"#]+)[^"]*"/g)) {

@@ -44,14 +44,14 @@ for (const page of pages) {
  ${header}
  <div class="scene" aria-hidden="true"><div class="night"></div><div class="dusk"></div><div class="day"></div><div class="shade"></div><div id="stars"></div><img class="moon" alt="" src="moon.png"></div>
  <div class="intro"><h1>The world can <em>wait.</em></h1>
- <p>A quiet place on your iPhone to slow down,<br> let go, and come back to the moment.</p>
+ <p>An app designed to help you put your phone down.</p>
  <a class="cta" href="#app">Explore Unrush</a></div>
  <div class="tools">
  <label class="picker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20M5 20h14M6 13a6 6 0 0 1 12 0M12 2v2M3 6l2 2M21 6l-2 2"/></svg><span id="phase">Local sky</span><i></i>
  <select aria-label="Choose a sky"><option value="auto">Local time</option><option value="dawn">Dawn</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
  <button id="motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>Pause motion</span></button>
  </div></section>
- <section id="app"><div class="choices"><small>Unrush for iPhone</small><h2>What do you need<br> right now?</h2>
+ <section id="app"><div class="choices"><small>Unrush for iPhone</small><h2>What would help<br> right now?</h2>
  ${moments.map(([id, name, copy], index) => `<details name="activity" ${index ? '' : 'open'}><summary>${name}</summary><p>${copy}</p><div class="phone"><img loading="lazy" src="${id}.png" alt="${name} in Unrush on iPhone"></div></details>`).join('')}
  </div></section>
  <section class="privacy"><h2>A little space of your own.</h2><p>Unrush works offline without an account. Writing is optional, and anything you choose to save stays on your iPhone.</p><a href="privacy/index.html">Read the privacy policy</a></section></main><script src="sky.js"></script>`;

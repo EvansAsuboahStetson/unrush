@@ -179,6 +179,7 @@ em {
   color: #ffe6c0;
 }
 .intro p {
+  text-wrap: balance;
   font-size: clamp(1.125rem, 1.52vw, 1.5rem);
   line-height: 1.5;
   margin: 22px auto 32px;
