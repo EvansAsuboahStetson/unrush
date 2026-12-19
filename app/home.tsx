@@ -10,7 +10,7 @@ export default function Home() {
   const app = useApp();
   const focused = useIsFocused();
   const endSession = app.endSession;
-  const { canSave, deps } = app;
+  const { canSave, deps, lakeResting } = app;
   const [lake, setLake] = useState<Lake | null>(null);
   useFocusEffect(
     useCallback(() => {
@@ -22,18 +22,25 @@ export default function Home() {
       let live = true;
       setLake(null);
       if (!canSave) return;
-      deps.repository
-        .lake(deps.clock.nowMs())
-        .then((value) => {
-          if (live) setLake(value);
-        })
-        .catch(() => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      async function refresh() {
+        try {
+          const value = await deps.repository.lake(deps.clock.nowMs());
+          if (!live) return;
+          setLake(value);
+          if (value.held && !value.returned && !lakeResting) {
+            timer = setTimeout(refresh, 5000);
+          }
+        } catch {
           if (live) setLake(null);
-        });
+        }
+      }
+      void refresh();
       return () => {
         live = false;
+        clearTimeout(timer);
       };
-    }, [canSave, deps]),
+    }, [canSave, deps, lakeResting]),
   );
   return (
     <HomeView

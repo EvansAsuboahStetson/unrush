@@ -1,7 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import type { ISOInstant, RevisitChoice, Thought } from '../../contracts/domain';
 import {
   releaseBoat,
@@ -16,8 +16,6 @@ import { decodeInk } from '../domain/ink';
 import { resolveRevisit } from '../domain/revisit';
 import { useApp } from '../providers/AppProvider';
 import { unsaved } from '../ui/copy';
-import { PaperBoat } from '../ui/lake';
-import { useReducedMotion } from '../ui/motion';
 import { PassageArt } from '../ui/passage-art';
 import { Busy, Button, Copy, Field, InlineError, MomentPanel, Screen } from '../ui/primitives';
 import { openHelp, returnHome } from '../ui/route';
@@ -34,56 +32,6 @@ const shortDateTime = (iso: ISOInstant) =>
   new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(iso),
   );
-const endings: Record<Outcome, { x: number; y: number; scale: number; opacity: number }> = {
-  ready: { x: -90, y: 26, scale: 1, opacity: 1 },
-  time: { x: 40, y: -46, scale: 0.45, opacity: 0.55 },
-  lighter: { x: 0, y: -90, scale: 0.7, opacity: 0 },
-  letGo: { x: 0, y: 28, scale: 0.9, opacity: 0 },
-};
-
-function Voyage({ outcome }: { outcome: Outcome | null }) {
-  const reduce = useReducedMotion();
-  const [progress] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (!outcome || reduce) {
-      progress.setValue(outcome ? 1 : 0);
-      return;
-    }
-    const voyage = Animated.timing(progress, {
-      toValue: 1,
-      duration: 1400,
-      easing: Easing.inOut(Easing.sin),
-      useNativeDriver: true,
-    });
-    voyage.start();
-    return () => voyage.stop();
-  }, [outcome, progress, reduce]);
-  const end = endings[outcome ?? 'ready'];
-  const to = (value: number, from: number) =>
-    outcome ? progress.interpolate({ inputRange: [0, 1], outputRange: [from, value] }) : from;
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      pointerEvents="none"
-      style={styles.voyage}
-    >
-      <Animated.View
-        style={{
-          opacity: to(end.opacity, 1),
-          transform: [
-            { translateX: to(end.x, 0) },
-            { translateY: to(end.y, 0) },
-            { scale: to(end.scale, 1) },
-          ],
-        }}
-      >
-        <PaperBoat size={1.6} />
-      </Animated.View>
-    </View>
-  );
-}
-
 export function ReturnedBoatView({
   boat,
   now,
@@ -163,7 +111,12 @@ export function ReturnedBoatView({
       focus={focus}
       scrollKey={done ? 'done' : String(stage)}
     >
-      <Voyage outcome={done?.done ?? null} />
+      <PassageArt
+        scene={`boat:${done?.done ?? 'open'}`}
+        active={focus}
+        released={!!done}
+        height={152}
+      />
       {done ? (
         <>
           <Copy editorial>{done.message}</Copy>
@@ -326,7 +279,3 @@ function Loaded({ id }: { id: string }) {
     />
   );
 }
-
-const styles = StyleSheet.create({
-  voyage: { height: 96, alignItems: 'center', justifyContent: 'center' },
-});

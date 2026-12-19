@@ -108,7 +108,7 @@ export function validateContent(raw: unknown, release = false): string[] {
     keys.every((key) => nonempty(object(value)[key]));
   if (
     !refs(back.evidenceIds) ||
-    !within(back, ['title', 'arrival', 'question', 'keepNotice']) ||
+    !within(back, ['title', 'arrival', 'minute', 'question', 'keepNotice']) ||
     !within(back.choices, ['ready', 'time', 'lighter', 'letGo']) ||
     !within(back.ready, ['prompt', 'action']) ||
     !within(back.time, ['prompt', 'action']) ||

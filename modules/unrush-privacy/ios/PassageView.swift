@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import UIKit
+import MetalKit
 
 // All coordinates are local to the artwork. Nothing is captured to disk.
 private final class PrismGestures: NSObject, UIGestureRecognizerDelegate {
@@ -58,13 +59,75 @@ final class PassageView: ExpoView {
       onTrace(["phase": phase, "x": x, "y": y, "orb": world.picked, "near": world.chord])
       return
     }
+    if phase == "begin" || phase == "move" {
+      water?.disturb(CGPoint(x: x, y: y), time: tide, began: phase == "begin")
+    }
     touchX = phase == "end" || phase == "cancel" ? -1 : x
     touchY = y
     onTrace(["phase": phase, "x": x, "y": y])
   }
 
+  var liveWater = false { didSet { if oldValue != liveWater { refresh() } } }
+  private var water: LakeSurface?
+  private var overlay: PaperOverlay?
+
+  private func updateWater() {
+    guard isBoat, liveWater, motion, window != nil, !UIAccessibility.isReduceMotionEnabled else {
+      overlay?.removeFromSuperview()
+      overlay = nil
+      water?.layer.removeFromSuperlayer()
+      water = nil
+      return
+    }
+    if let water {
+      water.layer.isOpaque = scene != "boat:home"
+      return
+    }
+    guard let surface = LakeSurface() else { return }
+    surface.layer.isOpaque = scene != "boat:home"
+    water = surface
+    layer.addSublayer(surface.layer)
+    let paper = PaperOverlay(frame: bounds)
+    paper.backgroundColor = .clear
+    paper.isOpaque = false
+    paper.isUserInteractionEnabled = false
+    paper.contentMode = .redraw
+    paper.paint = { [weak self] context in self?.drawBoat(context) }
+    overlay = paper
+    addSubview(paper)
+    setNeedsLayout()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard let water else { return }
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    water.layer.frame = bounds
+    let resolution = min(contentScaleFactor, 2)
+    water.layer.drawableSize = CGSize(width: bounds.width * resolution, height: bounds.height * resolution)
+    overlay?.frame = bounds
+    CATransaction.commit()
+  }
+
   private var clock: Timer?
   private var start: TimeInterval = 0
+  private var isBoat: Bool { scene == "boat" || scene.hasPrefix("boat:") }
+  private var paper: UIImage?
+  var paperURI = "" {
+    didSet {
+      guard oldValue != paperURI else { return }
+      paper = nil
+      // Resolve only the bundled paper material. No remote image loading.
+      if let url = URL(string: paperURI), url.isFileURL,
+         url.lastPathComponent == "washi.png",
+         url.standardizedFileURL.path.hasPrefix(Bundle.main.bundlePath + "/") {
+        paper = UIImage(contentsOfFile: url.path)
+      }
+      setNeedsDisplay()
+    }
+  }
+  private var tide: CGFloat = 0
   private var time: CGFloat = 0
   private var strokes: [[[Int]]] = []
   var practice = 0 { didSet { setNeedsDisplay() } }
@@ -114,9 +177,31 @@ final class PassageView: ExpoView {
   private func refresh() {
     clock?.invalidate()
     clock = nil
+    updateWater()
     time = released ? 1 : 0
     defer { setNeedsDisplay() }
     guard motion, window != nil, !UIAccessibility.isReduceMotionEnabled else { return }
+    if isBoat {
+      let duration = scene == "boat" ? 3.3 : 2.1
+      var previous = CACurrentMediaTime()
+      let tick = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] timer in
+        guard let self, !UIAccessibility.isReduceMotionEnabled else {
+          timer.invalidate()
+          return
+        }
+        let now = CACurrentMediaTime()
+        self.tide += min(now - previous, 0.1)
+        previous = now
+        self.time = self.released ? min(1, (CACurrentMediaTime() - self.start) / duration) : 0
+        if let overlay = self.overlay { overlay.setNeedsDisplay() }
+        else { self.setNeedsDisplay() }
+        if self.time >= 1 && self.water == nil { timer.invalidate() }
+      }
+      time = released ? min(1, (CACurrentMediaTime() - start) / duration) : 0
+      clock = tick
+      RunLoop.main.add(tick, forMode: .common)
+      return
+    }
     if worldID != nil {
       let tick = Timer(timeInterval: 1.0 / 24, repeats: true) { [weak self] timer in
         guard let self else {
@@ -207,6 +292,10 @@ final class PassageView: ExpoView {
       trace(bounds, color: pearl, width: 2.5)
       return
     }
+    if isBoat {
+      if overlay == nil { drawBoat(c) }
+      return
+    }
     let unit = min(bounds.width / 310, bounds.height / 250)
     c.translateBy(x: bounds.midX, y: bounds.midY)
     c.scaleBy(x: unit, y: unit)
@@ -216,7 +305,7 @@ final class PassageView: ExpoView {
     let dx: CGFloat = held ? (touchX - 0.5) * 100 : 0
     let dy: CGFloat = held ? (touchY - 0.5) * 85 : 0
     let step = CGFloat(practice)
-    let warm = scene == "lantern" || scene == "boat"
+    let warm = scene == "lantern"
     let light = warm ? gold : ice
     glow(c, 0, 0, 122, light.withAlphaComponent(0.16 + step * 0.055))
     // An elliptical trail passes behind the object and opens out on release.
@@ -337,33 +426,6 @@ final class PassageView: ExpoView {
         c.strokePath()
       }
       c.translateBy(x: 0, y: p * 86)
-    case "boat":
-      c.translateBy(x: dx + 98 * p, y: 32 - 89 * p + sin(p * 13) * 5)
-      c.scaleBy(x: 1 - 0.78 * p, y: 1 - 0.78 * p)
-      let fold: CGFloat = practice == 1 ? -0.85 : practice == 2 ? 0.6 : min(1, p * 4)
-      c.rotate(by: 0.045 * sin(p * 12) + dx * 0.001)
-      for i in 0..<14 {
-        let y = CGFloat(i) * 2.8 + 36
-        let w = CGFloat(52 - i * 3)
-        let offset = sin(CGFloat(i) * 1.7 + p * 10) * 7
-        c.setFillColor(gold.withAlphaComponent(0.27 - CGFloat(i) * 0.017).cgColor)
-        c.fill(CGRect(x: -w + offset, y: y, width: 2 * w, height: 1.4))
-      }
-      let peak = CGPoint(x: 0, y: -46 - 22 * fold)
-      let left = CGPoint(x: -94, y: -13 - 10 * fold)
-      let right = CGPoint(x: 94, y: -13 - 10 * fold)
-      let l = CGPoint(x: -55, y: 32)
-      let r = CGPoint(x: 55, y: 32)
-      polygon([l, peak, r], pearl)
-      polygon([peak, CGPoint(x: 10, y: 20), r], gold)
-      polygon(
-        [left, l, r, right, CGPoint(x: 0, y: 10)],
-        UIColor(red: 0.86, green: 0.57, blue: 0.32, alpha: 1))
-      polygon([left, l, CGPoint(x: 0, y: 10)], gold)
-      polygon([right, r, l], pearl)
-      c.translateBy(x: 0, y: 16)
-      labelColor = .black
-      labelWidth = 80
     default:
       c.translateBy(x: dx * 0.4, y: dy * 0.6 - 104 * p)
       c.scaleBy(x: 1 - p * 0.94, y: 1 - p * 0.94)
@@ -423,16 +485,377 @@ final class PassageView: ExpoView {
         .foregroundColor: labelColor, .paragraphStyle: style,
       ])
     c.restoreGState()
-    if scene == "stone" || scene == "boat" {
+    if scene == "stone" {
       for i in 0..<5 {
         let radius = 32 + CGFloat(i * 16) + 45 * p
-        let y = 70 + CGFloat(i * 6) - (scene == "boat" ? 92 * p : 0)
-        let x = scene == "boat" ? 98 * p : 0
+        let y = 70 + CGFloat(i * 6)
         let wave = UIBezierPath(
-          ovalIn: CGRect(x: x - radius, y: y, width: radius * 2, height: 8 + 15 * p))
+          ovalIn: CGRect(x: -radius, y: y, width: radius * 2, height: 8 + 15 * p))
         light.withAlphaComponent(0.62 - CGFloat(i) * 0.1).setStroke()
         wave.stroke()
       }
     }
+  }
+}
+
+private extension PassageView {
+  // The keel is the origin. Project each fold from the same hull so the inside
+  // and outside edges move past one another as the boat turns.
+  func foldedHull(_ c: CGContext, angle: CGFloat, swell: CGFloat, heel: CGFloat) {
+    let fold: CGFloat = practice == 1 ? 0.28 : practice == 2 ? 0.68 : 1
+    func point(_ x: CGFloat, _ height: CGFloat, _ depth: CGFloat) -> CGPoint {
+      let h = height * cos(heel) - depth * sin(heel)
+      let z = depth * cos(heel) + height * sin(heel)
+      let d = z * cos(angle) - x * sin(angle)
+      let perspective = 580 / (580 - d)
+      return CGPoint(x: (x * cos(angle) + z * sin(angle)) * perspective,
+                     y: (d * 0.26 - h + x * swell) * perspective)
+    }
+    func face(_ vertices: [CGPoint], _ top: Int, _ bottom: Int) {
+      func paper(_ rgb: Int) -> CGColor {
+        UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat((rgb >> 8) & 255) / 255,
+                blue: CGFloat(rgb & 255) / 255, alpha: 1).cgColor
+      }
+      let path = UIBezierPath()
+      path.move(to: vertices[0])
+      for v in vertices.dropFirst() { path.addLine(to: v) }
+      path.close()
+      let box = path.bounds
+      c.saveGState()
+      path.addClip()
+      if let shade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                colors: [paper(top), paper(bottom)] as CFArray, locations: nil) {
+        c.drawLinearGradient(shade, start: CGPoint(x: box.midX, y: box.minY),
+          end: CGPoint(x: box.midX, y: box.maxY), options: [])
+      }
+      if let paper = self.paper {
+        // Keep fibers attached to the first edge of each projected face.
+        let edge = vertices[1]
+        c.translateBy(x: vertices[0].x, y: vertices[0].y)
+        c.rotate(by: atan2(edge.y - vertices[0].y, edge.x - vertices[0].x))
+        paper.draw(in: CGRect(x: -140, y: -140, width: 300, height: 300),
+                   blendMode: .multiply, alpha: 0.84)
+      }
+      c.restoreGState()
+      c.setStrokeColor(pearl.withAlphaComponent(0.55).cgColor)
+      path.lineWidth = 0.65
+      path.stroke()
+    }
+    let bow = point(109, 49 * fold, 0)
+    let stern = point(-109, 49 * fold, 0)
+    let far = point(0, 28, -35)
+    let near = point(0, 28, 35)
+    let peak = point(0, 86 * fold, 0)
+    let ridge = point(0, 9, 29)
+    let left = point(-62, 2, 0)
+    let right = point(62, 2, 0)
+    let keel = point(0, 4, 19)
+    face([stern, far, left], 0xeed5af, 0x765439)
+    face([far, bow, right], 0xffe4ac, 0xb77642)
+    face([left, peak, ridge], 0xfffdf4, 0xe6b577)
+    face([peak, right, ridge], 0xffc696, 0x633832)
+    face([stern, near, keel, left], 0xfff9dc, 0xdba96f)
+    face([stern, left, keel], 0xf5b77f, 0x854e3b)
+    face([near, bow, right, keel], 0xfffef3, 0xffcb90)
+    face([bow, right, keel], 0xffdbab, 0x946653)
+  }
+
+  func drawBoat(_ c: CGContext) {
+    let p = time * time * (3 - 2 * time)
+    let away = scene == "boat" || scene == "boat:time"
+    let dock = scene == "boat:ready"
+    let lift = scene == "boat:lighter"
+    let sink = scene == "boat:letGo"
+    let arrival = scene == "boat:home" && motion ? pow(max(0, 1 - tide / 3.8), 3) : 0
+    let distance: CGFloat = away ? p : arrival * 0.48
+    let size = min(bounds.width / 328, bounds.height / (scene == "boat" ? 200 : 166))
+    // A tap disturbs the lake without pulling the hull to the finger.
+    let drag = water == nil && motion && touchX >= 0 && !released ? (touchX - 0.5) * 78 : 0
+    let x = drag + (away ? 99 * p : dock ? -51 * p : -88 * arrival) + 4 * sin(tide * 0.78)
+    let stillY = -distance * 62 + (dock ? 13 * p : 0)
+    let px = x * size / bounds.height
+    let py = stillY * size / bounds.height * 2.4
+    let wave = LakeSurface.height(px, py, tide)
+    let y = stillY + (water == nil ? 2 * sin(1.67 * tide) : -4.8 * wave)
+    let scale = 1 - 0.77 * distance
+    c.translateBy(x: bounds.midX, y: bounds.height * 0.6)
+    c.scaleBy(x: size, y: size)
+
+    if let water {
+      let boat = CGPoint(x: 0.5 + x * size / bounds.width, y: 0.6 + y * size / bounds.height)
+      let wake = away ? sin(.pi * p) : 0.65 * sin(.pi * arrival)
+      water.render(time: tide, boat: boat, scale: scale, wake: wake)
+    } else {
+      // Glints trace travelling wave crests. Their spacing opens toward the viewer.
+      c.setLineCap(.round)
+      for i in 0..<112 {
+        let k = CGFloat(i)
+        let depth = CGFloat((i * 37) % 113) / 113
+        let phase = k * 8.31 + tide * (1.2 + depth)
+        let u = 128 * sin(k * 7.43) + 4 * cos(phase)
+        let v = 110 * depth * depth - 38 + 2 * sin(phase)
+        let sun = exp(-pow((u + 73) / 48, 2))
+        let shimmer = max(0, cos(phase))
+        let intensity = (0.16 + sun * 0.7) * shimmer * shimmer
+        guard intensity > 0.02 else { continue }
+        glow(c, u, v, 1.4 + depth * 2.1, gold.withAlphaComponent(intensity))
+        c.setStrokeColor(pearl.withAlphaComponent(intensity).cgColor)
+        c.setLineWidth(0.35 + depth * 0.65)
+        c.move(to: CGPoint(x: u - depth * 4, y: v))
+        c.addLine(to: CGPoint(x: u + depth * 5, y: v - 0.55 * sin(phase)))
+        c.strokePath()
+      }
+      // Short arcs break apart as the disturbance spreads away from the keel.
+      for i in 0..<3 {
+        let age = (tide * 0.33 + CGFloat(i) / 3).truncatingRemainder(dividingBy: 1)
+        let radius = (49 + 90 * age) * scale
+        for j in 0..<18 {
+          let a = CGFloat(j) * 0.349 + 0.1 * sin(tide + CGFloat(j))
+          let opacity = (1 - age) * min(1, age * 9) * (0.28 + 0.22 * cos(5 * a + tide))
+          c.setStrokeColor(gold.withAlphaComponent(opacity).cgColor)
+          c.setLineWidth(0.8)
+          for sample in 0...6 {
+            let theta = a + CGFloat(sample) * 0.04
+            let ripple = 1.4 * sin(15 * theta - tide * 2 + age * 5)
+            let u = x * (1 - age) + radius * cos(theta)
+            let v = y * (1 - age) + radius * 0.14 * sin(theta) + ripple
+            let pt = CGPoint(x: u, y: v)
+            if sample == 0 { c.move(to: pt) } else { c.addLine(to: pt) }
+          }
+          c.strokePath()
+        }
+      }
+    }
+    c.translateBy(x: x, y: y)
+    c.scaleBy(x: scale, y: scale)
+    let alpha: CGFloat = lift || sink ? 1 - p : 1
+    c.saveGState()
+    c.scaleBy(x: 1, y: 0.14)
+    glow(c, 0, 0, 91, UIColor.black.withAlphaComponent(0.92 * alpha))
+    c.restoreGState()
+    glow(c, 0, -26, 88, gold.withAlphaComponent(0.18 * alpha))
+
+    // Rasterize only paper. Never copy the inscription or drawing into the reflection.
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = min(3, max(1, size * contentScaleFactor))
+    let hull = UIGraphicsImageRenderer(size: CGSize(width: 264, height: 144), format: format).image { ctx in
+      ctx.cgContext.translateBy(x: 132, y: 109)
+      let angle = 0.38 + 0.105 * sin(tide * 0.86) + distance * 0.54 - drag * 0.004
+      let span = 55 * size * scale / bounds.height
+      let rise = LakeSurface.height(px + span, py, tide) - LakeSurface.height(px - span, py, tide)
+      let roll = LakeSurface.height(px, py + 0.12, tide) - LakeSurface.height(px, py - 0.12, tide)
+      foldedHull(ctx.cgContext, angle: angle,
+                 swell: water == nil ? 0.027 * sin(tide * 1.61) : -0.043 * rise,
+                 heel: water == nil ? 0.084 * cos(tide * 1.18) : 0.09 * roll)
+    }
+    c.saveGState()
+    c.scaleBy(x: 1, y: -0.65)
+    for i in 0..<28 {
+      let k = CGFloat(i)
+      let phase = k * 0.81 - tide * 2.4 + 0.7 * sin(k * 2.3 + tide)
+      let shift = (1 + k * 0.52) * sin(phase)
+      c.saveGState()
+      let band = UIBezierPath()
+      for j in 0...36 {
+        let u = CGFloat(j) * 7 - 126
+        let wave = sin(u * 0.094 + phase) * min(2.4, k * 0.26)
+        let pt = CGPoint(x: u, y: -3.3 * k - 1 + wave)
+        if j == 0 { band.move(to: pt) } else { band.addLine(to: pt) }
+      }
+      c.addPath(band.cgPath)
+      c.setLineWidth(3.3 + sin(phase))
+      c.replacePathWithStrokedPath()
+      c.clip()
+      hull.draw(at: CGPoint(x: shift - 132, y: -109 + 3 * cos(phase)), blendMode: .normal,
+                alpha: alpha * (0.51 + 0.19 * cos(phase)) * (1 - k / 28))
+      c.restoreGState()
+    }
+    c.restoreGState()
+    c.clip(to: CGRect(x: -150, y: -230, width: 300, height: 231))
+    c.translateBy(x: 0, y: sink ? 88 * p : lift ? -82 * p : 0)
+    hull.draw(at: CGPoint(x: -132, y: -109), blendMode: .normal, alpha: alpha)
+    guard scene == "boat", p < 0.5 else { return }
+    c.setAlpha(1 - 2 * p)
+    c.translateBy(x: 8, y: -16)
+    trace(CGRect(x: -35, y: -10, width: 70, height: words.isEmpty ? 18 : 9),
+          color: .darkText, width: 1.4)
+    let style = NSMutableParagraphStyle()
+    style.alignment = .center
+    style.lineBreakMode = .byTruncatingTail
+    (words as NSString).draw(in: CGRect(x: -40, y: strokes.isEmpty ? -7 : -2, width: 80, height: 15),
+      withAttributes: [.font: UIFont.italicSystemFont(ofSize: 11), .foregroundColor: UIColor.darkText,
+                       .paragraphStyle: style])
+  }
+}
+
+// The texture is bundled artwork only. The user's drawing and words remain in UIKit.
+private final class LakeSurface {
+  typealias Vector = SIMD4<Float>
+  // Wave vector, angular frequency (proportional to sqrt(wavenumber)), amplitude.
+  static let modes: [Vector] = [
+    Vector(3, 7, 1.59, 0.42), Vector(-6, 11, 2.04, 0.22),
+    Vector(11, 16, 2.54, 0.12), Vector(-19, 24, 3.19, 0.056),
+    Vector(27, 43, 4.11, 0.028),
+  ]
+  static func height(_ x: CGFloat, _ y: CGFloat, _ t: CGFloat) -> CGFloat {
+    var h: Float = 0
+    for w in modes {
+      h += w.w * sin(w.x * Float(x) + w.y * Float(y) - w.z * Float(t))
+    }
+    return CGFloat(h)
+  }
+
+  let layer = CAMetalLayer()
+  private let pipeline: MTLRenderPipelineState
+  private let queue: MTLCommandQueue
+  private let lake: MTLTexture
+  private var impulses = Array(repeating: Vector.zero, count: 4)
+  private var index = 0
+  private var lastTouch: CGFloat = -1
+
+  init?() {
+    guard let device = MTLCreateSystemDefaultDevice(),
+          let commands = device.makeCommandQueue(),
+          let url = Bundle.main.url(forResource: "boat-lake", withExtension: "png",
+                                    subdirectory: "assets/assets"),
+          let image = try? MTKTextureLoader(device: device).newTexture(
+            URL: url, options: [.SRGB: false, .origin: MTKTextureLoader.Origin.topLeft]),
+          let library = try? device.makeLibrary(source: Self.shader, options: nil) else { return nil }
+    let descriptor = MTLRenderPipelineDescriptor()
+    descriptor.vertexFunction = library.makeFunction(name: "lakeVertex")
+    descriptor.fragmentFunction = library.makeFunction(name: "lakeFragment")
+    descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm
+    guard let state = try? device.makeRenderPipelineState(descriptor: descriptor) else { return nil }
+    pipeline = state
+    queue = commands
+    lake = image
+    layer.device = device
+    layer.pixelFormat = .bgra8Unorm
+    layer.framebufferOnly = true
+  }
+
+  func disturb(_ point: CGPoint, time: CGFloat, began: Bool) {
+    guard began || time - lastTouch > 0.14 else { return }
+    impulses[index] = Vector(Float(point.x), Float(point.y), Float(time), began ? 1 : 0.48)
+    index = (index + 1) % impulses.count
+    lastTouch = time
+  }
+
+  func render(time: CGFloat, boat: CGPoint, scale: CGFloat, wake: CGFloat) {
+    guard layer.drawableSize.width > 0, layer.drawableSize.height > 0,
+          let drawable = layer.nextDrawable(), let commands = queue.makeCommandBuffer() else { return }
+    let pass = MTLRenderPassDescriptor()
+    pass.colorAttachments[0].texture = drawable.texture
+    pass.colorAttachments[0].loadAction = .dontCare
+    pass.colorAttachments[0].storeAction = .store
+    guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return }
+    let screen = Vector(Float(drawable.texture.width), Float(drawable.texture.height), Float(time),
+                        layer.isOpaque ? 0 : 1)
+    let hull = Vector(Float(boat.x), Float(boat.y), Float(scale), Float(wake))
+    let inputs = [screen, hull] + Self.modes + impulses
+    encoder.setRenderPipelineState(pipeline)
+    encoder.setFragmentTexture(lake, index: 0)
+    inputs.withUnsafeBytes { bytes in
+      encoder.setFragmentBytes(bytes.baseAddress!, length: bytes.count, index: 0)
+    }
+    encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+    encoder.endEncoding()
+    commands.present(drawable)
+    commands.commit()
+  }
+
+  private static let shader = """
+  #include <metal_stdlib>
+  using namespace metal;
+
+  vertex float4 lakeVertex(uint i [[vertex_id]]) {
+    return float4(i == 1 ? 3.0 : -1.0, i == 2 ? 3.0 : -1.0, 0, 1);
+  }
+
+  // Surface coordinates are in boat lengths, with perspective compression toward shore.
+  // Sum deep-water modes, tracking height and both components of the slope.
+  float3 surface(float2 p, float t, constant float4 *waves) {
+    float3 h = 0;
+    for (int i = 0; i < 5; ++i) {
+      float4 w = waves[i];
+      float phase = dot(w.xy, p) - w.z * t;
+      h += w.w * float3(sin(phase), w.xy * cos(phase));
+    }
+    return h;
+  }
+
+  fragment float4 lakeFragment(float4 pos [[position]], texture2d<float> lake [[texture(0)]],
+                              constant float4 *data [[buffer(0)]]) {
+    constexpr sampler sampleLake(coord::normalized, address::clamp_to_edge, filter::linear);
+    float2 uv = pos.xy / data[0].xy;
+    float t = data[0].z;
+    float aspect = data[0].x / data[0].y;
+    float imageAspect = float(lake.get_width()) / lake.get_height();
+    float2 crop = min(float2(aspect / imageAspect, imageAspect / aspect), float2(1));
+    bool home = data[0].w > 0;
+    float2 st = 0.5 + (uv - 0.5) * crop;
+    // Keep the original Home horizon. Sample water only, even on narrow screens.
+    if (home) st.y = 0.64 + (uv.y - 0.6) * min(crop.y, 0.58);
+    float depth = smoothstep(0.19, 0.43, st.y);
+    if (depth == 0) return lake.sample(sampleLake, st);
+
+    float2 p = float2((uv.x - 0.5) * aspect, (uv.y - 0.6) * 2.4);
+    float3 h = surface(p, t, data + 2);
+    float gleam = 0;
+    for (int i = 7; i < 11; ++i) {
+      float4 touch = data[i];
+      float age = t - touch.z;
+      if (touch.w == 0 || age < 0 || age > 3.4) continue;
+      float2 d = (uv - touch.xy) * float2(aspect, 1.75);
+      float r = length(d);
+      float delta = r - age * 0.36;
+      float envelope = exp(-delta * delta * 55.0 - age * 0.91) * touch.w;
+      float phi = 86 * delta + 2 * age;
+      h.yz += d / max(r, 0.001) * cos(phi) * envelope * 1.35;
+      gleam += pow(saturate(sin(phi)), 5.0) * envelope;
+    }
+
+    // A pair of diverging stern waves follows the keel. The wake fades behind it.
+    float2 v = (uv - data[1].xy) * float2(aspect, 1.75);
+    float2 heading = normalize(float2(1, home ? 0.59 : -1.1));
+    float aft = -dot(v, heading);
+    float2 side = float2(-heading.y, heading.x);
+    float across = dot(v, side);
+    float edge = abs(across) - (0.21 * data[1].z + 0.34 * aft);
+    float wake = data[1].w * smoothstep(-0.04, 0.08, aft) *
+                 exp(-max(0.0, aft) * 3.6 - edge * edge * 240.0);
+    float line = sin(115 * edge - 4 * t + 2 * h.x);
+    h.yz += side * sign(across) * line * wake;
+    gleam += pow(saturate(line), 4.0) * wake;
+
+    float2 slope = h.yz;
+    float2 offset = float2(0.006 * slope.x, 0.022 * h.x + 0.003 * slope.y);
+    float2 refracted = st + depth * crop * offset;
+    float3 color = lake.sample(sampleLake, refracted).rgb;
+    float3 normal = normalize(float3(-slope * 0.36, 1.0));
+    float sun = exp(-pow(abs(st.x - 0.27) * 5.0, 2.0));
+    float spec = pow(saturate(dot(normal, normalize(float3(-0.08, 0.26, 1)))), 150.0);
+    float flecks = smoothstep(0.28, 0.92, color.r);
+    float3 gold = float3(1, 0.68, 0.32);
+    color *= 1.0 + depth * clamp(slope.y * 0.085, -0.12, 0.12);
+    color += depth * gold * spec * (0.045 + sun * (0.1 + 0.54 * flecks));
+    color += depth * mix(float3(0.36, 0.85, 0.96), gold, sun) * gleam * 0.8;
+    if (home) {
+      // Premultiplied edges let the water disappear into the time-of-day sky.
+      float acrossLake = smoothstep(0.0, 0.23, min(uv.x, 1.0 - uv.x));
+      float shore = smoothstep(0.18, 0.59, uv.y) * (1.0 - smoothstep(0.71, 1.0, uv.y));
+      float alpha = 0.86 * acrossLake * shore;
+      return float4(saturate(color) * alpha, alpha);
+    }
+    return float4(color, 1);
+  }
+  """
+}
+
+private final class PaperOverlay: UIView {
+  var paint: ((CGContext) -> Void)?
+  override func draw(_ rect: CGRect) {
+    guard let context = UIGraphicsGetCurrentContext() else { return }
+    paint?(context)
   }
 }

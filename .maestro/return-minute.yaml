@@ -1,0 +1,68 @@
+appId: com.unrush.app
+---
+# Use an isolated solo simulator with no other due boats.
+- launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|I need a moment"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Set something down
+- tapOn: Write
+- tapOn:
+    id: passage-text
+- inputText: Synthetic one minute
+- runFlow:
+    when:
+      visible: Done typing
+    commands:
+      - tapOn: Done typing
+- scrollUntilVisible:
+    element: Paper boat
+- tapOn: Paper boat
+- scrollUntilVisible:
+    element: Keep in Waiting Room
+- tapOn: Keep in Waiting Room
+- scrollUntilVisible:
+    element: In 1 minute
+- tapOn: In 1 minute
+- assertVisible:
+    text: In 1 minute
+    selected: true
+- scrollUntilVisible:
+    element: Save thought
+- tapOn: Save thought
+- assertVisible: Saved in your Waiting Room.
+- tapOn: Exit
+- assertVisible: What would help right now?
+- assertNotVisible: Synthetic one minute
+- assertNotVisible: "A paper boat has come back. Open it when you're ready."
+- extendedWaitUntil:
+    visible: "A paper boat has come back. Open it when you're ready."
+    timeout: 85000
+- assertNotVisible: Synthetic one minute
+- takeScreenshot: boat-arrival
+- tapOn: "A paper boat has come back. Open it when you're ready."
+- assertVisible: Synthetic one minute
+- assertVisible: Exit
+- tapOn: Exit
+- assertVisible: "A paper boat has come back. Open it when you're ready."
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "A paper boat has come back. Open it when you're ready."
+    timeout: 20000
+- tapOn: "A paper boat has come back. Open it when you're ready."
+- assertVisible: Synthetic one minute
+- scrollUntilVisible:
+    element: Let it go
+- tapOn: Let it go
+- assertVisible: Let this boat go? It will be deleted from this iPhone.
+- tapOn: Let it go
+- assertVisible: Let go. It's no longer on this iPhone.
+- tapOn: Exit
+- assertNotVisible: "A paper boat has come back. Open it when you're ready."

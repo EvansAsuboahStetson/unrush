@@ -1,19 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Lake } from '../../contracts/domain';
 import { getContent } from '../content/registry';
 import { useReducedMotion } from './motion';
 import { PassageArt } from './passage-art';
-
-// Use the release scene's folded paper and lake reflection, without the inscription.
-export function PaperBoat({ size = 1 }: { size?: number }) {
-  const height = 62 * size;
-  return (
-    <View style={{ width: height * 1.24 }}>
-      <PassageArt scene="boat" height={height} />
-    </View>
-  );
-}
 
 function useBob(enabled: boolean) {
   const [offset] = useState(() => new Animated.Value(0));
@@ -49,14 +39,8 @@ export function LakeBoat({
 }) {
   const reduce = useReducedMotion();
   const returned = lake?.returned ?? null;
-  const bob = useBob(!reduce && focused && (returned !== null || !!lake?.held));
+  const bob = useBob(!reduce && focused && !returned && !!lake?.held);
   if (!lake || (!returned && !lake.held)) return null;
-  const motion = {
-    transform: [
-      { translateY: bob.interpolate({ inputRange: [-1, 1], outputRange: [-2, 2] }) },
-      { rotate: bob.interpolate({ inputRange: [-1, 1], outputRange: ['-3deg', '3deg'] }) },
-    ],
-  };
   if (!returned)
     return (
       <View
@@ -83,17 +67,35 @@ export function LakeBoat({
         onPress={() => open?.(returned)}
         style={({ pressed }) => [styles.target, pressed && styles.pressed]}
       >
-        <Animated.View style={motion}>
-          <PaperBoat size={0.8} />
-        </Animated.View>
+        <PassageArt scene="boat:home" height={110} active={focused} />
+        <Text style={styles.caption}>{getContent().return.title}</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  water: { alignSelf: 'flex-end', marginRight: '14%', marginTop: -12, minHeight: 44 },
-  target: { minWidth: 56, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  water: { alignSelf: 'stretch', alignItems: 'center', marginTop: -18, minHeight: 44 },
+  caption: {
+    marginTop: -13,
+    backgroundColor: '#0B2636BC',
+    borderRadius: 15,
+    overflow: 'hidden',
+    paddingHorizontal: 15,
+    paddingVertical: 5,
+    color: '#FFF3D8',
+    fontSize: 17,
+    fontFamily: 'Georgia',
+    textAlign: 'center',
+    flexShrink: 1,
+  },
+  target: {
+    width: '100%',
+    minWidth: 56,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pressed: { opacity: 0.7 },
   light: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#FBE7C4', margin: 19 },
 });

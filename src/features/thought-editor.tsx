@@ -1,6 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRef, useState } from 'react';
 import type { RevisitChoice, Thought, ThoughtInput } from '../../contracts/domain';
+import { getContent } from '../content/registry';
 import { AppError } from '../domain/errors';
 import { resolveRevisit } from '../domain/revisit';
 import { normalizeThought } from '../domain/validation';
@@ -127,6 +128,18 @@ export function ThoughtEditor({
       ) : (
         <>
           <Section>When to revisit</Section>
+          {draft && (
+            <Button
+              label={getContent().return.minute}
+              selected={choice === 'minute'}
+              disabled={busy}
+              onPress={() => {
+                setChoice('minute');
+                setKeepDate(false);
+                changed();
+              }}
+            />
+          )}
           {choices.map(({ value, label }) => (
             <Button
               key={value}

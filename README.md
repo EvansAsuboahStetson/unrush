@@ -60,7 +60,7 @@ The artwork uses UIKit and Core Graphics in the local Expo module. After updatin
 
 ## The Return
 
-A kept paper boat can come back. Keeping a boat preselects Tomorrow, though any time or No date can be chosen. After that time, the next time you open Unrush a small paper boat floats on the Home lake. There is no notification, badge, count or overdue label, and Home never shows the boat's words or drawing. While dated boats are still out, only a faint light shows. Tap the boat, or leave it alone.
+A kept paper boat can come back. Keeping a boat preselects Tomorrow. Select In 1 minute for a short return starting at Save thought. Custom dates and No date remain available. While Home is visible with a future boat, it rechecks every five seconds until a boat arrives. Returning to Home also checks immediately. Look for “A paper boat came back” below the moon. There is no notification, badge, count or overdue label, and Home never shows the boat's words or drawing. While dated boats are still out, only a faint light shows. Tap the boat, or leave it alone.
 
 Opening it unfolds the original thought and asks “What would you like to do with this now?”:
 
@@ -71,16 +71,22 @@ Opening it unfolds the original thought and asks “What would you like to do wi
 
 One boat appears at a time. Reduce Motion skips the voyage animation. Ratings are no longer saved; earlier encrypted pairs remain until Delete all local data. Home reads only a boat ID and a flag for future boats. See [ADR 0011](docs/adr/0011-return-eligibility.md).
 
-The revised build passed lint, formatting, strict typecheck, draft 7 content validation, 104 Jest tests across 22 suites, website checks, the Xcode Release simulator build and solo binary inspection. The following focused tests cover returning boats, backgrounding after rescheduling, migration and deletion. Run these from the repository root with Node 24.24.0.
+The revised build passed lint, formatting, strict typecheck, draft 8 content validation, 107 Jest tests across 23 suites, website checks, the Xcode Release simulator build and solo binary inspection. The following focused tests cover returning boats, backgrounding after rescheduling, migration and deletion. Run these from the repository root with Node 24.24.0.
 
 ```sh
 for zone in UTC Pacific/Auckland Asia/Kolkata; do
   TZ="$zone" node_modules/.bin/jest --ci --runInBand --runTestsByPath __tests__/domain/return.test.ts __tests__/ui/return.test.tsx __tests__/ui/boat-route.test.tsx __tests__/repository/repository.test.ts
 done
 maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/return.yaml
+maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/return-minute.yaml
+maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/boat-water.yaml
 ```
 
-Use an isolated simulator with the solo app and synthetic data. The iOS export, simulator encrypted-header check and Maestro flow passed on the solo build. The flow verifies Tomorrow selection, saving, relaunch without disclosure, and confirmed deletion before the return time. The due-time path, VoiceOver, motion settings, large text and app-switcher privacy still need physical review.
+The native paper boat in `PassageView.swift` projects the folds, turns with the swell and draws its reflection in separate wave bands. The boat picker, release scene and opened boat use a bundled dusk lake (`assets/boat-lake.png`). The native renderer uses `assets/washi.png` on the projected paper faces in bundled builds, with shaded folds as a fallback when running from Metro. Both images are original AI-generated art assets created during development. The app generates no images and requires no network for this scene. Home keeps the saved contents hidden behind a generic arrival label. Reduce Motion places the boat at rest. Rebuild the iOS app after changing the renderer. The Release simulator passed the one-minute return flow. After centering the reflection, the rebuilt simulator passed Set something down → Paper boat → Sail without saving → Exit with no input.
+
+The focused boat scene, opened boat and returning boat on Home share a Metal lake in bundled builds. Five travelling waves drive the water normals, reflected light and the boat’s vertical position and tilt. Taps in the release scene disturb the water. A horizontal swipe sails without saving. The shader uses the bundled lake texture, display dimensions, scene mode, time, wave parameters, hull position, scale, wake strength and up to four transient touch impulses. It runs locally. The still lake stays visible with Reduce Motion or without Metal. On Home, a soft-edged patch of moving water blends into the time-of-day lake only while a returned boat is present. The wake follows the boat toward shore. Tap anywhere on the boat or its caption to open it. The Home water revision passed 110 tests across 24 suites, lint, formatting, strict typecheck and content validation. The Release simulator verified one-minute arrival, hidden contents, tap to open, Exit, relaunch and confirmed deletion. The preceding release-scene water build launched on the physical iPhone. Home water still needs physical review.
+
+Use an isolated simulator with the solo app and synthetic data. The iOS export, simulator encrypted-header check and Maestro flow passed on the solo build. The flow verifies Tomorrow selection, saving, relaunch without disclosure, and confirmed deletion before the return time. The one-minute simulator flow passed with a real clock, including arrival on an open Home screen, privacy before tapping, Exit, relaunch and confirmed deletion. The due-time path, VoiceOver, motion settings, large text and app-switcher privacy still need physical review.
 
 ## Optional sound and guided practice
 

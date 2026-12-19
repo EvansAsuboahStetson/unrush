@@ -5,6 +5,7 @@ import { isInstant } from './validation';
 export function resolveRevisit(choice: RevisitChoice, nowMs: number, custom?: ISOInstant) {
   const now = new Date(nowMs);
   const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (choice === 'minute') return new Date(nowMs + 60000).toISOString();
   if (choice === 'none') return null;
   if (choice === 'tomorrow') {
     nextDay.setHours(9);
