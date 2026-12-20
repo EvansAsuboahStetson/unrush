@@ -59,7 +59,42 @@ struct Score {
     pcm.withUnsafeBytes { result.append(contentsOf: $0) }
     return result
   }
+  // The other side: rain on the lake while the phone is face down, then the
+  // quiet after it. Both loop seamlessly like the sky bed.
+  private static func shower(_ phase: String, clearing: Bool) -> Data {
+    var s = Score(24)
+    let root: Double = ["dawn": 41, "day": 43, "dusk": 38][phase] ?? 36
+    for (i, bass) in [root, root - 5, root + 3, root].enumerated() {
+      s.voice(Double(i * 6), 11, bass, clearing ? 0.07 : 0.05, attack: 3, color: 0.08)
+      s.voice(Double(i * 6), 11, bass + 7, clearing ? 0.04 : 0.03, attack: 3.2, color: 0.06)
+    }
+    if clearing {
+      s.air(0.014, 0.03)
+      for i in 0..<18 {
+        s.voice(Double((i * 233) % 2350) / 100, 0.22, Double(84 + i % 7), 0.016, bend: -0.3)
+      }
+      if phase != "night" {
+        for i in 0..<5 {
+          let t = Double(i) * 4.6 + 1.3
+          s.voice(t, 0.16, 91, 0.02, bend: 0.5)
+          s.voice(t + 0.2, 0.14, 94, 0.016, bend: -0.3)
+        }
+      }
+    } else {
+      s.air(0.12, 0.55)
+      s.air(0.05, 0.06)
+      for i in 0..<520 {
+        s.voice(
+          Double((i * 137 + i * i * 13) % 2390) / 100, 0.09 + Double(i % 3) * 0.03,
+          Double(76 + (i * 7) % 22), 0.012 + Double(i % 4) * 0.003, attack: 0.003, bend: -0.4)
+      }
+    }
+    return s.wav()
+  }
   static func sky(_ phase: String, _ weather: String, _ world: String = "") -> Data {
+    if world == "other-side" || world == "after-rain" {
+      return shower(phase, clearing: world == "after-rain")
+    }
     var s = Score(24)
     let melody: [Int]
     let octave: Double
@@ -166,6 +201,12 @@ struct Score {
       for (i, n) in [79, 84, 76, 81, 72, 67].enumerated() {
         s.voice(Double(i) * 0.29, 1.5, Double(n), 0.095, bend: -0.02)
       }
+    case "clearing":
+      for (i, n) in [72, 79, 84].enumerated() {
+        s.voice(Double(i) * 0.42, 2.4, Double(n), 0.085, attack: 0.25)
+      }
+      s.voice(1.5, 0.16, 93, 0.03, bend: 0.5)
+      s.voice(1.72, 0.14, 96, 0.024, bend: -0.3)
     case "boat":
       s.air(0.058, 0.067)
       s.voice(0, 2.5, 55, 0.14, attack: 0.3)

@@ -71,6 +71,7 @@ test.each([
     configureSound: jest.fn().mockResolvedValue('off'),
     playTone: jest.fn().mockResolvedValue(undefined),
     softTouch: jest.fn().mockResolvedValue(undefined),
+    raindrop: jest.fn().mockResolvedValue(undefined),
   };
   function Moment({ awake }: { awake: boolean }) {
     const audio = useMusic();

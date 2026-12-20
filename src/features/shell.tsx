@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Experience, Lake } from '../../contracts/domain';
+import { getContent } from '../content/registry';
 import { Moon } from '../ui/dream';
 import { wellness } from '../ui/copy';
 import { ExperienceCard } from '../ui/experience-card';
@@ -67,7 +68,7 @@ export function WelcomeView({
     </Screen>
   );
 }
-export type Destination = 'check-in' | 'waiting-room' | 'settings' | 'help';
+export type Destination = 'check-in' | 'other-side' | 'waiting-room' | 'settings' | 'help';
 export function HomeView({
   choose,
   open,
@@ -105,6 +106,12 @@ export function HomeView({
         ))}
       </View>
       <Button label="I need a moment" onPress={() => open('check-in')} centered />
+      <Button
+        label={getContent().otherSide.home}
+        quiet
+        centered
+        onPress={() => open('other-side')}
+      />
       <View style={styles.links}>
         <Button label="My waiting room" quiet onPress={() => open('waiting-room')} />
         <Button label="Settings" quiet onPress={() => open('settings')} />

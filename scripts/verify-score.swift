@@ -30,8 +30,22 @@ import Foundation
       }
       check(Score.worldTone(world == "sounds" ? "orb2-chord" : world, 4, 1.2))
     }
-    for scene in ["stone", "knot", "rain", "boat", "lantern"] { check(Score.release(scene)) }
+    for phase in ["dawn", "day", "dusk", "night"] {
+      for world in ["other-side", "after-rain"] {
+        let audio = Score.sky(phase, "Clear", world)
+        check(audio)
+        if let directory = CommandLine.arguments.dropFirst().first {
+          try audio.write(
+            to: URL(fileURLWithPath: directory).appendingPathComponent(phase + "-" + world + ".wav"))
+        }
+      }
+    }
+    for scene in ["stone", "knot", "rain", "boat", "lantern", "clearing"] {
+      check(Score.release(scene))
+    }
     for pitch in 0...9 { check(Score.note(pitch, 1.2)) }
-    print("Verified 12 soundscapes, 6 world mixes, 6 touch sounds, 5 releases and 10 drawing notes.")
+    print(
+      "Verified 12 soundscapes, 6 world mixes, 8 rain mixes, 6 touch sounds, 6 releases and 10 drawing notes."
+    )
   }
 }

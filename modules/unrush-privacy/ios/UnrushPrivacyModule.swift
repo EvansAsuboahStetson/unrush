@@ -5,9 +5,29 @@ public final class UnrushPrivacyModule: Module {
   private let files = ProtectedFiles()
   private let audio = Soundscape()
   private let cover = SceneCover()
+  private let surface = Surface()
+  private lazy var drops = UIImpactFeedbackGenerator(style: .light)
 
   public func definition() -> ModuleDefinition {
     Name("UnrushPrivacy")
+
+    Events("onSurface")
+    AsyncFunction("watchSurface") {
+      self.surface.start { [weak self] z in self?.sendEvent("onSurface", ["z": z]) }
+    }.runOnQueue(.main)
+    AsyncFunction("holdSurface") { (on: Bool) in
+      self.surface.hold(on)
+    }.runOnQueue(.main)
+    AsyncFunction("stopSurface") {
+      self.surface.stop()
+    }.runOnQueue(.main)
+    OnDestroy {
+      let surface = self.surface
+      DispatchQueue.main.async { surface.stop() }
+    }
+    AsyncFunction("raindrop") { (intensity: Double) in
+      self.drops.impactOccurred(intensity: CGFloat(min(1, max(0, intensity))))
+    }.runOnQueue(.main)
 
     AsyncFunction("configureSound") {
       (phase: String, weather: String, music: Bool, ink: Bool, world: String, promise: Promise) in

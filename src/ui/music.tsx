@@ -12,6 +12,7 @@ export type AudioAdapter = {
   soundStatus: () => Promise<string>;
   playTone: (scene: string, pitch: number, length: number, pan: number) => Promise<void>;
   softTouch: () => Promise<void>;
+  raindrop: (intensity: number) => Promise<void>;
 };
 const defaults = { music: false, ink: false, haptics: false };
 type Options = typeof defaults;
@@ -22,6 +23,8 @@ type Controls = Options & {
   release: (name: string) => void;
   note: (point: ReturnType<typeof inkNote>) => void;
   touch: () => void;
+  /** One light haptic raindrop, 0 to 1. Only when haptics are on. */
+  patter: (level: number) => void;
   error: boolean;
   playing: boolean;
   muted: boolean;
@@ -34,6 +37,7 @@ const Sound = createContext<Controls>({
   release: () => {},
   note: () => {},
   touch: () => {},
+  patter: () => {},
   error: false,
   playing: false,
   muted: false,
@@ -104,6 +108,13 @@ export function MusicProvider({
   const touch = useCallback(() => {
     if (active && haptics) void adapter.softTouch().catch(() => undefined);
   }, [active, haptics, adapter]);
+  const patter = useCallback(
+    (level: number) => {
+      const intensity = 0.15 + 0.3 * Math.min(1, Math.max(0, level));
+      if (active && haptics) void adapter.raindrop(intensity).catch(() => undefined);
+    },
+    [active, haptics, adapter],
+  );
   function toggle(key: keyof Options) {
     fail(false);
     set((previous) => {
@@ -139,6 +150,7 @@ export function MusicProvider({
         playWorld,
         note,
         touch,
+        patter,
         release,
         error,
         playing: music && active && status === 'playing',

@@ -53,6 +53,7 @@ export default function Home() {
           destination === 'help' ||
           destination === 'waiting-room' ||
           destination === 'check-in' ||
+          destination === 'other-side' ||
           destination === 'settings'
         )
           router.push(`/${destination}`);

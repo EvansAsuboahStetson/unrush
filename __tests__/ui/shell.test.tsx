@@ -28,3 +28,10 @@ test('T01/T12: Home offers every core experience and an optional check-in', asyn
   await fireEvent.press(screen.getByRole('button', { name: 'See it differently' }));
   expect(choose).toHaveBeenCalledWith('perspective');
 });
+
+test('Home offers The other side as a direct choice', async () => {
+  const open = jest.fn();
+  await render(<HomeView choose={jest.fn()} open={open} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Put the phone down' }));
+  expect(open).toHaveBeenCalledWith('other-side');
+});

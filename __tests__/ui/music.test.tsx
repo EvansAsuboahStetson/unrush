@@ -23,6 +23,7 @@ test('music and notes opt in separately, adapt to weather and reset after backgr
     configureSound: jest.fn().mockResolvedValue(undefined),
     playTone: jest.fn().mockResolvedValue(undefined),
     softTouch: jest.fn(),
+    raindrop: jest.fn(),
   };
   const view = (visit = 0, active = true, weather = 'Clear') => (
     <MusicProvider adapter={adapter} phase="day" weather={weather} visit={visit} active={active}>
@@ -76,6 +77,7 @@ test('native playback must advance before reporting success and zero volume is s
       .mockImplementationOnce(() => start),
     playTone: jest.fn(),
     softTouch: jest.fn(),
+    raindrop: jest.fn(),
   };
   await render(
     <MusicProvider adapter={adapter} phase="night" weather="Clear" active visit={1}>
@@ -101,6 +103,7 @@ test('a failed player resets the switch and allows a successful retry', async ()
       .mockResolvedValue('playing'),
     playTone: jest.fn(),
     softTouch: jest.fn(),
+    raindrop: jest.fn(),
   };
   await render(
     <MusicProvider adapter={adapter} phase="day" weather="Clear" active visit={1}>
@@ -132,6 +135,7 @@ test('switching worlds is silent by default and the dark orb mutes an active mix
     configureSound: jest.fn().mockResolvedValue('playing'),
     playTone: jest.fn().mockResolvedValue(undefined),
     softTouch: jest.fn(),
+    raindrop: jest.fn(),
   };
   await render(
     <MusicProvider adapter={adapter} phase="night" weather="Mist" visit={0} active>

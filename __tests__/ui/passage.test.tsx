@@ -107,6 +107,7 @@ test('sketch strokes play only when enabled and send only musical parameters', a
     configureSound: jest.fn().mockResolvedValue(undefined),
     playTone: jest.fn().mockResolvedValue(undefined),
     softTouch: jest.fn().mockResolvedValue(undefined),
+    raindrop: jest.fn().mockResolvedValue(undefined),
   };
   let time = 0;
   const save = jest.fn();
