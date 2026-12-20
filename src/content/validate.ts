@@ -134,6 +134,9 @@ export function validateContent(raw: unknown, release = false): string[] {
       'failed',
       'muted',
     ].every((key) => nonempty(object(data.otherSide)[key])) ||
+    ![60, 90, 180, 300].every((seconds) =>
+      nonempty(object(object(data.otherSide).durations)[seconds]),
+    ) ||
     String(object(data.otherSide).detail).split('{length}').length !== 2
   )
     errors.push('Invalid lake copy.');

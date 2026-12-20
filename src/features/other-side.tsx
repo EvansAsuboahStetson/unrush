@@ -46,7 +46,7 @@ function RainScene({ clear, focused }: { clear: boolean; focused: boolean }) {
   }, [clear, reduce, storm]);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden>
-      <Image source={require('../../assets/dream-lake.png')} style={styles.photo} />
+      <Image source={require('../../assets/dream-lake.jpg')} style={styles.photo} />
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: storm }]}>
         <Image source={require('../../assets/sky-night.jpg')} style={styles.photo} />
         <WeatherLayer focused={focused && !clear} override="Rain" />
@@ -78,7 +78,7 @@ function LakeObject({
     >
       {item === 'stone' && (
         <Image
-          source={require('../../assets/boat-lake.jpg')}
+          source={require('../../assets/still-lake.jpg')}
           accessible={false}
           style={styles.photo}
         />
@@ -158,8 +158,7 @@ export function OtherSideView({
   const art = item && !done && (
     <LakeObject item={item} visible={visible} words={words} released={releasing} />
   );
-  const length = (seconds: number) =>
-    seconds === 90 ? '90 seconds' : seconds === 60 ? '1 minute' : seconds / 60 + ' minutes';
+  const length = (seconds: LakeState['seconds']) => copy.durations[seconds];
   return (
     <Screen
       title={clear ? copy.end : copy.title}

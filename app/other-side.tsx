@@ -29,18 +29,37 @@ const initial: LakeState = {
 export default function OtherSide() {
   const { active } = useApp();
   const taps = useRef(useMusic().haptics);
+  const visit = useRef(0);
   const focused = useIsFocused();
   const [state, setState] = useState(initial);
   const send = useCallback((action: LakeAction) => {
-    if (action === 'taps' || action === 'quiet') taps.current = action === 'taps';
-    void lake.rainLake(action).catch(() => {
-      setState({
-        ...initial,
-        sensor: false,
-        failed: true,
-        phase: action === 'finish' ? 'clear' : action === 'start' ? 'raining' : 'ready',
+    const token = visit.current;
+    void lake
+      .rainLake(action)
+      .then(() => {
+        if (token === visit.current && (action === 'taps' || action === 'quiet'))
+          taps.current = action === 'taps';
+      })
+      .catch(() => {
+        if (token !== visit.current) return;
+        setState((previous) => {
+          switch (action) {
+            case 'open':
+              return { ...previous, sensor: false };
+            case 'start':
+              return previous.phase === 'ready'
+                ? { ...previous, phase: 'raining', sensor: false }
+                : previous;
+            case 'finish':
+              return { ...previous, phase: 'clear', sound: false };
+            case 'mute':
+            case 'sound':
+              return { ...previous, failed: true };
+            default:
+              return previous;
+          }
+        });
       });
-    });
   }, []);
   useFocusEffect(
     useCallback(() => {
@@ -49,6 +68,7 @@ export default function OtherSide() {
       send('open');
       if (taps.current) send('taps');
       return () => {
+        visit.current++;
         subscription.remove();
         void lake.rainLake('close').catch(() => undefined);
       };

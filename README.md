@@ -16,7 +16,7 @@ The UTF-8 JSON document has `version: 1` and a `thoughts` array. Each entry has 
 
 ### iOS continuous integration
 
-On push, pull request or manual dispatch, the Linux checks precede a macOS 26 simulator job. The job installs CocoaPods 1.16.2 and checksum-verified Maestro 2.14.0 with Java 21. It generates the production project, builds a Release simulator app with ad hoc signing and runs the solo inspector. The script creates and removes its own iPhone 17 Pro simulator. Each YAML journey uses a fresh app install. Copies of legacy solo flows are retargeted from the Dev ID to the inspected solo binary. No physical device, distribution signing or App Store upload is involved. Hosted runner usage depends on the repository’s Actions plan.
+On push, pull request or manual dispatch, the Linux checks precede a macOS 26 simulator job. The job installs CocoaPods 1.16.2 and checksum-verified Maestro 2.14.0 with Java 21. It generates the production project, builds a Release simulator app with ad hoc signing and runs the solo inspector. The script creates and removes its own iPhone 17 Pro simulator. Each YAML journey uses a fresh app install. Copies of legacy solo flows are retargeted from the Dev ID to the inspected solo binary. No physical device, distribution signing or App Store upload is involved. On failure, Actions keeps synthetic Maestro PNG screenshots for three days. Raw device logs, databases and exported files are excluded. Hosted runner usage depends on the repository’s Actions plan.
 
 To run the complete suite on macOS with Xcode, an iOS runtime and the tools above, start from a disposable checkout without an ios directory.
 
@@ -274,7 +274,7 @@ Local preview checks passed in Chrome at 320, 390 and 1366 CSS pixels, including
 
 On `codex/quiet-finish`, Home offers the four activities first, then the optional check-in. Exit returns home from Finish or a release scene. The finishing moon drifts while focused unless motion is reduced. No further tap is needed to complete the moment. My waiting room remains user-initiated. Rebuild with the solo instructions above and run `.maestro/solo-store.yaml` to capture the updated screens, including the empty lantern release. The site uses the same Home question and the message “An app designed to help you put your phone down.” This preview does not update the prior device archive.
 
-### The Other Side · content draft 13
+### The Other Side · content draft 14
 
 Tap the moon on Home. Turn the iPhone screen down on a stable surface for about half a second. Lift it at any time to reveal the clear lake. Start without turning and Clear the lake provide the same path without a gesture. Exit and Help leave the exercise. No writing, account, completion rating, stored motion history or saved exercise is involved.
 
@@ -284,7 +284,7 @@ Rain options keeps 90 seconds as the default and offers 1, 3 or 5 minutes. Leave
 
 A physical flip keeps the object on the lake until lift, even if the rain sound finishes first. With Start without turning, tap Clear the lake or let the timer finish. Only the visible clear lake releases the object. A stone gets one pulse with haptics enabled. The words disappear halfway through the departure, immediately for Reduce Motion, or earlier on deselection, lock, inactivity, blur or Exit. After lock the blank object can still leave. See [ADR 0016](docs/adr/0016-lake-release.md).
 
-A lift reveals droplets on the glass unless Reduce Motion is enabled. With rain sound enabled, a foreground ending has a short water and birdsong tail. Exit stops playback.
+A lift reveals droplets on the glass unless Reduce Motion is enabled. With rain sound enabled, a foreground ending has a short water and birdsong tail. If the timer expires face down with an object, playback stops and releases the audio session. The sound switch stays on for the closing sound on lift unless muted or interrupted. Exit stops playback. See [ADR 0017](docs/adr/0017-picker-and-rain.md).
 
 Regenerate the native iOS project in a disposable production checkout for the background audio setting. Run the native checks from the repository root.
 
@@ -299,3 +299,5 @@ Device acceptance remains manual. Check silent and audible flips, an early lift,
 Prior build verification on Xcode 27.2 with Node 24.24.0 and npm 11.11.0 passed 120 host tests, strict typechecking, lint, formatting, structural copy validation and the Swift gesture and waveform checks. The iOS 27.2 Release simulator passed solo bundle inspection, the Other Side Maestro flow including a synthetic boat draft discarded on background, and the encrypted database header check. The separately development-signed solo build installed and launched on iPhone 17 Pro. Launch confirmation does not verify physical motion or background listening. Content review and hardware checks remain open.
 
 Draft 13 verification passed 130 tests in 28 suites, lint, formatting, strict TypeScript, content validation and the Swift gesture and waveform checks. On the iOS 27.2 Release simulator, Maestro selected the boat, entered synthetic text, backgrounded and returned to a cleared draft, typed again and verified the waiting boat and final line. Solo bundle inspection and encrypted-header checks passed. The native inscription area can truncate longer text to fit the object. Release timing after physical lifts, haptic feel and VoiceOver still need hands-on confirmation.
+
+Draft 14 passed 133 tests in 29 suites, lint, formatting, strict TypeScript, structural content validation and the Swift gesture and waveform checks. The iOS 27.2 Release simulator passed solo bundle inspection, the encrypted database check and both targeted Maestro flows (`solo-export.yaml` and `other-side.yaml`). Cancelling the folder picker left the synthetic thought visible and available to reopen. Backgrounding cleared the lake draft. Hosted CI artifact delivery and physical late-lift audio remain unverified.
