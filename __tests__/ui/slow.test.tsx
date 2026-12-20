@@ -63,7 +63,7 @@ test.each([
 test.each([
   [false, 0],
   [true, 1],
-])('an elapsed moment with haptics %s gives %i soft touch', async (haptics, touches) => {
+])('haptics %s: %i completion pulses even after an interruption', async (haptics, touches) => {
   let time = 0;
   const now = () => time;
   const adapter = {
@@ -82,7 +82,7 @@ test.each([
     );
   }
   const view = (awake = true) => (
-    <MusicProvider adapter={adapter} phase="day" weather="Clear" active visit={0}>
+    <MusicProvider adapter={adapter} phase="day" weather="Clear" active={awake} visit={0}>
       <Moment awake={awake} />
     </MusicProvider>
   );
@@ -93,6 +93,14 @@ test.each([
   time = 60000;
   await rerender(view());
   expect(screen.getByText('Your moment is complete.')).toBeVisible();
+  expect(adapter.softTouch).toHaveBeenCalledTimes(touches);
+
+  // A brief interruption changes active without starting a new visit.
+  await rerender(view(false));
   await rerender(view());
+  expect(adapter.softTouch).toHaveBeenCalledTimes(touches);
+
+  // Changing the preference later must not replay an old completion.
+  await fireEvent.press(screen.getByRole('button', { name: 'haptics' }));
   expect(adapter.softTouch).toHaveBeenCalledTimes(touches);
 });
