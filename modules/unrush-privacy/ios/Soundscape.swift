@@ -210,6 +210,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
   private var taps: Timer?
   private var haptics = false
   private let impact = UIImpactFeedbackGenerator(style: .light)
+  private var waitForLift = false
   private var manual = false
   private var enabled = false
   private var failed = false
@@ -234,6 +235,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
       report = send
       phase = .ready
       gesture = LakeGesture()
+      waitForLift = false
       manual = false
       seconds = 90
       haptics = false
@@ -243,6 +245,8 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     guard report != nil else { return }
     switch action {
     case "close": close()
+    case "waitForLift": waitForLift = true
+    case "noObject": waitForLift = false
     case "taps": haptics = true
     case "quiet": haptics = false; taps?.invalidate()
     case "60", "90", "180", "300":
@@ -296,6 +300,15 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
 
   private func expire() {
     guard phase == .raining else { return }
+    // End sound and taps on schedule. The object still needs a visible lift.
+    if waitForLift && !manual {
+      endTimer?.invalidate()
+      deadline = nil
+      taps?.invalidate()
+      silence()
+      publish()
+      return
+    }
     finish(reveal: true)
     publish()
   }
@@ -321,7 +334,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
 
   @objc private func watch() {
     guard report != nil, UIApplication.shared.applicationState == .active else { return }
-    if phase == .raining, let deadline, clock.now >= deadline { expire(); return }
+    if phase == .raining, let deadline, clock.now >= deadline { expire() }
     publish()
     if manual {
       if taps?.isValid != true { patter() }
