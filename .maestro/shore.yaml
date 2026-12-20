@@ -13,6 +13,10 @@ appId: com.unrush.app
 - tapOn: The Other Side
 - assertVisible: Exit
 - takeScreenshot: lake-home
+- tapOn: Shoreline
+- assertVisible: Keep a shoreline
+- takeScreenshot: underwater
+- tapOn: Back
 - tapOn: Rain options
 - scrollUntilVisible:
     element: 30 minutes
@@ -34,6 +38,9 @@ appId: com.unrush.app
 - extendedWaitUntil:
     visible: The stone is resting under the water.
     timeout: 15000
-- assertVisible: Share an empty lake
+- assertVisible: Share a lake postcard
 - takeScreenshot: lake-shore
+- tapOn: Shoreline
+- assertVisible: Exit
+- takeScreenshot: underwater-pebble
 - tapOn: Exit

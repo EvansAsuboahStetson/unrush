@@ -1,7 +1,9 @@
+import { postcardScene } from '../domain/postcard';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
+  useWindowDimensions,
   AccessibilityInfo,
   Animated,
   Image,
@@ -224,6 +226,9 @@ export function OtherSideView({
     );
     return () => clearTimeout(timer);
   }, [visible, done, item, line]);
+  const [visit, dive] = useState<LakeState['phase']>();
+  const { height } = useWindowDimensions();
+  if (visit && visit !== state.phase) dive(undefined);
   const [map, shore] = useState<number[]>([]);
   const [dim, darken] = useState(false);
   const [ink, draw] = useState<Ink>([]);
@@ -232,6 +237,7 @@ export function OtherSideView({
   const [issue, error] = useState(false);
   const { phase } = useSky();
   const recorded = useRef(false);
+  const scene = useRef<ReturnType<typeof postcardScene> | undefined>(undefined);
   const held = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const fail = () => error(true);
   function change(action: 'enable' | 'clear' | 'drop') {
@@ -243,9 +249,10 @@ export function OtherSideView({
   useEffect(() => {
     if (!visible || !clear || recorded.current) return;
     recorded.current = true;
+    scene.current = postcardScene(now(), item, !!state.thunder);
     if (item === 'stone' && map.length) tools?.shore('drop').then(shore).catch(fail);
     if (item) tools?.lakeRipple?.().catch(fail);
-  }, [visible, clear, item, tools, map.length]);
+  }, [visible, clear, item, tools, map.length, now, state.thunder]);
   const hasInk = !!(words || ink.length);
   const silentWash = reduced && state.phase === 'raining';
   if (ink.length && (!visible || done || !item || silentWash || (releasing && amount >= 0.99)))
@@ -282,10 +289,79 @@ export function OtherSideView({
     />
   );
   const length = (seconds: LakeState['seconds']) => copy.durations[seconds];
+  const shoreChoice = tools?.shore && (
+    <>
+      <Button
+        checkbox
+        label={copy.shore}
+        selected={map.length > 0}
+        onPress={() =>
+          map.length
+            ? Alert.alert(copy.clearShore, copy.shoreInfo, [
+                { text: copy.cancel, style: 'cancel' },
+                {
+                  text: copy.clearShore,
+                  style: 'destructive',
+                  onPress: () => change('clear'),
+                },
+              ])
+            : change('enable')
+        }
+      />
+      <Copy muted>{copy.shoreInfo}</Copy>
+    </>
+  );
+  if (visit === state.phase) {
+    const stones: Ink = map.flatMap((v, i) =>
+      v
+        ? [
+            [
+              [120 + (i % 12) * 66 + (v % 32), 652 + Math.floor(i / 12) * 39 + (v % 19)] as [
+                number,
+                number,
+              ],
+            ],
+          ]
+        : [],
+    );
+    return (
+      <Screen
+        key="below"
+        title={copy.shoreTitle}
+        headingStyle={styles.heading}
+        showMusic={false}
+        exit={exit}
+        help={help}
+        focus={visible}
+        leadingControl={<Button quiet label={copy.shoreBack} onPress={() => dive(undefined)} />}
+        background={
+          <View
+            style={StyleSheet.absoluteFill}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+          >
+            <Image style={styles.photo} source={require('../../assets/underwater.jpg')} />
+            <PassageArt scene="underwater" height={height} active={visible} ink={stones} />
+          </View>
+        }
+      >
+        <View style={styles.panel}>
+          {shoreChoice}
+          {issue && <Copy>{copy.error}</Copy>}
+        </View>
+      </Screen>
+    );
+  }
   return (
     <Screen
       title={clear ? copy.end : copy.title}
       brand
+      leadingControl={
+        (ready || clear) && !dim ? (
+          <Button label={copy.shoreTitle} onPress={() => dive(state.phase)} />
+        ) : undefined
+      }
       showMusic={false}
       exit={() => {
         setWords('');
@@ -361,12 +437,27 @@ export function OtherSideView({
           art
         ))}
       {clear && tools?.postcard && (!item || done) && (
-        <Button
-          quiet
-          centered
-          label={copy.share}
-          onPress={() => tools.postcard(copy.line).catch(fail)}
-        />
+        <View style={styles.panel}>
+          <Button
+            quiet
+            centered
+            label={copy.share}
+            onPress={() =>
+              tools
+                .postcard(
+                  JSON.stringify({
+                    scene: scene.current ?? postcardScene(now(), item, !!state.thunder),
+                    copy: copy.postcard,
+                    reduced,
+                  }),
+                )
+                .catch(fail)
+            }
+          />
+          <Copy muted centered>
+            {copy.shareHint}
+          </Copy>
+        </View>
       )}
       {issue && <Copy>{copy.error}</Copy>}
       {clear && item && done && <Copy centered>{line}</Copy>}
@@ -492,28 +583,7 @@ export function OtherSideView({
               )}
             </>
           )}
-          {ready && options && tools?.shore && !item && (
-            <>
-              <Button
-                checkbox
-                label={copy.shore}
-                selected={map.length > 0}
-                onPress={() =>
-                  map.length
-                    ? Alert.alert(copy.clearShore, copy.shoreInfo, [
-                        { text: copy.cancel, style: 'cancel' },
-                        {
-                          text: copy.clearShore,
-                          style: 'destructive',
-                          onPress: () => change('clear'),
-                        },
-                      ])
-                    : change('enable')
-                }
-              />
-              <Copy muted>{copy.shoreInfo}</Copy>
-            </>
-          )}
+          {ready && options && shoreChoice}
           {state.failed && <Copy>{copy.failed}</Copy>}
           {state.muted && <Copy>{copy.muted}</Copy>}
           <Button

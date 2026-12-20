@@ -44,23 +44,13 @@ public final class UnrushPrivacyModule: Module {
       try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
       return true
     }
-    AsyncFunction("postcard") { (line: String) in
-      guard let presenter = self.appContext?.utilities?.currentViewController(),
-            let url = Bundle.main.url(forResource: "dream-lake", withExtension: "jpg", subdirectory: "assets/assets"),
-            let lake = UIImage(contentsOfFile: url.path) else { throw CocoaError(.fileReadUnknown) }
-      let format = UIGraphicsImageRendererFormat()
-      format.scale = 1
-      let image = UIGraphicsImageRenderer(size: CGSize(width: 898, height: 1500), format: format).image { _ in
-        lake.draw(at: .zero)
-        let style = NSMutableParagraphStyle()
-        style.alignment = .center
-        (line as NSString).draw(in: CGRect(x: 32,y: 1250,width: 834,height: 210),
-          withAttributes: [.paragraphStyle: style, .foregroundColor: UIColor.white,
-            .font: UIFont(name:"Georgia-Italic",size:44) ?? UIFont.systemFont(ofSize:44)])
+    OnCreate { LakePostcard.purgeAbandonedClips() }
+    AsyncFunction("postcard") { (payload: String) in
+      guard let presenter = self.appContext?.utilities?.currentViewController() else {
+        throw CocoaError(.fileReadUnknown)
       }
-      let sheet = UIActivityViewController(activityItems:[image],applicationActivities:nil)
-      sheet.popoverPresentationController?.sourceView = presenter.view
-      presenter.present(sheet,animated:true)
+      let editor = try LakePostcard(payload)
+      presenter.present(editor, animated: !editor.reduce)
     }.runOnQueue(.main)
 
     Events("onRainLake")

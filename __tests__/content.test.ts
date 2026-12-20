@@ -73,3 +73,30 @@ test('all six rain duration labels are required', () => {
   };
   expect(validateContent({ ...content, otherSide })).toContain('Invalid lake copy.');
 });
+
+test('postcard captions and the month stamp are checked before release', () => {
+  const postcard = content.otherSide.postcard;
+  for (const edit of [{ morning: '' }, { stamp: 'The Lake' }, { preview: '' }]) {
+    expect(
+      validateContent({
+        ...content,
+        otherSide: { ...content.otherSide, postcard: { ...postcard, ...edit } },
+      }),
+    ).toContain('Invalid lake copy.');
+  }
+});
+
+test('postcards distinguish video from image and require signing controls', () => {
+  const card = content.otherSide.postcard;
+  expect(card.movie).toMatch(/video/i);
+  expect(card.shareMovie).toMatch(/video/i);
+  expect(card.share).toMatch(/image/i);
+  for (const key of ['undo', 'done', 'cancelInk']) {
+    expect(
+      validateContent({
+        ...content,
+        otherSide: { ...content.otherSide, postcard: { ...card, [key]: '' } },
+      }),
+    ).toContain('Invalid lake copy.');
+  }
+});

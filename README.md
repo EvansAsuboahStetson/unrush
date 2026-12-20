@@ -324,3 +324,27 @@ xcodebuild -project ios/Unrush.xcodeproj -target Lake -configuration Release -sd
 The widget uses a zero-byte marker's modification time to request ten minutes of rings. iOS controls refresh timing. Cleanup runs while the app is active or at a later timeline read, and wipe removes the marker. This build variant is optional and excluded from regular personal-team builds.
 
 Draft 15 passed 139 host tests across 30 suites, strict typechecking, lint, formatting, content validation, Swift gesture and waveform checks for six lengths, and the solo Release simulator build and inspection. On iOS 27.2, targeted Maestro tests covered the boat, draft clearing, stone, thunder selection, and shoreline. The URL opened the lake after iOS confirmation. Reopening retained a test pebble and confirmed clearing removed the shoreline file. The standalone unsigned widget compiled. Physical device playback, signed widget installation, alerts and sharing remain open in [release tasks](docs/release/ios-tasks.md).
+
+### Underwater Shoreline · draft 16
+
+Open The Other Side and tap **Shoreline** beside Help and Exit. Back returns to the current setup, including a temporary draft. The same control is available from Put the day down and after clearing the lake. Visiting never enables saving. Turn on Keep a shoreline to add a golden pebble for each subsequent stone release until the 96 spaces are filled. The natural lakebed is always visible. Disabling still requires confirmation. Backgrounding still clears temporary words and strokes.
+
+The underwater view uses bundled artwork and a native PassageView layer for fish, suspended particles, light shafts and saved stones. Motion stops when inactive or Reduce Motion is enabled. Share a lake postcard previews the fixed caption in the app and presents only a rendered lake image with that caption to the system share sheet.
+
+Draft 16 passed 140 host tests, strict typechecking, lint, formatting, structural validation, solo inspection, the iOS 27.2 simulator shoreline journey and encrypted storage check. The signed solo build was installed on the test iPhone. Physical interaction and VoiceOver checks remain open.
+
+### Lake postcards · draft 18
+
+This replaces the fixed postcard described in drafts 15–16. Open The Other Side, let the lake clear, then choose Share a lake postcard. Previewing creates no post, message or permanent copy. The editor draws from the local day or night lake artwork and a small scene description captured on clearing. Dawn mist, calendar seasons, storm shading, stars and the boat or rings reflect that visit. This is a reconstruction, never a screenshot of the exercise.
+
+Choose a caption, flip between the lake and paper, and choose a 4:5 print or 9:16 story. Preview video shows both sides in a five-second silent H.264 loop, 720 pixels wide. After preview, Share video hands that MP4 to iOS. Share image sends the current side as a 1080-pixel-wide still. Returning to the editor or cancelling the sheet resets the preview. The editor presents the same rendered image or movie to iOS. Destination apps can change the result. Reduce Motion skips the editor flip and uses a dissolve between sides in video. Video plays only by request.
+
+Month stamp, approximate lunar shading on night and dusk cards, wordmark, dedication and signature start off. The moon uses eight approximate phases. Season, caption and optional details may suggest timing. The address and signature are visible on both sides when included. Closing or backgrounding clears these fields. The OS share sheet and external destinations may keep a copy. Review [ADR 0019](docs/adr/0019-postcard-preview.md) before release.
+
+Add a signature opens a separate canvas outside the scrolling form. Undo removes one stroke. Clear empties the canvas. Cancel returns without applying edits. Done applies the strokes to both faces. Backgrounding clears both committed and in-progress signatures.
+
+After adding the two Swift files, run `cd ios && pod install --no-repo-update` in the generated production checkout before rebuilding. Test with `maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/postcard.yaml` on an isolated simulator. Use synthetic text only.
+
+Draft 17 passed 149 host tests, typechecking, lint, formatting, content checks, solo inspection and the iOS 27.2 Release simulator build. Maestro verified the visible preview, flip, synthetic dedication, story sizing, silent clip, back and exit. A separate simulator check verified the month stamp and wordmark. AVFoundation reported 720 × 900, four seconds, zero audio tracks and no asset metadata keys in the sampled classic clip. Exit removed the temporary movie. No external share was performed.
+
+Draft 18 passed all 150 host tests, strict TypeScript, lint, formatting, draft validation, solo checks and the iOS Release simulator build. On the QA simulator, two synthetic strokes followed by Undo preserved the first stroke in the preview. The share sheet recognized the signed 720 × 1280 MP4 as Video. The sample lasted five seconds with zero audio tracks. Cancelling the sheet removed the temporary file. Physical drawing and external destination behavior remain unverified.

@@ -21,3 +21,8 @@ The web plan remains gated on the final item.
 - [ ] On hardware test auto-lock through long playback, muted and interrupted sessions, VoiceOver, large type, reduced motion, haptics and battery.
 - [ ] Verify denied and granted notifications, cancellation on edit, deletion and wipe. Verify the postcard includes only fixed copy and bundled art.
 - [ ] Verify signed widget embedding and App Group access, marker cleanup, tap routing, Action Button and Back Tap.
+
+### Postcard release checks
+
+- [ ] Review draft 17 copy, timing disclosures, temporary files and privacy policy. Check metadata in representative received images and clips.
+- [ ] On iPhone check both ratios, both sides, Reduce Motion, VoiceOver, large text, signature, background clearing, cancellation, interrupted encoding and share-sheet destinations with synthetic cards only.
