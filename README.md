@@ -84,9 +84,25 @@ maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/boat-water.yaml
 
 The native paper boat in `PassageView.swift` projects the folds, turns with the swell and draws its reflection in separate wave bands. The boat picker, release scene and opened boat use a bundled dusk lake (`assets/boat-lake.jpg`). The native renderer uses `assets/washi.jpg` on the projected paper faces in bundled builds, with shaded folds as a fallback when running from Metro. Both images are original AI-generated art assets created during development. The app generates no images and requires no network for this scene. Home keeps the saved contents hidden behind a generic arrival label. Reduce Motion places the boat at rest. Rebuild the iOS app after changing the renderer. The Release simulator passed the one-minute return flow. After centering the reflection, the rebuilt simulator passed Set something down → Paper boat → Sail without saving → Exit with no input.
 
-The focused boat scene, opened boat and returning boat on Home share a Metal lake in bundled builds. Five travelling waves drive the water normals, reflected light and the boat’s vertical position and tilt. Taps in the release scene disturb the water. A horizontal swipe sails without saving. The shader uses the bundled lake texture, display dimensions, scene mode, time, wave parameters, hull position, scale, wake strength and up to four transient touch impulses. It runs locally. The still lake stays visible with Reduce Motion or without Metal. On Home, a soft-edged patch of moving water blends into the time-of-day lake only while a returned boat is present. The wake follows the boat toward shore. Tap anywhere on the boat or its caption to open it. The Home water revision passed 110 tests across 24 suites, lint, formatting, strict typecheck and content validation. The Release simulator verified one-minute arrival, hidden contents, tap to open, Exit, relaunch and confirmed deletion. The preceding release-scene water build launched on the physical iPhone. Home water still needs physical review.
+The focused boat scene, opened boat and returning boat on Home share a Metal lake in bundled builds. Five travelling waves drive the water normals, reflected light and the boat’s vertical position and tilt. Taps in the release scene disturb the water. A horizontal swipe sails without saving. The shader uses the bundled lake texture, display dimensions, scene mode, time, wave parameters, hull position, scale, wake strength and up to four transient touch impulses. It runs locally. The still lake stays visible with Reduce Motion or without Metal. On Home, a soft-edged patch of moving water blends into the time-of-day lake only while a returned boat is present. The wake follows the boat toward shore. After eight seconds the water and hull slow together. At twelve seconds their redraw timer stops. The sky has its own animation lifecycle. Tap anywhere on the boat or its caption to open it. The Home water revision passed 110 tests across 24 suites, lint, formatting, strict typecheck and content validation. The Release simulator verified one-minute arrival, hidden contents, tap to open, Exit, relaunch and confirmed deletion. The preceding release-scene water build launched on the physical iPhone. Home water still needs physical review.
 
 Use an isolated simulator with the solo app and synthetic data. The iOS export, simulator encrypted-header check and Maestro flow passed on the solo build. The flow verifies Tomorrow selection, saving, relaunch without disclosure, and confirmed deletion before the return time. The one-minute simulator flow passed with a real clock, including arrival on an open Home screen, privacy before tapping, Exit, relaunch and confirmed deletion. The due-time path, VoiceOver, motion settings, large text and app-switcher privacy still need physical review.
+
+### Boat size and idle checks
+
+Run `APP_VARIANT=production EXPO_NO_TELEMETRY=1 npx --no-install expo export --platform ios --output-dir "$(mktemp -d)"` from the repository root. On the same local toolchain, the iOS export changed from 8,634,546 to 4,601,959 bytes with the JPEG lake and 768-pixel paper texture. This measures export files, not an App Store download. Use a clean build product after changing asset extensions. The solo inspector checks for missing JPEGs and stale PNGs.
+
+With a synthetic returned boat at default text size on the solo simulator, wait at least 14 seconds after arrival, then run the following without touching Home.
+
+```sh
+captures="$(mktemp -d)"
+xcrun simctl io "$UNRUSH_SIMULATOR_ID" screenshot "$captures/a.png"
+sleep 4
+xcrun simctl io "$UNRUSH_SIMULATOR_ID" screenshot "$captures/b.png"
+swift scripts/verify-boat-rest.swift "$captures/a.png" "$captures/b.png"
+```
+
+The Release simulator showed zero changed paper pixels after settling. Opening, relaunch and confirmed deletion passed. The clean app passed the artwork inspection. Physical power use needs a separate Instruments measurement.
 
 ## Optional sound and guided practice
 

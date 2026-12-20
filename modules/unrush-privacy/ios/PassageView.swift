@@ -128,11 +128,17 @@ final class PassageView: ExpoView {
     }
   }
   private var tide: CGFloat = 0
+  private var homeElapsed: TimeInterval = 0
+  private static let homeRestAfter: TimeInterval = 12
   private var time: CGFloat = 0
   private var strokes: [[[Int]]] = []
   var practice = 0 { didSet { setNeedsDisplay() } }
   var scene = "" {
     didSet {
+      if oldValue != scene && scene == "boat:home" {
+        homeElapsed = 0
+        tide = 0
+      }
       pinch.isEnabled = scene == "world:light"
       refresh()
     }
@@ -182,6 +188,12 @@ final class PassageView: ExpoView {
     defer { setNeedsDisplay() }
     guard motion, window != nil, !UIAccessibility.isReduceMotionEnabled else { return }
     if isBoat {
+      let home = scene == "boat:home"
+      if home && homeElapsed >= Self.homeRestAfter {
+        // A reattached layer needs a still frame, never a new animation loop.
+        overlay?.setNeedsDisplay()
+        return
+      }
       let duration = scene == "boat" ? 3.3 : 2.1
       var previous = CACurrentMediaTime()
       let tick = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] timer in
@@ -190,7 +202,17 @@ final class PassageView: ExpoView {
           return
         }
         let now = CACurrentMediaTime()
-        self.tide += min(now - previous, 0.1)
+        let delta = now - previous
+        if home {
+          // Integrate a linear slowdown over the last four seconds. Both the
+          // shader and paper use this clock and retain the final frame.
+          self.homeElapsed = min(Self.homeRestAfter, self.homeElapsed + delta)
+          let easing = max(0, self.homeElapsed - (Self.homeRestAfter - 4))
+          self.tide = self.homeElapsed - easing * easing / 8
+          if self.homeElapsed >= Self.homeRestAfter { timer.invalidate() }
+        } else {
+          self.tide += min(delta, 0.1)
+        }
         previous = now
         self.time = self.released ? min(1, (CACurrentMediaTime() - self.start) / duration) : 0
         if let overlay = self.overlay { overlay.setNeedsDisplay() }

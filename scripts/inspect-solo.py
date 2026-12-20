@@ -10,6 +10,13 @@ if app.suffix == ".xcarchive":
     app = app / "Products/Applications/Unrush.app"
 info = plistlib.loads((app / "Info.plist").read_bytes())
 errors = []
+# Incremental Xcode builds can retain obsolete files copied by Metro.
+artwork = app / "assets" / "assets"
+for name in ("boat-lake", "washi"):
+    if (artwork / f"{name}.png").exists():
+        errors.append(f"Stale {name}.png in bundle. Clean the build product and rebuild.")
+    if not (artwork / f"{name}.jpg").is_file():
+        errors.append(f"Missing {name}.jpg in bundle")
 if plistlib.loads((app / "Expo.plist").read_bytes()).get("EXUpdatesEnabled") is not False:
     errors.append("OTA updates must be disabled")
 for key, value in {
