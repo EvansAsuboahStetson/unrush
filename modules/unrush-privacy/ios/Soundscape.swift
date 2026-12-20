@@ -323,13 +323,23 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     guard report != nil, UIApplication.shared.applicationState == .active else { return }
     if phase == .raining, let deadline, clock.now >= deadline { expire(); return }
     publish()
-    guard !manual, phase != .clear, motion.isAccelerometerAvailable, !motion.isAccelerometerActive else { return }
+    if manual {
+      if taps?.isValid != true { patter() }
+      return
+    }
+    guard phase != .clear, motion.isAccelerometerAvailable, !motion.isAccelerometerActive else { return }
     motion.accelerometerUpdateInterval = 0.1
     motion.startAccelerometerUpdates(to: .main) { [weak self] sample, _ in
       guard let self, self.report != nil, !self.manual, self.phase != .clear,
             UIApplication.shared.applicationState == .active, let sample else { return }
       self.gesture.observe(z: sample.acceleration.z, at: sample.timestamp)
-      guard self.phase != self.gesture.phase else { return }
+      guard self.phase != self.gesture.phase else {
+        // On unlock, verify the phone is still down before restarting taps.
+        if self.phase == .raining, sample.acceleration.z >= 0.63, self.taps?.isValid != true {
+          self.patter()
+        }
+        return
+      }
       if self.gesture.phase == .clear { self.finish(reveal: true) } else { self.begin() }
       self.publish()
     }
@@ -339,7 +349,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     motion.stopAccelerometerUpdates()
     gesture.pause()
     taps?.invalidate()
-    haptics = false
+    taps = nil
     if phase == .clear { silence() }
     if enabled && player == nil { silence(); publish() }
   }

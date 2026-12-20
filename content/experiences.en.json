@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.11",
+  "contentVersion": "1.0.0-draft.12",
   "otherSide": {
     "title": "The Other Side",
     "prompt": "Turn your phone over.\nLet it rain for a while.",
     "sound": "Rain sound",
-    "detail": "Rain can play for {length}, even when locked or in another app.",
+    "detail": "Rain sound can play for {length}, even when locked or in another app.",
     "options": "Rain options",
     "hide": "Close options",
     "haptics": "Gentle haptics",

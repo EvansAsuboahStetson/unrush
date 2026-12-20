@@ -131,7 +131,8 @@ export function validateContent(raw: unknown, release = false): string[] {
       'fallback',
       'failed',
       'muted',
-    ].every((key) => nonempty(object(data.otherSide)[key]))
+    ].every((key) => nonempty(object(data.otherSide)[key])) ||
+    String(object(data.otherSide).detail).split('{length}').length !== 2
   )
     errors.push('Invalid lake copy.');
   if (!hasCopy(data.waiting) || !nonempty(object(data.waiting).safety))

@@ -28,6 +28,7 @@ export default function OtherSide() {
   const focused = useIsFocused();
   const [state, setState] = useState(initial);
   const send = useCallback((action: LakeAction) => {
+    if (action === 'taps' || action === 'quiet') taps.current = action === 'taps';
     void lake.rainLake(action).catch(() => {
       setState({
         ...initial,
@@ -43,7 +44,6 @@ export default function OtherSide() {
       const subscription = lake.addListener('onRainLake', setState);
       send('open');
       if (taps.current) send('taps');
-      taps.current = false;
       return () => {
         subscription.remove();
         void lake.rainLake('close').catch(() => undefined);

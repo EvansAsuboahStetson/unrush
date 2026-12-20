@@ -55,3 +55,8 @@ test('The Return has four choices, a confirmation and a time placeholder', () =>
   const { letGo: _letGo, ...missing } = content.return;
   expect(validateContent({ ...content, return: missing })).toContain('Invalid return copy.');
 });
+
+test('rain sound disclosure must include the selected length', () => {
+  const otherSide = { ...content.otherSide, detail: 'Rain sound can play while locked.' };
+  expect(validateContent({ ...content, otherSide })).toContain('Invalid lake copy.');
+});
