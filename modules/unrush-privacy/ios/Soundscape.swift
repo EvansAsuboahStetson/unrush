@@ -4,8 +4,14 @@ struct LakeGesture {
   enum Phase: String { case ready, raining, clear }
   private(set) var phase = Phase.ready
   private var since: Double?
+  private var resuming = false
 
   mutating func observe(z: Double, at time: Double) {
+    // The up edge may have happened while Core Motion was suspended.
+    if resuming {
+      resuming = false
+      if phase == .raining && z < 0.5 { phase = .clear; return }
+    }
     guard phase != .clear, phase == .ready ? z > 0.88 : z < 0.63 else {
       since = nil
       return
@@ -16,7 +22,7 @@ struct LakeGesture {
       self.since = nil
     }
   }
-  mutating func pause() { since = nil }
+  mutating func pause() { since = nil; resuming = phase == .raining }
 }
 
 #if canImport(UIKit)
@@ -197,6 +203,13 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
   private let motion = CMMotionManager()
   private var gesture = LakeGesture()
   private var phase = LakeGesture.Phase.ready
+  private var seconds = 90
+  private let clock = ContinuousClock()
+  private var deadline: ContinuousClock.Instant?
+  private var endTimer: Timer?
+  private var taps: Timer?
+  private var haptics = false
+  private let impact = UIImpactFeedbackGenerator(style: .light)
   private var manual = false
   private var enabled = false
   private var failed = false
@@ -222,49 +235,93 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
       phase = .ready
       gesture = LakeGesture()
       manual = false
+      seconds = 90
+      haptics = false
       failed = false
       watch()
     }
     guard report != nil else { return }
     switch action {
     case "close": close()
+    case "taps": haptics = true
+    case "quiet": haptics = false; taps?.invalidate()
+    case "60", "90", "180", "300":
+      guard phase == .ready, let value = Int(action), value != seconds else { return }
+      seconds = value
+      if enabled { renderRain() }
     case "sound" where phase != .clear && !enabled && UIApplication.shared.applicationState == .active:
       failed = false
       enabled = true
       volume = AVAudioSession.sharedInstance().observe(\.outputVolume) { [weak self] _, _ in
         DispatchQueue.main.async { [weak self] in self?.publish() }
       }
-      generation += 1
-      let token = generation
-      DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-        let data = Score.rain()
-        DispatchQueue.main.async { [weak self] in
-          guard let self, self.generation == token else { return }
-          self.buffer = data
-          self.play()
-          self.publish()
-        }
-      }
+      renderRain()
     case "mute": silence()
     case "start" where phase == .ready:
       manual = true
-      phase = .raining
-      pause()
-      play()
-    case "finish": finish()
+      motion.stopAccelerometerUpdates()
+      begin()
+    case "finish": finish(reveal: true)
     default: break
     }
     publish()
   }
 
+  private let renderer = DispatchQueue(label: "unrush.rain", qos: .userInitiated)
+  private func renderRain() {
+    buffer = nil
+    let length = seconds
+    generation += 1
+    let token = generation
+    renderer.async { [weak self] in
+      let data = Score.rain(seconds: length)
+      DispatchQueue.main.async { [weak self] in
+        guard let self, self.generation == token else { return }
+        self.buffer = data
+        self.play()
+        self.publish()
+      }
+    }
+  }
+
+  private func begin() {
+    phase = .raining
+    deadline = clock.now.advanced(by: .seconds(seconds))
+    endTimer = Timer.scheduledTimer(withTimeInterval: Double(seconds), repeats: false) { [weak self] _ in
+      self?.expire()
+    }
+    play()
+    patter()
+  }
+
+  private func expire() {
+    guard phase == .raining else { return }
+    finish(reveal: true)
+    publish()
+  }
+
+  private func patter() {
+    guard haptics, phase == .raining, let deadline,
+          UIApplication.shared.applicationState == .active else { return }
+    let remaining = clock.now.duration(to: deadline)
+    guard remaining > .zero else { return }
+    let strength = min(1, Double(remaining.components.seconds) / 20)
+    impact.impactOccurred(intensity: CGFloat(0.13 + 0.24 * strength))
+    let delay = Double.random(in: 0.45...1.6) + 1.8 * (1 - strength)
+    taps = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+      self?.patter()
+    }
+  }
+
   private func publish() {
-    report?(["phase": phase.rawValue, "sound": enabled, "failed": failed,
+    report?(["seconds": seconds, "haptics": haptics, "phase": phase.rawValue, "sound": enabled, "failed": failed,
              "muted": enabled && AVAudioSession.sharedInstance().outputVolume == 0,
              "sensor": motion.isAccelerometerAvailable])
   }
 
   @objc private func watch() {
     guard report != nil, UIApplication.shared.applicationState == .active else { return }
+    if phase == .raining, let deadline, clock.now >= deadline { expire(); return }
     publish()
     guard !manual, phase != .clear, motion.isAccelerometerAvailable, !motion.isAccelerometerActive else { return }
     motion.accelerometerUpdateInterval = 0.1
@@ -273,8 +330,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
             UIApplication.shared.applicationState == .active, let sample else { return }
       self.gesture.observe(z: sample.acceleration.z, at: sample.timestamp)
       guard self.phase != self.gesture.phase else { return }
-      self.phase = self.gesture.phase
-      if self.phase == .clear { self.finish() } else { self.play() }
+      if self.gesture.phase == .clear { self.finish(reveal: true) } else { self.begin() }
       self.publish()
     }
   }
@@ -282,7 +338,10 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
   @objc private func pause() {
     motion.stopAccelerometerUpdates()
     gesture.pause()
-    if phase == .ready && enabled { silence(); publish() }
+    taps?.invalidate()
+    haptics = false
+    if phase == .clear { silence() }
+    if enabled && player == nil { silence(); publish() }
   }
 
   private func play() {
@@ -290,6 +349,10 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
           UIApplication.shared.applicationState == .active else { return }
     do {
       let track = try AVAudioPlayer(data: buffer)
+      if let deadline {
+        let left = clock.now.duration(to: deadline).components
+        track.currentTime = max(0, Double(seconds) - Double(left.seconds) - Double(left.attoseconds) / 1e18)
+      }
       track.delegate = self
       let session = AVAudioSession.sharedInstance()
       try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
@@ -304,8 +367,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
 
   func audioPlayerDidFinishPlaying(_ track: AVAudioPlayer, successfully flag: Bool) {
     guard player === track else { return }
-    finish()
-    publish()
+    if phase == .raining { expire() } else { silence(); publish() }
   }
 
   @objc private func interrupted(_ event: Notification) {
@@ -335,9 +397,19 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     self.player = nil
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
-  private func finish() {
+  private func finish(reveal: Bool = false) {
+    let audible = phase == .raining && reveal && enabled && player != nil && UIApplication.shared.applicationState == .active
+    endTimer?.invalidate()
+    deadline = nil
     phase = .clear
-    pause()
+    motion.stopAccelerometerUpdates()
+    taps?.invalidate()
+    if audible, let tail = try? AVAudioPlayer(data: Score.clearing()) {
+      player?.stop()
+      tail.delegate = self
+      player = tail
+      if tail.play() { return }
+    }
     silence()
   }
   func close() {

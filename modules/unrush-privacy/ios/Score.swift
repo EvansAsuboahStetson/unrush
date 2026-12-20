@@ -182,8 +182,19 @@ struct Score {
 extension Score {
   // Two bands of wind and pattering spray, punctuated by resonant water drops.
   // Bake the entire decay into the buffer so it doesn't need a JS clock at lock.
-  static func rain() -> Data {
-    var s = Score(90)
+  static func clearing() -> Data {
+    var s = Score(3)
+    s.air(0.04, 0.10)
+    for t in [0.2, 1.24] {
+      s.voice(t, 0.21, 90, 0.032, bend: 0.4)
+      s.voice(t + 0.19, 0.25, 94, 0.023, bend: -0.3)
+    }
+    return s.wav()
+  }
+
+  static func rain(seconds: Int = 90) -> Data {
+    let duration = Double(seconds)
+    var s = Score(duration)
     var mist = 0.0, wind = 0.0, drop = 0.0, previous = 0.0, pitch = 1.0
     for i in s.samples.indices {
       let t = Double(i) / Double(rate)
@@ -191,7 +202,7 @@ extension Score {
       let noise = Double(s.seed) / 2_147_483_648 - 1
       wind += 0.023 * (noise - wind)
       mist += 0.44 * (noise - mist)
-      let strength = 1 - t / 90
+      let strength = 1 - t / duration
       if noise > 1 - 0.004 * strength, abs(drop) < 0.003 {
         pitch = 1.985 * cos(2 * .pi * (560 + 2300 * abs(mist)) / Double(rate))
         previous = -0.035
@@ -199,7 +210,7 @@ extension Score {
       }
       (drop, previous) = (pitch * drop - 0.986 * previous, drop)
       let breeze = 0.86 + 0.09 * sin(0.63 * t) + 0.05 * sin(1.31 * t)
-      let envelope = min(1, t * 2) * strength * min(1, (90 - t) / 12)
+      let envelope = min(1, t * 2) * strength * min(1, (duration - t) / 12)
       s.samples[i] = envelope * (breeze * (wind * 0.54 + (mist - wind) * 0.23) + drop)
     }
     return s.wav()
