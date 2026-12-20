@@ -1,3 +1,4 @@
+import { lakeTools } from '../platform/lake';
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
@@ -74,6 +75,14 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
   if (!tomorrow && !direct)
     return (
       <Passage
+        remind={async (at) => {
+          if (!id.current) return false;
+          if (at === null) {
+            await lakeTools().cancelBoat(id.current);
+            return true;
+          }
+          return lakeTools().boatBell(id.current, at, content.otherSide.alert);
+        }}
         active={app.active}
         focus={focused}
         allowText={app.privateUI}
@@ -163,13 +172,13 @@ function WaitingListView() {
     request.current++;
   }, []);
   useEffect(() => {
-    if (!focused || !app.canSave) return;
+    if (!focused || !app.storageReady) return;
     const scheduled = requestAnimationFrame(() => void load());
     return () => {
       cancelAnimationFrame(scheduled);
       invalidate();
     };
-  }, [app.canSave, focused, invalidate, load]);
+  }, [app.storageReady, focused, invalidate, load]);
   const now = app.deps.clock.nowMs();
   const sections =
     status === 'handled'
@@ -180,8 +189,16 @@ function WaitingListView() {
           { label: 'No date', items: rows.filter((item) => !item.revisitAt) },
         ];
   return (
-    <Screen title="My waiting room" focus={focused} back={goBack} help={openHelp}>
-      {!app.canSave ? (
+    <Screen
+      title="My waiting room"
+      focus={focused}
+      back={goBack}
+      help={openHelp}
+      concealed={!app.active}
+    >
+      {!app.storageReady && app.status === 'ready' ? (
+        <Busy />
+      ) : !app.storageReady ? (
         <Copy>Local storage is unavailable. Saved thoughts are hidden.</Copy>
       ) : (
         <>
@@ -200,7 +217,11 @@ function WaitingListView() {
             }}
           />
           {focused && app.privateUI && (
-            <ExportThoughts repository={app.deps.repository} saveFile={saveFile} disabled={busy} />
+            <ExportThoughts
+              repository={app.deps.repository}
+              saveFile={saveFile}
+              disabled={busy || !app.canSave}
+            />
           )}
           {busy && <Busy />}
           {error && (
@@ -255,7 +276,7 @@ function Detail({ id }: { id: string }) {
   const permitLeave = useLeaveGuard(dirty, () => setDirty(false));
   const pending = useRef(false);
   useEffect(() => {
-    if (!app.canSave) return;
+    if (!app.storageReady) return;
     let live = true;
     void readThought(id, app.deps.repository)
       .then((thought) => {
@@ -270,7 +291,7 @@ function Detail({ id }: { id: string }) {
     return () => {
       live = false;
     };
-  }, [id, app.canSave, app.deps, retry]);
+  }, [id, app.storageReady, app.deps, retry]);
   async function mutate(operation: () => Promise<unknown>) {
     if (pending.current) return;
     pending.current = true;
@@ -287,9 +308,17 @@ function Detail({ id }: { id: string }) {
     }
   }
   return (
-    <Screen title="Revisit a thought" focus={focused} help={openHelp} back={goBack}>
+    <Screen
+      title="Revisit a thought"
+      focus={focused}
+      help={openHelp}
+      back={goBack}
+      concealed={!app.active}
+    >
       {error.length > 0 && <InlineError message={error} />}
-      {!app.canSave ? (
+      {!app.storageReady && app.status === 'ready' ? (
+        <Busy />
+      ) : !app.storageReady ? (
         <Copy>Local storage is unavailable. This thought is hidden.</Copy>
       ) : item ? (
         <>
@@ -298,7 +327,7 @@ function Detail({ id }: { id: string }) {
           <ThoughtEditor
             initial={item}
             now={app.deps.clock.nowMs}
-            canSave={!busy}
+            canSave={!busy && app.canSave}
             onDirty={setDirty}
             onBusyChange={setEditorBusy}
             save={async (value) => {
@@ -321,7 +350,7 @@ function Detail({ id }: { id: string }) {
               id={item.id}
               repository={app.deps.repository}
               saveFile={saveFile}
-              disabled={busy || editorBusy || dirty}
+              disabled={busy || editorBusy || dirty || !app.canSave}
             />
           )}
           <Button

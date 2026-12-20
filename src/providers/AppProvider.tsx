@@ -32,6 +32,7 @@ function useAppModel() {
   const [systemMotion, setSystemMotion] = useState(false);
   const [active, setActive] = useState(true);
   const [resumeRequest, setResumeRequest] = useState(0);
+  const [suspended, setSuspended] = useState(false);
   const resumed = useRef(0);
   const [backgrounds, setBackgrounds] = useState(0);
   const [lakeRest, setLakeRest] = useState(-1);
@@ -47,8 +48,8 @@ function useAppModel() {
     if (pending.current || statusRef.current === 'wipe') return;
     pending.current = true;
     try {
-      await nativePrivacy().startCover();
       setBusy(true);
+      await nativePrivacy().startCover();
       setPrivateUI(true);
       const fs = await nativePrivacy().inspect();
       if (fs.dbExists || fs.remnants || fs.wipePending) {
@@ -80,11 +81,13 @@ function useAppModel() {
     const app = AppState.addEventListener('change', (state) => {
       setActive(state === 'active');
       if (state === 'background') {
+        setSuspended(true);
         Keyboard.dismiss();
         setBackgrounds((value) => value + 1);
         void store.suspend().catch(() => undefined);
       }
-      if (state === 'active') setResumeRequest((value) => value + 1);
+      if (state === 'background' || (state === 'active' && statusRef.current === 'unavailable'))
+        setResumeRequest((value) => value + 1);
     });
     void AccessibilityInfo.isReduceMotionEnabled().then(setSystemMotion);
     const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', setSystemMotion);
@@ -99,6 +102,7 @@ function useAppModel() {
     if (!active || busy || resumed.current === resumeRequest) return;
     resumed.current = resumeRequest;
     if (!ephemeral && statusRef.current !== 'wipe') void restore();
+    setSuspended(false);
   }, [active, busy, ephemeral, restore, resumeRequest]);
 
   useEffect(() => {
@@ -163,7 +167,9 @@ function useAppModel() {
     });
   }
 
+  const storageReady = status === 'ready' && settings.onboardingAccepted && !busy && !suspended;
   return {
+    storageReady,
     status,
     settings,
     active,
@@ -172,7 +178,7 @@ function useAppModel() {
     privateUI,
     busy,
     accepted: status !== 'wipe' && (settings.onboardingAccepted || ephemeral),
-    canSave: status === 'ready' && settings.onboardingAccepted && active && !busy,
+    canSave: storageReady && active,
     reduceMotion: settings.reduceMotion || systemMotion,
     session,
     startSession,

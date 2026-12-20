@@ -210,6 +210,8 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
   private var taps: Timer?
   private var haptics = false
   private let impact = UIImpactFeedbackGenerator(style: .light)
+  private var thunder = false
+  private var ripple: AVAudioPlayer?
   private var waitForLift = false
   private var manual = false
   private var enabled = false
@@ -237,6 +239,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
       gesture = LakeGesture()
       waitForLift = false
       manual = false
+      thunder = false
       seconds = 90
       haptics = false
       failed = false
@@ -249,7 +252,18 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     case "noObject": waitForLift = false
     case "taps": haptics = true
     case "quiet": haptics = false; taps?.invalidate()
-    case "60", "90", "180", "300":
+    case "thunder", "plain":
+      guard phase == .ready else { return }
+      thunder = action == "thunder"
+      if enabled { renderRain() }
+    case "wave0", "wave1", "wave2", "wave3":
+      guard enabled, phase == .raining, player != nil,
+            UIApplication.shared.applicationState == .active else { return }
+      ripple = try? AVAudioPlayer(data: Score.note(Int(action.suffix(1)) ?? 0, 1.4))
+      ripple?.volume = 0.32
+      ripple?.play()
+      return
+    case "60", "90", "180", "300", "900", "1800":
       guard phase == .ready, let value = Int(action), value != seconds else { return }
       seconds = value
       if enabled { renderRain() }
@@ -259,7 +273,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
       volume = AVAudioSession.sharedInstance().observe(\.outputVolume) { [weak self] _, _ in
         DispatchQueue.main.async { [weak self] in self?.publish() }
       }
-      renderRain()
+      if !waitingAtShore { renderRain() }
     case "mute": silence()
     case "start" where phase == .ready:
       manual = true
@@ -275,10 +289,11 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
   private func renderRain() {
     buffer = nil
     let length = seconds
+    let rumble = thunder
     generation += 1
     let token = generation
     renderer.async { [weak self] in
-      let data = Score.rain(seconds: length)
+      let data = Score.rain(seconds: length, thunder: rumble)
       DispatchQueue.main.async { [weak self] in
         guard let self, self.generation == token else { return }
         self.buffer = data
@@ -305,7 +320,8 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
       endTimer?.invalidate()
       deadline = nil
       taps?.invalidate()
-      silence()
+      // Release audio resources, retaining only consent for the eventual lift.
+      stopPlayback()
       publish()
       return
     }
@@ -326,8 +342,12 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     }
   }
 
+  private var waitingAtShore: Bool {
+    phase == .raining && waitForLift && !manual && deadline == nil
+  }
+
   private func publish() {
-    report?(["seconds": seconds, "haptics": haptics, "phase": phase.rawValue, "sound": enabled, "failed": failed,
+    report?(["thunder": thunder, "seconds": seconds, "haptics": haptics, "phase": phase.rawValue, "sound": enabled, "failed": failed,
              "muted": enabled && AVAudioSession.sharedInstance().outputVolume == 0,
              "sensor": motion.isAccelerometerAvailable])
   }
@@ -364,7 +384,7 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     taps?.invalidate()
     taps = nil
     if phase == .clear { silence() }
-    if enabled && player == nil { silence(); publish() }
+    if enabled && player == nil && !waitingAtShore { silence(); publish() }
   }
 
   private func play() {
@@ -411,8 +431,13 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     }
   }
   private func silence() {
-    generation += 1
     enabled = false
+    stopPlayback()
+  }
+
+  private func stopPlayback() {
+    generation += 1
+    ripple = nil
     volume = nil
     buffer = nil
     guard let player else { return }
@@ -421,13 +446,25 @@ final class RainLake: NSObject, AVAudioPlayerDelegate {
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
   private func finish(reveal: Bool = false) {
-    let audible = phase == .raining && reveal && enabled && player != nil && UIApplication.shared.applicationState == .active
+    let audible = seconds < 900 && phase == .raining && reveal && enabled && (player != nil || waitingAtShore)
+      && UIApplication.shared.applicationState == .active
     endTimer?.invalidate()
     deadline = nil
+    ripple = nil
     phase = .clear
     motion.stopAccelerometerUpdates()
     taps?.invalidate()
     if audible, let tail = try? AVAudioPlayer(data: Score.clearing()) {
+      if player == nil {
+        do {
+          let session = AVAudioSession.sharedInstance()
+          try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+          try session.setActive(true)
+        } catch {
+          silence()
+          return
+        }
+      }
       player?.stop()
       tail.delegate = self
       player = tail

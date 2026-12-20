@@ -4,6 +4,8 @@ set -euo pipefail
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 maestro check-syntax .maestro/*.yaml
 work=$(mktemp -d)
+results="${MAESTRO_RESULTS_DIR:-$work/results}"
+mkdir -p "$results"
 runtime=$(xcrun simctl list runtimes -j | python3 -c '
 import json,re,sys
 available = [r for r in json.load(sys.stdin)["runtimes"]
@@ -35,7 +37,7 @@ for source in .maestro/*.yaml; do
   sed 's/^appId: com\.unrush\.app\.dev$/appId: com.unrush.app/' "$source" > "$work/flows/$name"
   echo "::group::$name"
   xcrun simctl install "$sim" "$app"
-  if ! maestro test --udid "$sim" --test-output-dir "$work/results/$name" "$work/flows/$name"; then
+  if ! maestro test --udid "$sim" --test-output-dir "$results/$name" "$work/flows/$name"; then
     echo "::error file=$source::Maestro failed for $name"
     failed=1
   fi

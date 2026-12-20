@@ -69,3 +69,21 @@ test('the native lift reveals wet glass when motion is enabled', async () => {
   await act(async () => mockReport({ ...state, phase: 'clear' }));
   expect(glass()).not.toBeNull();
 });
+
+test('a delayed haptic failure cannot restart a running rain', async () => {
+  let fail!: () => void;
+  mockSend
+    .mockImplementationOnce(async () => {})
+    .mockImplementationOnce(
+      () =>
+        new Promise<void>((_, reject) => {
+          fail = () => reject(new Error('unavailable'));
+        }),
+    );
+  await render(<OtherSide />);
+  await act(async () => mockReport({ ...state, phase: 'raining', sound: true, seconds: 180 }));
+  await act(async () => fail());
+  expect(screen.getByText('Clear the lake')).toBeVisible();
+  expect(screen.getByRole('checkbox', { name: 'Rain sound' })).toBeChecked();
+  expect(screen.getByText(/3 minutes/)).toBeVisible();
+});

@@ -4,16 +4,20 @@ import { useFocusEffect, useIsFocused } from 'expo-router';
 import { OtherSideView, type LakeState, type LakeAction } from '../src/features/other-side';
 import { openHelp, returnHome } from '../src/ui/route';
 
+import type { lakeTools } from '../src/platform/lake';
 import { useApp } from '../src/providers/AppProvider';
 import { useMusic } from '../src/ui/music';
-const lake = requireNativeModule<{
-  softTouch: () => Promise<void>;
-  rainLake: (action: LakeAction) => Promise<void>;
-  addListener: (
-    event: 'onRainLake',
-    listener: (state: LakeState) => void,
-  ) => { remove: () => void };
-}>('UnrushPrivacy');
+const lake = requireNativeModule<
+  ReturnType<typeof lakeTools> & {
+    softTouch: () => Promise<void>;
+    rainLake: (action: LakeAction) => Promise<void>;
+    addListener: (
+      event: 'onRainLake',
+      listener: (state: LakeState) => void,
+    ) => { remove: () => void };
+  }
+>('UnrushPrivacy');
+
 const pulse = () => {
   void lake.softTouch().catch(() => undefined);
 };
@@ -27,20 +31,39 @@ const initial: LakeState = {
   sensor: true,
 };
 export default function OtherSide() {
-  const { active } = useApp();
+  const { active, deps } = useApp();
   const taps = useRef(useMusic().haptics);
+  const visit = useRef(0);
   const focused = useIsFocused();
   const [state, setState] = useState(initial);
   const send = useCallback((action: LakeAction) => {
-    if (action === 'taps' || action === 'quiet') taps.current = action === 'taps';
-    void lake.rainLake(action).catch(() => {
-      setState({
-        ...initial,
-        sensor: false,
-        failed: true,
-        phase: action === 'finish' ? 'clear' : action === 'start' ? 'raining' : 'ready',
+    const token = visit.current;
+    void lake
+      .rainLake(action)
+      .then(() => {
+        if (token === visit.current && (action === 'taps' || action === 'quiet'))
+          taps.current = action === 'taps';
+      })
+      .catch(() => {
+        if (token !== visit.current) return;
+        setState((previous) => {
+          switch (action) {
+            case 'open':
+              return { ...previous, sensor: false };
+            case 'start':
+              return previous.phase === 'ready'
+                ? { ...previous, phase: 'raining', sensor: false }
+                : previous;
+            case 'finish':
+              return { ...previous, phase: 'clear', sound: false };
+            case 'mute':
+            case 'sound':
+              return { ...previous, failed: true };
+            default:
+              return previous;
+          }
+        });
       });
-    });
   }, []);
   useFocusEffect(
     useCallback(() => {
@@ -49,6 +72,7 @@ export default function OtherSide() {
       send('open');
       if (taps.current) send('taps');
       return () => {
+        visit.current++;
         subscription.remove();
         void lake.rainLake('close').catch(() => undefined);
       };
@@ -57,6 +81,8 @@ export default function OtherSide() {
   return (
     <OtherSideView
       key={String(focused)}
+      tools={lake}
+      now={deps?.clock.nowMs}
       active={active}
       focused={focused}
       state={state}

@@ -121,6 +121,28 @@ export function validateContent(raw: unknown, release = false): string[] {
       'release',
       'note',
       'discard',
+      'night',
+      'nightPrompt',
+      'thunder',
+      'draw',
+      'erase',
+      'shore',
+      'shoreInfo',
+      'clearShore',
+      'cancel',
+      'water',
+      'hold',
+      'breath',
+      'share',
+      'line',
+      'alert',
+      'bell',
+      'bellDone',
+      'bellOff',
+      'error',
+      'wake',
+      'bedHint',
+      'bellHint',
       'stoneGone',
       'boatGone',
       'length',
@@ -134,6 +156,9 @@ export function validateContent(raw: unknown, release = false): string[] {
       'failed',
       'muted',
     ].every((key) => nonempty(object(data.otherSide)[key])) ||
+    ![60, 90, 180, 300, 900, 1800].every((seconds) =>
+      nonempty(object(object(data.otherSide).durations)[seconds]),
+    ) ||
     String(object(data.otherSide).detail).split('{length}').length !== 2
   )
     errors.push('Invalid lake copy.');

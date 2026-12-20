@@ -28,7 +28,7 @@ import Foundation
     precondition(locked.phase == .clear, "lifted while locked")
     let data = Score.rain()
     let second = 22050 * 2
-    for seconds in [60, 180, 300] {
+    for seconds in [60, 180, 300, 900, 1800] {
       precondition(Score.rain(seconds: seconds).count == 44 + seconds * second)
     }
     precondition(Score.clearing().count == 44 + 3 * second)

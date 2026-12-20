@@ -65,3 +65,11 @@ test.each(['stoneGone', 'boatGone'])('the lake requires its %s ending', (key) =>
   const otherSide = { ...content.otherSide, [key]: '' };
   expect(validateContent({ ...content, otherSide })).toContain('Invalid lake copy.');
 });
+
+test('all six rain duration labels are required', () => {
+  const otherSide = {
+    ...content.otherSide,
+    durations: { 60: '1 minute', 90: '90 seconds', 180: '3 minutes' },
+  };
+  expect(validateContent({ ...content, otherSide })).toContain('Invalid lake copy.');
+});

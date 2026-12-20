@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
 export function Screen({
   title,
   displayTitle,
+  beforeTitle,
   leadingControl,
   brand = false,
   showMusic = true,
@@ -125,10 +126,12 @@ export function Screen({
   headingStyle,
   scrollKey,
   revealEnd = false,
+  concealed = false,
   focus = true,
 }: {
   title: string;
   displayTitle?: string;
+  beforeTitle?: ReactNode;
   leadingControl?: ReactNode;
   brand?: boolean;
   showMusic?: boolean;
@@ -142,6 +145,7 @@ export function Screen({
   headingStyle?: StyleProp<TextStyle>;
   scrollKey?: string;
   revealEnd?: boolean;
+  concealed?: boolean;
   focus?: boolean;
 }) {
   const colors = useColors();
@@ -217,6 +221,10 @@ export function Screen({
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
           ref={scrollView}
+          accessibilityElementsHidden={concealed}
+          importantForAccessibility={concealed ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={concealed ? 'none' : 'auto'}
+          style={concealed && { opacity: 0 }}
           onContentSizeChange={revealEnd ? revealControls : undefined}
           onLayout={revealEnd ? revealControls : undefined}
           contentContainerStyle={[styles.scroll, contentStyle]}
@@ -230,6 +238,7 @@ export function Screen({
           {showMusic && audio.error && (
             <Copy muted>Sound is unavailable. Check your audio output and try again.</Copy>
           )}
+          {beforeTitle}
           <Text
             ref={heading}
             accessibilityRole="header"

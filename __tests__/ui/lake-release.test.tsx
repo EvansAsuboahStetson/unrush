@@ -111,3 +111,40 @@ test('a stone with haptics off releases without a pulse and the inscription is b
   expect(pulse).not.toHaveBeenCalled();
   expect(screen.getByText('The stone is resting under the water.')).toBeVisible();
 });
+
+test('rain clears the ink without waiting for lift, and a new drawing is transient', async () => {
+  const { show } = await setup();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Draw on the water' }));
+  await act(async () => art().onTrace({ nativeEvent: { phase: 'begin', x: 0.3, y: 0.2 } }));
+  await show('raining');
+  expect(art().ink).toEqual([[[300, 200]]]);
+  await tick(2400);
+  expect(art().words.length).toBeGreaterThan(0);
+  expect(art().words.length).toBeLessThan(14);
+  await tick(2400);
+  expect(art()).toMatchObject({ words: '', ink: [], released: false });
+});
+test('bedtime offers a long timer without automatically enabling sound', async () => {
+  const send = jest.fn();
+  await render(
+    <OtherSideView
+      focused
+      exit={jest.fn()}
+      help={jest.fn()}
+      send={send}
+      state={{
+        phase: 'ready',
+        sound: false,
+        muted: false,
+        sensor: true,
+        haptics: false,
+        failed: false,
+        seconds: 90,
+      }}
+    />,
+  );
+  await press('Put the day down');
+  expect(send).toHaveBeenCalledWith('900');
+  expect(send).not.toHaveBeenCalledWith('sound');
+  expect(screen.getByTestId('rain-draft')).toBeVisible();
+});
