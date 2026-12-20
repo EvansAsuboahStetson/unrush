@@ -11,6 +11,19 @@ appId: com.unrush.app.dev
 - scrollUntilVisible:
     element: Start
 - tapOn: Start
+- assertVisible: Pause
+- assertNotVisible: Hide countdown
+- extendedWaitUntil:
+    notVisible: Pause
+    timeout: 10000
+- assertNotVisible: Reflect
+- assertNotVisible: End early
+- assertVisible: Exit
+- takeScreenshot: quiet-world
+- tapOn:
+    point: 50%, 37%
+    waitToSettleTimeoutMs: 350
+- assertVisible: Reflect
 - tapOn: Pause
 - tapOn: Resume
 - tapOn: End early

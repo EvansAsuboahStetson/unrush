@@ -79,7 +79,7 @@ Run `npm run check:solo` for source isolation. Run `npm run check:store` before 
 
 ## Notice the moment
 
-Swipe the floating object, use the arrows or choose one of six thumbnails. Choose 1, 3 or 5 minutes or Untimed. Tap the object or Start to enter. Pause and Exit stay at the top. Hide countdown keeps the progress bar and the scene visible. Reflect offers one optional prompt with no response field or storage. The timed ending waits for Finish. Untimed continues until End early or Exit.
+Swipe the floating object, use the arrows or choose one of six thumbnails. Each visit starts Untimed. Optionally choose 1, 3 or 5 minutes. Tap the object or Start to enter. After four seconds without touch, Pause, the timer, Reflect and End early fade away. Touch anywhere to bring them back. Exit and the world action remain available. Controls stay visible when paused, during reflection and with VoiceOver. Reduce Motion skips the fade. Hide countdown keeps the progress bar visible while the controls are shown. Reflect offers one optional prompt with no response field or storage. The timed ending waits for Finish. Untimed continues until End early or Exit.
 
 | World | Touch | Visual timer |
 | --- | --- | --- |

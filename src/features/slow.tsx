@@ -1,5 +1,5 @@
 import { useEffect, useState, useReducer, useRef } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import type { Duration, TimerState } from '../../contracts/domain';
 import { getContent } from '../content/registry';
@@ -18,6 +18,73 @@ function reduce(state: TimerState, action: Command): TimerState {
     : action.type !== 'duration'
       ? transitionTimer(state, action)
       : state;
+}
+
+function useQuietControls(enabled: boolean, reduced: boolean) {
+  const [reader, setReader] = useState(true);
+  const [holding, setHolding] = useState(false);
+  const [drawing, setDrawing] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  const [activity, reset] = useReducer((n: number) => n + 1, 0);
+  const [opacity] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    let pending = true;
+    const subscription = AccessibilityInfo.addEventListener('screenReaderChanged', (value) => {
+      pending = false;
+      setReader(value);
+    });
+    void AccessibilityInfo.isScreenReaderEnabled().then((value) => {
+      if (pending) setReader(value);
+    });
+    return () => {
+      pending = false;
+      subscription.remove();
+    };
+  }, []);
+  // A background or focus change can interrupt a touch without an end event.
+  if ((!enabled || reader) && (drawing || holding || quiet)) {
+    setDrawing(false);
+    setHolding(false);
+    setQuiet(false);
+  }
+  const eligible = enabled && !reader && !holding && !drawing;
+  useEffect(() => {
+    if (!eligible) return;
+    const timer = setTimeout(() => setQuiet(true), 4000);
+    return () => clearTimeout(timer);
+  }, [eligible, activity]);
+  const hidden = eligible && quiet;
+  useEffect(() => {
+    if (reduced || !hidden) {
+      opacity.setValue(hidden ? 0 : 1);
+      return;
+    }
+    const fade = Animated.timing(opacity, { toValue: 0, duration: 350, useNativeDriver: true });
+    fade.start();
+    return () => fade.stop();
+  }, [hidden, reduced, opacity]);
+  function begin() {
+    setQuiet(false);
+    setHolding(true);
+  }
+  function end() {
+    setQuiet(false);
+    setHolding(false);
+    reset();
+  }
+  return {
+    setDrawing: (value: boolean) => {
+      setQuiet(false);
+      setDrawing(value);
+    },
+    touchHandlers: { onTouchStart: begin, onTouchEnd: end, onTouchCancel: end },
+    controls: {
+      accessibilityElementsHidden: hidden,
+      importantForAccessibility: hidden ? ('no-hide-descendants' as const) : ('auto' as const),
+      pointerEvents: hidden ? ('none' as const) : ('auto' as const),
+      style: { opacity },
+    },
+  };
 }
 
 export function SlowView({
@@ -45,7 +112,7 @@ export function SlowView({
   );
   const chosen =
     content.invitations.find((item) => item.id === worlds[index]) ?? content.invitations[0];
-  const [state, dispatch] = useReducer(reduce, { status: 'idle', duration: 60 });
+  const [state, dispatch] = useReducer(reduce, { status: 'idle', duration: null });
   const { status } = state;
   const idle = status === 'idle',
     finished = status === 'finished',
@@ -69,6 +136,10 @@ export function SlowView({
       ? 'Untimed'
       : Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0');
   const awake = active && focus;
+  const { touchHandlers, controls, setDrawing } = useQuietControls(
+    awake && running && !reflection,
+    reduced,
+  );
   useEffect(() => {
     if (!awake || !running) return;
     const tick = () => dispatch({ type: 'tick', nowMs: now() });
@@ -107,6 +178,8 @@ export function SlowView({
   }
   function trace({ nativeEvent: { x, y, phase, orb: pick = -1, near } }: Trace) {
     if (!awake) return;
+    // UIKit can cancel React touches when the native world takes over a drag.
+    if (phase !== 'move') setDrawing(phase === 'begin' && running);
     if (phase === 'begin') start.current = { x, y };
     if (phase === 'cancel') return;
     if (idle) {
@@ -140,177 +213,194 @@ export function SlowView({
   }
   const timerLabel = remaining === null ? 'Untimed' : remaining + ' seconds remaining';
   return (
-    <Screen
-      brand
-      exit={back}
-      help={help}
-      focus={focus}
-      title={idle ? 'Notice the moment' : chosen.world}
-      headingStyle={styles.heading}
-      contentStyle={styles.content}
-      leadingControl={
-        !idle && !finished ? (
-          <Button
-            quiet
-            label={running ? 'Pause' : 'Resume'}
-            onPress={() =>
-              running ? control('pause', 'Moment paused.') : control('resume', 'Moment resumed.')
-            }
-          />
-        ) : undefined
-      }
-      scrollKey={idle ? 'choices' : 'exercise'}
-    >
-      {idle && <Copy>{content.globalSafety}</Copy>}
-      <View testID="world-art" style={styles.stage}>
-        <PassageArt
-          key={chosen.id + String(idle)}
-          scene={'world:' + chosen.id}
-          timed={!idle && state.duration !== null}
-          progress={progress}
-          pulse={pulse}
-          active={awake && (running || idle)}
-          height={idle ? 196 : 280}
-          onTrace={awake && (running || idle) ? trace : undefined}
-        />
-        {idle && (
-          <View pointerEvents="box-none" style={styles.arrows}>
-            {([-1, 1] as const).map((direction) => (
-              <Pressable
-                key={direction}
-                accessibilityRole="button"
-                accessibilityLabel={direction === -1 ? 'Previous world' : 'Next world'}
-                onPress={() => choose(worlds[worldIndex(index, direction)])}
-                style={styles.arrow}
-              >
-                <Feather
-                  name={direction < 0 ? 'chevron-left' : 'chevron-right'}
-                  size={23}
-                  color={colors.text}
-                />
-              </Pressable>
-            ))}
-          </View>
-        )}
-      </View>
-      {idle ? (
-        <>
-          <Text accessibilityRole="header" style={[styles.worldTitle, { color: colors.text }]}>
-            {chosen.world}
-          </Text>
-          <View accessibilityRole="radiogroup" style={styles.objects}>
-            {worlds.map((id) => {
-              const item = content.invitations.find((value) => value.id === id)!;
-              const selected = id === chosen.id;
-              return (
-                <Pressable
-                  key={id}
-                  accessibilityRole="radio"
-                  accessibilityLabel={item.title}
-                  accessibilityState={{ checked: selected, selected }}
-                  onPress={() => choose(id)}
-                  style={[
-                    styles.object,
-                    selected && { borderColor: colors.primary, backgroundColor: '#FBEBCA29' },
-                  ]}
-                >
-                  <PassageArt scene={'object:' + id} height={46} />
-                </Pressable>
-              );
-            })}
-          </View>
-          <Copy muted>{chosen.prompt}</Copy>
-          <View accessibilityRole="radiogroup" style={styles.durations}>
-            {content.durationsSeconds.map((duration) => (
-              <Pressable
-                key={String(duration)}
-                accessibilityRole="radio"
-                accessibilityLabel={
-                  duration === null
-                    ? 'Untimed'
-                    : duration === 60
-                      ? '1 minute'
-                      : duration / 60 + ' minutes'
-                }
-                accessibilityState={{
-                  checked: state.duration === duration,
-                  selected: state.duration === duration,
-                }}
-                onPress={() => dispatch({ type: 'duration', duration })}
-                style={[
-                  styles.duration,
-                  {
-                    borderColor: state.duration === duration ? colors.primary : colors.hairline,
-                    backgroundColor: state.duration === duration ? colors.muted : colors.surface,
-                  },
-                ]}
-              >
-                <Text style={{ color: colors.text, fontSize: 16 }}>
-                  {duration === null ? 'Untimed' : duration / 60 + ' min'}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <Button primary label="Start" onPress={() => control('start', 'Moment started.')} />
-          <Button quiet centered label="Skip" onPress={finish} />
-        </>
-      ) : finished ? (
-        <>
-          <Copy editorial>Your moment is complete.</Copy>
-          <Copy>{chosen.question}</Copy>
-          <Button label="Finish" primary onPress={finish} />
-        </>
-      ) : (
-        <>
-          <View style={styles.row}>
-            <Text
-              accessibilityLabel={timerLabel}
-              accessibilityLiveRegion="none"
-              style={[styles.clock, { color: colors.text }]}
-            >
-              {numbers || remaining === null ? clock : chosen.title}
-            </Text>
-            {remaining !== null && (
+    <View style={{ flex: 1 }} {...touchHandlers}>
+      <Screen
+        brand
+        exit={back}
+        help={help}
+        focus={focus}
+        title={idle ? 'Notice the moment' : chosen.world}
+        headingStyle={styles.heading}
+        contentStyle={styles.content}
+        leadingControl={
+          !idle && !finished ? (
+            <Animated.View {...controls}>
               <Button
                 quiet
-                label={numbers ? 'Hide countdown' : 'Show countdown'}
-                onPress={() => showNumbers(!numbers)}
+                label={running ? 'Pause' : 'Resume'}
+                onPress={() =>
+                  running
+                    ? control('pause', 'Moment paused.')
+                    : control('resume', 'Moment resumed.')
+                }
               />
-            )}
-          </View>
-          {remaining !== null && (
-            <View
-              accessibilityRole="progressbar"
-              accessibilityLabel="Time elapsed"
-              accessibilityValue={{ min: 0, max: 100, now: Math.floor(100 * progress) }}
-              style={styles.track}
-            >
-              <View
-                style={{ height: 3, backgroundColor: colors.primary, width: `${progress * 100}%` }}
-              />
+            </Animated.View>
+          ) : undefined
+        }
+        scrollKey={idle ? 'choices' : 'exercise'}
+      >
+        {idle && <Copy>{content.globalSafety}</Copy>}
+        <View testID="world-art" style={styles.stage}>
+          <PassageArt
+            key={chosen.id + String(idle)}
+            scene={'world:' + chosen.id}
+            timed={!idle && state.duration !== null}
+            progress={progress}
+            pulse={pulse}
+            active={awake && (running || idle)}
+            height={idle ? 196 : 280}
+            onTrace={awake && (running || idle) ? trace : undefined}
+          />
+          {idle && (
+            <View pointerEvents="box-none" style={styles.arrows}>
+              {([-1, 1] as const).map((direction) => (
+                <Pressable
+                  key={direction}
+                  accessibilityRole="button"
+                  accessibilityLabel={direction === -1 ? 'Previous world' : 'Next world'}
+                  onPress={() => choose(worlds[worldIndex(index, direction)])}
+                  style={styles.arrow}
+                >
+                  <Feather
+                    name={direction < 0 ? 'chevron-left' : 'chevron-right'}
+                    size={23}
+                    color={colors.text}
+                  />
+                </Pressable>
+              ))}
             </View>
           )}
-          <Copy>{reflection ? chosen.question : reduced ? chosen.prompt : chosen.gesture}</Copy>
-          {chosen.id === 'sounds' && orb >= 0 && (
-            <Copy muted>{['Water', 'Glass', 'Gold', 'Mist', 'Silence'][orb]}</Copy>
-          )}
-          <View style={styles.row}>
-            <Button label={chosen.action} onPress={interact} disabled={!running} />
-            <Button
-              quiet
-              label={reflection ? 'Back to moment' : 'Reflect'}
-              onPress={() => reflect(!reflection)}
-            />
-          </View>
-          <Button label="End early" centered onPress={finish} />
-          {!reduced && <Copy muted>{chosen.prompt}</Copy>}
-          <Copy muted>You can put your phone down.</Copy>
-        </>
-      )}
-    </Screen>
+        </View>
+        {idle ? (
+          <>
+            <Text accessibilityRole="header" style={[styles.worldTitle, { color: colors.text }]}>
+              {chosen.world}
+            </Text>
+            <View accessibilityRole="radiogroup" style={styles.objects}>
+              {worlds.map((id) => {
+                const item = content.invitations.find((value) => value.id === id)!;
+                const selected = id === chosen.id;
+                return (
+                  <Pressable
+                    key={id}
+                    accessibilityRole="radio"
+                    accessibilityLabel={item.title}
+                    accessibilityState={{ checked: selected, selected }}
+                    onPress={() => choose(id)}
+                    style={[
+                      styles.object,
+                      selected && { borderColor: colors.primary, backgroundColor: '#FBEBCA29' },
+                    ]}
+                  >
+                    <PassageArt scene={'object:' + id} height={46} />
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Copy muted>{chosen.prompt}</Copy>
+            <View accessibilityRole="radiogroup" style={styles.durations}>
+              {content.durationsSeconds.map((duration) => (
+                <Pressable
+                  key={String(duration)}
+                  accessibilityRole="radio"
+                  accessibilityLabel={
+                    duration === null
+                      ? 'Untimed'
+                      : duration === 60
+                        ? '1 minute'
+                        : duration / 60 + ' minutes'
+                  }
+                  accessibilityState={{
+                    checked: state.duration === duration,
+                    selected: state.duration === duration,
+                  }}
+                  onPress={() => dispatch({ type: 'duration', duration })}
+                  style={[
+                    styles.duration,
+                    {
+                      borderColor: state.duration === duration ? colors.primary : colors.hairline,
+                      backgroundColor: state.duration === duration ? colors.muted : colors.surface,
+                    },
+                  ]}
+                >
+                  <Text style={{ color: colors.text, fontSize: 16 }}>
+                    {duration === null ? 'Untimed' : duration / 60 + ' min'}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <Button primary label="Start" onPress={() => control('start', 'Moment started.')} />
+            <Button quiet centered label="Skip" onPress={finish} />
+          </>
+        ) : finished ? (
+          <>
+            <Copy editorial>Your moment is complete.</Copy>
+            <Copy>{chosen.question}</Copy>
+            <Button label="Finish" primary onPress={finish} />
+          </>
+        ) : (
+          <>
+            <Copy>{reflection ? chosen.question : reduced ? chosen.prompt : chosen.gesture}</Copy>
+            {chosen.id === 'sounds' && orb >= 0 && (
+              <Copy muted>{['Water', 'Glass', 'Gold', 'Mist', 'Silence'][orb]}</Copy>
+            )}
+            <View style={styles.row}>
+              <Button label={chosen.action} onPress={interact} disabled={!running} />
+              <Animated.View {...controls}>
+                <Button
+                  quiet
+                  label={reflection ? 'Back to moment' : 'Reflect'}
+                  onPress={() => reflect(!reflection)}
+                />
+              </Animated.View>
+            </View>
+            <Animated.View {...controls} style={[styles.panel, controls.style]}>
+              {remaining !== null && (
+                <>
+                  <View style={styles.row}>
+                    <Text
+                      accessibilityLabel={timerLabel}
+                      accessibilityLiveRegion="none"
+                      style={[styles.clock, { color: colors.text }]}
+                    >
+                      {numbers ? clock : chosen.title}
+                    </Text>
+                    <Button
+                      quiet
+                      label={numbers ? 'Hide countdown' : 'Show countdown'}
+                      onPress={() => showNumbers(!numbers)}
+                    />
+                  </View>
+                  <View
+                    accessibilityRole="progressbar"
+                    accessibilityLabel="Time elapsed"
+                    accessibilityValue={{ min: 0, max: 100, now: Math.floor(100 * progress) }}
+                    style={styles.track}
+                  >
+                    <View
+                      style={{
+                        height: 3,
+                        backgroundColor: colors.primary,
+                        width: `${progress * 100}%`,
+                      }}
+                    />
+                  </View>
+                </>
+              )}
+              <Button label="End early" centered quiet onPress={finish} />
+            </Animated.View>
+            <Animated.View {...controls} style={[styles.content, controls.style]}>
+              {!reduced && <Copy muted>{chosen.prompt}</Copy>}
+              <Copy muted>You can put your phone down.</Copy>
+            </Animated.View>
+          </>
+        )}
+      </Screen>
+    </View>
   );
 }
 const styles = StyleSheet.create({
+  panel: { gap: 6, paddingHorizontal: 14, borderRadius: 24, backgroundColor: '#758FA51F' },
   content: { gap: 13 },
   heading: { fontSize: 33, letterSpacing: -1 },
   stage: { backgroundColor: '#03192C44', borderRadius: 32, overflow: 'hidden' },
