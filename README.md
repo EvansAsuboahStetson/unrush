@@ -16,7 +16,11 @@ The UTF-8 JSON document has `version: 1` and a `thoughts` array. Each entry has 
 
 ### iOS continuous integration
 
-On push, pull request or manual dispatch, the Linux checks precede a macOS 26 simulator job. The job installs CocoaPods 1.16.2 and checksum-verified Maestro 2.14.0 with Java 21. It generates the production project, builds a Release simulator app with ad hoc signing and runs the solo inspector. The script creates and removes its own iPhone 17 Pro simulator. Each YAML journey uses a fresh app install. Copies of legacy solo flows are retargeted from the Dev ID to the inspected solo binary. No physical device, distribution signing or App Store upload is involved. On failure, Actions keeps synthetic Maestro PNG screenshots for three days. Raw device logs, databases and exported files are excluded. Hosted runner usage depends on the repository’s Actions plan.
+Opening, reopening or updating a pull request runs the full suite once. Pushes to `main` and tags also run it. For a standalone branch, use **Actions → iOS checks → Run workflow** and select the branch. A push to a feature branch alone no longer starts a second suite.
+
+The simulator log prints each flow’s result and elapsed seconds. The GitHub job summary lists the slowest flows first. Time includes the fresh install, Maestro, any storage check and uninstall. A failed Maestro flow still allows later flows to run and fails the job. Run `bash scripts/test-ios-ci.sh` for a local simulation of timing and failure handling.
+
+The Linux checks precede a macOS 26 simulator job. The job installs CocoaPods 1.16.2 and checksum-verified Maestro 2.14.0 with Java 21. It generates the production project, builds a Release simulator app with ad hoc signing and runs the solo inspector. The script creates and removes its own iPhone 17 Pro simulator. Each YAML journey uses a fresh app install. Copies of legacy solo flows are retargeted from the Dev ID to the inspected solo binary. No physical device, distribution signing or App Store upload is involved. On failure, Actions keeps synthetic Maestro PNG screenshots for three days. Raw device logs, databases and exported files are excluded. Hosted runner usage depends on the repository’s Actions plan.
 
 To run the complete suite on macOS with Xcode, an iOS runtime and the tools above, start from a disposable checkout without an ios directory.
 

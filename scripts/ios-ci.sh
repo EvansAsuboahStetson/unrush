@@ -17,7 +17,27 @@ if not available:
 print(max(available, key=lambda r: tuple(map(int, r["version"].split("."))))["identifier"])
 ')
 sim=$(xcrun simctl create "Unrush CI $$" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
+timings="$work/timings.tsv"
+: > "$timings"
+name=''
+report() {
+  if [[ -n "$name" ]]; then
+    printf '%s\t%s\terror\n' "$((SECONDS - started))" "$name" >> "$timings"
+  fi
+  if [[ -s "$timings" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    {
+      echo '### Maestro flows (slowest first)'
+      echo
+      echo '| Flow | Result | Elapsed |'
+      echo '| --- | --- | ---: |'
+      sort -rn "$timings" | while IFS=$'\t' read -r seconds flow result; do
+        printf '| %s | %s | %ss |\n' "$flow" "$result" "$seconds"
+      done
+    } >> "$GITHUB_STEP_SUMMARY"
+  fi
+}
 cleanup() {
+  report || echo "::warning::Could not write flow timing summary"
   xcrun simctl shutdown "$sim" || true
   xcrun simctl delete "$sim" || true
 }
@@ -34,7 +54,9 @@ python3 scripts/inspect-solo.py "$app"
 mkdir "$work/flows"
 failed=0
 for source in .maestro/*.yaml; do
+  started=$SECONDS
   name=$(basename "$source")
+  status=pass
   grep -Eq '^appId: com\.unrush\.app(\.dev)?$' "$source"
   sed 's/^appId: com\.unrush\.app\.dev$/appId: com.unrush.app/' "$source" > "$work/flows/$name"
   echo "::group::$name"
@@ -42,11 +64,16 @@ for source in .maestro/*.yaml; do
   if ! maestro test --udid "$sim" --test-output-dir "$results/$name" "$work/flows/$name"; then
     echo "::error file=$source::Maestro failed for $name"
     failed=1
+    status=fail
   fi
   if [[ "$name" == solo-export.yaml ]]; then
     sh scripts/check-simulator-storage.sh "$sim" com.unrush.app
   fi
   xcrun simctl uninstall "$sim" com.unrush.app
+  elapsed=$((SECONDS - started))
+  printf '%s\t%s\t%s\n' "$elapsed" "$name" "$status" >> "$timings"
   echo "::endgroup::"
+  printf '%s | %s | %ss\n' "$name" "$status" "$elapsed"
+  name=''
 done
 exit "$failed"
