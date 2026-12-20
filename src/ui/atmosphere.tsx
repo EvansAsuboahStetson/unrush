@@ -7,12 +7,14 @@ import { Button, Copy, Section } from './primitives';
 const choices = ['Clear', 'Rain', 'Mist'] as const;
 type Weather = (typeof choices)[number];
 type Sky = {
+  toggleNight: () => void;
   phase: ReturnType<typeof skyPhase>;
   weather: Weather;
   choose: (weather: Weather) => void;
   active: boolean;
 };
 const Context = createContext<Sky>({
+  toggleNight: () => {},
   phase: 'night',
   weather: 'Clear',
   choose: () => {},
@@ -30,15 +32,29 @@ export function SkyProvider({
   active: boolean;
 }) {
   const [weather, choose] = useState<Weather>('Clear');
+  const [override, setOverride] = useState<Sky['phase']>();
   const [phase, setPhase] = useState<Sky['phase']>(() => skyPhase(now()));
   useEffect(() => {
     if (!active) return;
-    const refresh = () => setPhase(skyPhase(now()));
+    const refresh = () => {
+      const current = skyPhase(now());
+      if (current !== phase) {
+        setOverride(undefined);
+        setPhase(current);
+      }
+    };
     refresh();
     const id = setInterval(refresh, 30000);
     return () => clearInterval(id);
-  }, [active, now]);
-  return <Context.Provider value={{ weather, choose, phase, active }}>{children}</Context.Provider>;
+  }, [active, now, phase]);
+
+  const toggleNight = () =>
+    setOverride((old) => (old ? undefined : phase === 'night' ? 'dusk' : 'night'));
+  return (
+    <Context.Provider value={{ weather, choose, phase: override ?? phase, active, toggleNight }}>
+      {children}
+    </Context.Provider>
+  );
 }
 
 export function AtmospherePicker() {

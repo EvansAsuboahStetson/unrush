@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import type { Lake } from '../../contracts/domain';
 import { getContent } from '../content/registry';
 import { useReducedMotion } from './motion';
@@ -68,7 +68,6 @@ export function LakeBoat({
         style={({ pressed }) => [styles.target, pressed && styles.pressed]}
       >
         <PassageArt scene="boat:home" height={110} active={focused} />
-        <Text style={styles.caption}>{getContent().return.title}</Text>
       </Pressable>
     </View>
   );
@@ -76,19 +75,6 @@ export function LakeBoat({
 
 const styles = StyleSheet.create({
   water: { alignSelf: 'stretch', alignItems: 'center', marginTop: -18, minHeight: 44 },
-  caption: {
-    marginTop: -13,
-    backgroundColor: '#0B2636BC',
-    borderRadius: 15,
-    overflow: 'hidden',
-    paddingHorizontal: 15,
-    paddingVertical: 5,
-    color: '#FFF3D8',
-    fontSize: 17,
-    fontFamily: 'Georgia',
-    textAlign: 'center',
-    flexShrink: 1,
-  },
   target: {
     width: '100%',
     minWidth: 56,

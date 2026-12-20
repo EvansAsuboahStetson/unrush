@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Pressable, Text, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import type { Experience, Lake } from '../../contracts/domain';
 import { getContent } from '../content/registry';
 import { Moon } from '../ui/dream';
-import { wellness } from '../ui/copy';
-import { ExperienceCard } from '../ui/experience-card';
+import { wellness, experienceNames } from '../ui/copy';
+import { LakeSurface, LakeTitle, LakeLine, LakeAction, lakeCopy, lakeRow } from '../ui/one-lake';
+import { useSky } from '../ui/atmosphere';
+
 import { LakeBoat } from '../ui/lake';
 import { Button, Copy, Screen } from '../ui/primitives';
 
@@ -68,7 +70,13 @@ export function WelcomeView({
     </Screen>
   );
 }
-export type Destination = 'other-side' | 'check-in' | 'waiting-room' | 'settings' | 'help';
+export type Destination =
+  | 'shore'
+  | 'other-side'
+  | 'check-in'
+  | 'waiting-room'
+  | 'settings'
+  | 'help';
 export function HomeView({
   choose,
   open,
@@ -84,59 +92,39 @@ export function HomeView({
   lake?: Lake | null;
   openBoat?: (id: string) => void;
 }) {
-  const { width, fontScale } = useWindowDimensions();
-  const columns = width >= 360 && fontScale <= 1.3;
+  const night = useSky().phase === 'night';
+  const returned = lake?.returned;
+  const label = night ? getContent().otherSide.night : experienceNames.waiting;
+  const enter = () => choose('waiting');
   return (
-    <Screen
-      title="What would help right now?"
-      displayTitle={columns ? 'What would help\nright now?' : undefined}
-      brand
-      help={() => open('help')}
+    <LakeSurface
       focus={focused}
+      help={() => open('help')}
+      settings={() => open('settings')}
+      hero={<LakeBoat lake={lake} open={openBoat} focused={focused} />}
     >
-      {ephemeral && <Copy>Not saved. Local storage is currently unavailable.</Copy>}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={getContent().otherSide.title}
-        onPress={() => open('other-side')}
-        style={({ pressed }) => [styles.lake, pressed && { opacity: 0.72 }]}
+      {ephemeral && <LakeLine>Not saved. Local storage is currently unavailable.</LakeLine>}
+      <LakeTitle>{returned ? lakeCopy.arrived : 'What would help right now?'}</LakeTitle>
+      {returned && <LakeAction label={lakeCopy.open} primary press={() => openBoat?.(returned)} />}
+      <LakeAction id="lake-entry" label={label} primary={!returned} press={enter} />
+      <View
+        style={[
+          lakeRow,
+          { borderBottomWidth: 1, borderBottomColor: '#ffebca44', paddingVertical: 6 },
+        ]}
       >
-        <Moon />
-        <Text style={styles.lakeTitle}>{getContent().otherSide.title}</Text>
-      </Pressable>
-      <LakeBoat lake={lake} open={openBoat} focused={focused} />
-
-      <View style={styles.grid}>
-        {(['waiting', 'perspective', 'slow', 'enough'] as const).map((experience) => (
-          <View key={experience} style={columns ? styles.half : styles.full}>
-            <ExperienceCard experience={experience} onPress={() => choose(experience)} />
-          </View>
-        ))}
+        <LakeAction door label={experienceNames.slow} icon="eye" press={() => choose('slow')} />
+        <LakeAction
+          door
+          label={experienceNames.perspective}
+          icon="star"
+          press={() => choose('perspective')}
+        />
       </View>
-      <Button label="I need a moment" onPress={() => open('check-in')} centered />
-      <View style={styles.links}>
-        <Button label="My waiting room" quiet onPress={() => open('waiting-room')} />
-        <Button label="Settings" quiet onPress={() => open('settings')} />
+      <View style={[lakeRow, { justifyContent: 'space-between' }]}>
+        <LakeAction label="I need a moment" icon="wind" press={() => open('check-in')} />
+        <LakeAction label={lakeCopy.shore} icon="anchor" press={() => open('shore')} />
       </View>
-    </Screen>
+    </LakeSurface>
   );
 }
-
-const styles = StyleSheet.create({
-  lake: { alignItems: 'center', marginTop: -8 },
-  lakeTitle: {
-    marginTop: -17,
-    color: '#FFE1B5',
-    fontSize: 17,
-    fontFamily: 'Georgia',
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: '#0C273ACC',
-  },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  half: { flexBasis: '47%', flexGrow: 1 },
-  full: { width: '100%' },
-  links: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' },
-});

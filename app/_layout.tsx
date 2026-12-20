@@ -49,6 +49,7 @@ function Routes() {
             </Stack.Protected>
             <Stack.Protected guard={accepted}>
               <Stack.Screen name="home" />
+              <Stack.Screen name="shore" />
               <Stack.Screen name="other-side" />
               <Stack.Screen name="settings" />
               <Stack.Screen name="check-in" />
