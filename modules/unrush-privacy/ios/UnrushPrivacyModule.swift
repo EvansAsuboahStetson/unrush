@@ -6,10 +6,18 @@ public final class UnrushPrivacyModule: Module {
   private let exporter = ThoughtExporter()
   private let files = ProtectedFiles()
   private let audio = Soundscape()
+  private let lake = RainLake()
   private let cover = SceneCover()
 
   public func definition() -> ModuleDefinition {
     Name("UnrushPrivacy")
+
+    Events("onRainLake")
+    AsyncFunction("rainLake") { (action: String) in
+      if action == "open" { self.audio.stop() }
+      self.lake.command(action) { [weak self] status in self?.sendEvent("onRainLake", status) }
+    }.runOnQueue(.main)
+    OnDestroy { [weak self] in self?.lake.close() }
 
     AsyncFunction("configureSound") {
       (phase: String, weather: String, music: Bool, ink: Bool, world: String, promise: Promise) in

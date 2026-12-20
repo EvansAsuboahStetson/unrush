@@ -1,0 +1,5 @@
+# 0014 · The Other Side
+
+The owner requested a face-down lake and rain that survives screen lock. This extends ADR 0005 only for a single explicitly requested rain track. Ordinary music and ink still stop on loss of focus. Rain defaults off on entry. Explain before opt-in that it can continue on lock or app switch. Use a finite 90-second local recording synthesized in memory, with no looping, silent keepalive, microphone, remote content or changes to auto-lock. Stop on lift while active, return upright after unlock, interruption, output disconnection, mute, Help or Exit. No automatic resume after interruption.
+
+Use live foreground gravity samples only to distinguish resting face down from lifting. No sample history, transmission, emotional inference or storage. Locked or suspended playback never depends on motion updates. Recheck orientation on return. Provide equivalent buttons, a still scene with Reduce Motion, and the same clear lake for every duration. The exercise has no session record, rating or minimum wait. Physical lock, routing and accessibility checks remain release gates.
