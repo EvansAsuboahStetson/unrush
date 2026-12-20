@@ -7,17 +7,23 @@ appId: com.unrush.app.dev
     commands:
       - tapOn: I am 18 or older
       - tapOn: Continue
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - assertVisible: Exit
 - takeScreenshot: objects
 - tapOn: Stone
+- tapOn:
+    id: lake-continue
 - tapOn:
     id: scene-art
 - assertVisible: Nothing was saved.
 - assertNotVisible: Return home
 - tapOn: Exit
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - tapOn: Knot
+- tapOn:
+    id: lake-continue
 - swipe:
     start: 25%, 40%
     end: 73%, 45%
@@ -25,14 +31,20 @@ appId: com.unrush.app.dev
 - assertVisible: Nothing was saved.
 - assertNotVisible: Return home
 - tapOn: Exit
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - tapOn: Rain
+- tapOn:
+    id: lake-continue
 - tapOn: Wash it away
 - assertVisible: Nothing was saved.
 - assertNotVisible: Return home
 - tapOn: Exit
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - tapOn: Lantern
+- tapOn:
+    id: lake-continue
 - swipe:
     start: 50%, 48%
     end: 50%, 30%
@@ -40,8 +52,11 @@ appId: com.unrush.app.dev
 - assertVisible: Nothing was saved.
 - assertNotVisible: Return home
 - tapOn: Exit
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - tapOn: Paper boat
+- tapOn:
+    id: lake-continue
 - tapOn: Sail without saving
 - assertVisible: Nothing was saved.
 - assertNotVisible: Return home

@@ -7,7 +7,8 @@ appId: com.unrush.app.dev
     commands:
       - tapOn: I am 18 or older
       - tapOn: Continue
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - tapOn: Draw
 - swipe:
     start: 29%, 48%
@@ -17,6 +18,8 @@ appId: com.unrush.app.dev
 - takeScreenshot: sketch
 - tapOn: Draw
 - tapOn: Paper boat
+- tapOn:
+    id: lake-continue
 - tapOn: Keep in Waiting Room
 - scrollUntilVisible:
     element: Save thought
@@ -26,6 +29,7 @@ appId: com.unrush.app.dev
 - tapOn: Exit
 - stopApp
 - launchApp
+- tapOn: The Shore
 - tapOn: My waiting room
 - tapOn: Drawing
 - takeScreenshot: stored-sketch

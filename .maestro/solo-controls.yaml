@@ -13,6 +13,8 @@ appId: com.unrush.app
 - tapOn: Turn music on
 - assertVisible: Turn music off
 - tapOn: Turn music off
+- tapOn:
+    id: lake-entry
 - tapOn: Close my day
 - tapOn: Plan for tomorrow
 - assertVisible:

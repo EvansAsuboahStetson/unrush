@@ -4,6 +4,7 @@ appId: com.unrush.app.dev
     clearState: true
 - tapOn: I am 18 or older
 - tapOn: Continue
+- tapOn: The Shore
 - tapOn: My waiting room
 - tapOn: Add a thought
 - tapOn:
@@ -18,6 +19,7 @@ appId: com.unrush.app.dev
 - assertVisible: Synthetic paper task
 - stopApp
 - launchApp
+- tapOn: The Shore
 - tapOn: My waiting room
 - tapOn: Synthetic paper task
 - scrollUntilVisible:

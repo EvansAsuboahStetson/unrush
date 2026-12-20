@@ -1,0 +1,67 @@
+appId: com.unrush.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|I need a moment"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- assertVisible: The Shore
+- takeScreenshot: home
+- tapOn:
+    text: Change sky
+    waitToSettleTimeoutMs: 500
+- takeScreenshot: sky
+- tapOn:
+    id: lake-entry
+- assertVisible: Exit
+- takeScreenshot: choose
+- tapOn:
+    text: Lantern
+    waitToSettleTimeoutMs: 500
+- assertVisible: Continue with the lantern
+- tapOn:
+    text: Stone
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: Continue with the stone
+    waitToSettleTimeoutMs: 500
+- assertVisible: Hold the stone
+- takeScreenshot: hold
+- longPressOn:
+    id: scene-art
+- assertVisible: Nothing was saved.
+- takeScreenshot: stars
+- tapOn:
+    text: Done
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: The Shore
+    waitToSettleTimeoutMs: 500
+- assertVisible: Beneath the surface
+- takeScreenshot: shore
+- swipe:
+    start: 51%,30%
+    end: 51%,59%
+    duration: 500
+- assertVisible: Return to the surface
+- takeScreenshot: underwater
+- swipe:
+    start: 50%,61%
+    end: 50%,26%
+    duration: 500
+- tapOn:
+    text: My waiting room
+    waitToSettleTimeoutMs: 500
+- assertVisible: Add a thought
+- tapOn:
+    text: Back
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: Exit
+    waitToSettleTimeoutMs: 500
+- assertVisible: I need a moment

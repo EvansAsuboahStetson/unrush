@@ -14,7 +14,8 @@ appId: com.unrush.app.dev
 - assertNotVisible: Sound is unavailable.*
 - tapOn: Clear
 - tapOn: Back
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - takeScreenshot: music-objects
 - tapOn: Draw
 - tapOn: Drawing sounds
@@ -26,6 +27,8 @@ appId: com.unrush.app.dev
 - takeScreenshot: drawing-tones
 - tapOn: Draw
 - tapOn: Lantern
+- tapOn:
+    id: lake-continue
 - tapOn: Explore
 - assertVisible: What kindness would you offer a friend who had exactly your day?
 - tapOn: Another question
@@ -43,7 +46,8 @@ appId: com.unrush.app.dev
 - launchApp:
     stopApp: false
 - assertVisible: Turn music on
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - tapOn: Draw
 - assertNotVisible: Draw higher for higher notes.*
 - tapOn: Exit

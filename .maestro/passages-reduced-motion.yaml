@@ -10,8 +10,11 @@ appId: com.unrush.app.dev
 - tapOn: Settings
 - tapOn: Reduce motion
 - tapOn: Back
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - tapOn: Knot
+- tapOn:
+    id: lake-continue
 - tapOn: Let it unravel
 - assertVisible: Nothing was saved.
 - assertVisible: Exit

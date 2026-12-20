@@ -6,11 +6,27 @@ A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Moti
 
 Branch `codex/unrush-1-0` starts at `codex/notice-worlds` (f030b89). Quiet Together and the Railway client remain on the private development branch `codex/eclipse-duet`. Keep the private pilot installed as Unrush Dev. Never install a solo development build over a tester’s pilot. The solo production bundle is `com.unrush.app`.
 
-Choose any card directly. “I need a moment” accepts one mood tap or Skip check-in. The next screen explains one suggestion. Choose another experience reveals the other three and Add a rating reveals the optional scale. Going back discards the selection and rating. Close my day requires no editor. Plan for tomorrow opens the editor when private storage is available. The four solo experiences, 100 questions, five release objects, six worlds, local sky, music, drawing sounds and haptics remain available.
+### One Lake · iPhone preview
+
+On `codex/one-lake`, Home follows local time. Change sky switches between night and the current daylight scene (dusk at night) until the next time period. Tap **Set something down** or **Put the day down** and select a stone, knot, rain, lantern or boat. Write and Draw are optional. Done returns to the selector with the temporary draft. Only the paper boat offers explicit storage. To use the native face-down exercise or the separate tomorrow planner, start with **Just the rain** or **Close my day** before adding a draft. At night, Plan for tomorrow in the selector prepares the paper boat editor.
+
+The Shore opens saved items through My waiting room. Swipe down to dive, then up to surface, or use the labelled buttons. Use the buttons with large type or a short display. Only a due boat replaces the main Home invitation. Shoreline pebbles use the existing opt-in local setting. Reduce Motion uses a still constellation. See [ADR 0020](docs/adr/0020-one-lake.md).
+
+One Lake verification on the isolated iOS 27.2 Release simulator passed the lake walkthrough and draft privacy flows with synthetic data. To repeat, run `maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/one-lake.yaml` against `com.unrush.app`. For the privacy flow, use the same temporary bundle substitution as CI.
+
+```sh
+flows=$(mktemp -d)
+sed 's/^appId: com\.unrush\.app\.dev$/appId: com.unrush.app/' .maestro/passage-privacy.yaml > "$flows/privacy.yaml"
+maestro test --udid "$UNRUSH_SIMULATOR_ID" "$flows/privacy.yaml"
+```
+
+The encrypted storage check, 154 Jest tests and syntax checks for all 28 Maestro flows passed. The signed solo Release build installed on iPhone. Physical gesture, audio and haptic checks and the full Maestro run remain pending.
+
+The grounding worlds, perspective carousel and check-in remain available. “I need a moment” accepts one mood tap or Skip check-in. The next screen explains one suggestion. Choose another experience reveals the other three and Add a rating reveals the optional scale. Going back discards the selection and rating. Close my day requires no editor. Plan for tomorrow opens the editor when private storage is available. The four solo experiences, 100 questions, five release objects, six worlds, local sky, music, drawing sounds and haptics remain available.
 
 ### Export saved thoughts
 
-In My waiting room, choose **Export all thoughts** or open a saved item and choose **Export this thought**. Save or discard pending edits first. Read the disclosure and tap **Choose folder**. In Files, browse to a folder and confirm with **Open**. Choose **On My iPhone** for a local copy. An exported file is unencrypted. A cloud or shared folder may make it accessible elsewhere. Deletion in Unrush never removes these copies.
+Open The Shore → My waiting room and choose **Export all thoughts** or open a saved item and choose **Export this thought**. Save or discard pending edits first. Read the disclosure and tap **Choose folder**. In Files, browse to a folder and confirm with **Open**. Choose **On My iPhone** for a local copy. An exported file is unencrypted. A cloud or shared folder may make it accessible elsewhere. Deletion in Unrush never removes these copies.
 
 The UTF-8 JSON document has `version: 1` and a `thoughts` array. Each entry has text, nextStep, status, origin, createdAt, updatedAt, handledAt, revisitAt and drawing. Dates are ISO timestamps or null. A drawing is null or an array of strokes with [x, y] coordinates from 0 to 1000. Export reads one saved record or a consistent snapshot of every open and handled item in creation order. It omits IDs, unsaved drafts, ratings and settings. No import or synchronization is provided. The document is assembled in memory. Large collections may require substantial memory.
 

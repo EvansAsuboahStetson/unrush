@@ -32,9 +32,12 @@ appId: com.unrush.app
 - takeScreenshot: 03-finish
 - assertNotVisible: Return home
 - tapOn: Exit
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - takeScreenshot: 04-objects
 - tapOn: Lantern
+- tapOn:
+    id: lake-continue
 - assertVisible: Exit
 - takeScreenshot: 05-lantern
 - tapOn: Let it rise
@@ -43,6 +46,8 @@ appId: com.unrush.app
 - assertNotVisible: Return home
 - takeScreenshot: 05-release
 - tapOn: Exit
+- tapOn:
+    id: lake-entry
 - tapOn: Close my day
 - assertNotVisible:
     id: thought-input

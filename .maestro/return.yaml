@@ -12,7 +12,8 @@ appId: com.unrush.app
     commands:
       - tapOn: I am 18 or older
       - tapOn: Continue
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - tapOn: Write
 - tapOn:
     id: passage-text
@@ -22,9 +23,11 @@ appId: com.unrush.app
       visible: Done typing
     commands:
       - tapOn: Done typing
+- tapOn: Done
 - scrollUntilVisible:
     element: Paper boat
 - tapOn: Paper boat
+- tapOn: Continue with the boat
 - scrollUntilVisible:
     element: Keep in Waiting Room
 - tapOn: Keep in Waiting Room
@@ -34,7 +37,7 @@ appId: com.unrush.app
     text: Tomorrow
     selected: true
 - scrollUntilVisible:
-    element: Your boat will appear on Home when its time comes. No reminder is sent.
+    element: Your boat will appear on Home when its time comes. A reminder is optional.
 - scrollUntilVisible:
     element: Save thought
 - tapOn: Save thought
@@ -45,6 +48,7 @@ appId: com.unrush.app
 - assertVisible: What would help right now?
 - assertNotVisible: Synthetic return marker
 - assertNotVisible: "A paper boat has come back. Open it when you're ready."
+- tapOn: The Shore
 - scrollUntilVisible:
     element: My waiting room
 - tapOn: My waiting room
