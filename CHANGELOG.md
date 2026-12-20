@@ -4,6 +4,8 @@
 
 ### Added
 
+- The Other Side opens from the moon on Home. Turn the phone face down or use the button to start. Optional rain can continue through screen lock and fades to silence.
+
 - My waiting room can export one saved thought or all open and handled thoughts as a versioned JSON file. Drawings are included as stroke coordinates. Files are unencrypted and stay in the folder you choose until you remove them.
 - GitHub Actions builds the solo iOS Release app for a simulator, inspects the bundle and runs the Maestro journeys with synthetic data.
 - The repository now includes an all-rights-reserved license.
