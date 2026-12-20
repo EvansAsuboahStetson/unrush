@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Experience, Lake } from '../../contracts/domain';
+import { getContent } from '../content/registry';
 import { Moon } from '../ui/dream';
 import { wellness } from '../ui/copy';
 import { ExperienceCard } from '../ui/experience-card';
@@ -67,7 +68,7 @@ export function WelcomeView({
     </Screen>
   );
 }
-export type Destination = 'check-in' | 'waiting-room' | 'settings' | 'help';
+export type Destination = 'other-side' | 'check-in' | 'waiting-room' | 'settings' | 'help';
 export function HomeView({
   choose,
   open,
@@ -94,7 +95,15 @@ export function HomeView({
       focus={focused}
     >
       {ephemeral && <Copy>Not saved. Local storage is currently unavailable.</Copy>}
-      <Moon />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={getContent().otherSide.title}
+        onPress={() => open('other-side')}
+        style={({ pressed }) => [styles.lake, pressed && { opacity: 0.72 }]}
+      >
+        <Moon />
+        <Text style={styles.lakeTitle}>{getContent().otherSide.title}</Text>
+      </Pressable>
       <LakeBoat lake={lake} open={openBoat} focused={focused} />
 
       <View style={styles.grid}>
@@ -114,6 +123,18 @@ export function HomeView({
 }
 
 const styles = StyleSheet.create({
+  lake: { alignItems: 'center', marginTop: -8 },
+  lakeTitle: {
+    marginTop: -17,
+    color: '#FFE1B5',
+    fontSize: 17,
+    fontFamily: 'Georgia',
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: '#0C273ACC',
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   half: { flexBasis: '47%', flexGrow: 1 },
   full: { width: '100%' },

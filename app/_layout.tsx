@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { AppProvider, useApp } from '../src/providers/AppProvider';
 import { ReduceMotion } from '../src/ui/motion';
 import { requireNativeModule } from 'expo';
@@ -10,6 +10,7 @@ import { useColors } from '../src/ui/primitives';
 
 const adapter = requireNativeModule<AudioAdapter>('UnrushPrivacy');
 function Music({ children }: { children: ReactNode }) {
+  const lake = usePathname() === '/other-side';
   const { phase, weather, active } = useSky();
   const { backgrounds, accepted } = useApp();
   return (
@@ -17,7 +18,7 @@ function Music({ children }: { children: ReactNode }) {
       adapter={adapter}
       phase={phase}
       weather={weather}
-      active={active && accepted}
+      active={active && accepted && !lake}
       visit={backgrounds * 2 + Number(accepted)}
     >
       {children}
@@ -48,6 +49,7 @@ function Routes() {
             </Stack.Protected>
             <Stack.Protected guard={accepted}>
               <Stack.Screen name="home" />
+              <Stack.Screen name="other-side" />
               <Stack.Screen name="settings" />
               <Stack.Screen name="check-in" />
               <Stack.Screen

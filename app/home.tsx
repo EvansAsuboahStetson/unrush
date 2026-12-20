@@ -50,6 +50,7 @@ export default function Home() {
       openBoat={(id) => router.push({ pathname: '/boat/[id]', params: { id } })}
       open={(destination) => {
         if (
+          destination === 'other-side' ||
           destination === 'help' ||
           destination === 'waiting-room' ||
           destination === 'check-in' ||

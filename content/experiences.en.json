@@ -1,6 +1,19 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.9",
+  "contentVersion": "1.0.0-draft.10",
+  "otherSide": {
+    "title": "The Other Side",
+    "prompt": "Turn your phone over.\nLet it rain for a while.",
+    "sound": "Rain sound",
+    "detail": "With sound on, rain can play for up to 90 seconds, even when locked or in another app.",
+    "start": "Start without turning",
+    "finish": "Clear the lake",
+    "during": "Listen or sit quietly for as long as you like.",
+    "end": "The rain has stopped here.",
+    "fallback": "Use the button to let it rain.",
+    "failed": "Rain sound is unavailable. You can continue in silence.",
+    "muted": "Media volume is at zero."
+  },
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "thoughtExport": {
