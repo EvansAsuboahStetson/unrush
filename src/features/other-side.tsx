@@ -1,3 +1,4 @@
+import { postcardScene } from '../domain/postcard';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -236,6 +237,7 @@ export function OtherSideView({
   const [issue, error] = useState(false);
   const { phase } = useSky();
   const recorded = useRef(false);
+  const scene = useRef<ReturnType<typeof postcardScene> | undefined>(undefined);
   const held = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const fail = () => error(true);
   function change(action: 'enable' | 'clear' | 'drop') {
@@ -247,9 +249,10 @@ export function OtherSideView({
   useEffect(() => {
     if (!visible || !clear || recorded.current) return;
     recorded.current = true;
+    scene.current = postcardScene(now(), item, !!state.thunder);
     if (item === 'stone' && map.length) tools?.shore('drop').then(shore).catch(fail);
     if (item) tools?.lakeRipple?.().catch(fail);
-  }, [visible, clear, item, tools, map.length]);
+  }, [visible, clear, item, tools, map.length, now, state.thunder]);
   const hasInk = !!(words || ink.length);
   const silentWash = reduced && state.phase === 'raining';
   if (ink.length && (!visible || done || !item || silentWash || (releasing && amount >= 0.99)))
@@ -439,7 +442,17 @@ export function OtherSideView({
             quiet
             centered
             label={copy.share}
-            onPress={() => tools.postcard(copy.line).catch(fail)}
+            onPress={() =>
+              tools
+                .postcard(
+                  JSON.stringify({
+                    scene: scene.current ?? postcardScene(now(), item, !!state.thunder),
+                    copy: copy.postcard,
+                    reduced,
+                  }),
+                )
+                .catch(fail)
+            }
           />
           <Copy muted centered>
             {copy.shareHint}

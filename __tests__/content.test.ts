@@ -73,3 +73,15 @@ test('all six rain duration labels are required', () => {
   };
   expect(validateContent({ ...content, otherSide })).toContain('Invalid lake copy.');
 });
+
+test('postcard captions and the month stamp are checked before release', () => {
+  const postcard = content.otherSide.postcard;
+  for (const edit of [{ morning: '' }, { stamp: 'The Lake' }, { preview: '' }]) {
+    expect(
+      validateContent({
+        ...content,
+        otherSide: { ...content.otherSide, postcard: { ...postcard, ...edit } },
+      }),
+    ).toContain('Invalid lake copy.');
+  }
+});

@@ -189,3 +189,49 @@ test('Shoreline is reachable before release and from bedtime without saving or l
   await press('Back');
   expect(screen.getByTestId('rain-draft').props.value).toBe('Synthetic');
 });
+
+test('postcard bridge excludes lake words, strokes and shoreline positions', async () => {
+  const tools = {
+    postcard: jest.fn().mockResolvedValue(undefined),
+    shore: jest.fn().mockResolvedValue([134, 173, 234]),
+    boatBell: jest.fn(),
+    cancelBoat: jest.fn(),
+    lakeRipple: jest.fn().mockResolvedValue(undefined),
+  };
+  const view = (phase: LakeState['phase']) => (
+    <OtherSideView
+      now={() => new Date(2026, 11, 2, 9).getTime()}
+      tools={tools}
+      focused
+      exit={jest.fn()}
+      help={jest.fn()}
+      send={jest.fn()}
+      state={{
+        phase,
+        sound: false,
+        muted: false,
+        sensor: true,
+        haptics: false,
+        failed: false,
+        seconds: 90,
+      }}
+    />
+  );
+  const mounted = await render(view('ready'));
+  await press('Rain options');
+  await fireEvent.press(screen.getByRole('checkbox', { name: label }));
+  await fireEvent.changeText(screen.getByTestId('rain-draft'), 'Synthetic private words');
+  await mounted.rerender(view('clear'));
+  await tick(3500);
+  expect(tools.postcard).not.toHaveBeenCalled();
+  await press('Share a lake postcard');
+  const json = tools.postcard.mock.calls[0][0];
+  expect(json).not.toContain('Synthetic private words');
+  expect(json).not.toContain('[134,173,234]');
+  const data = JSON.parse(json);
+  expect(Object.keys(data).sort()).toEqual(['copy', 'reduced', 'scene']);
+  expect(data.scene).toMatchObject({
+    symbol: 'stone',
+    caption: 'I left something here this morning.',
+  });
+});
