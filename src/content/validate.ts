@@ -117,6 +117,27 @@ export function validateContent(raw: unknown, release = false): string[] {
     !String(object(back.results).time).includes('{time}')
   )
     errors.push('Invalid return copy.');
+  const side = object(data.otherSide);
+  if (
+    !refs(side.evidenceIds) ||
+    !within(side, [
+      'title',
+      'home',
+      'invitation',
+      'lift',
+      'signals',
+      'begin',
+      'setDown',
+      'setDownGuide',
+      'raining',
+      'end',
+      'held',
+      'clear',
+      'again',
+    ]) ||
+    !within(side.objects, ['stone', 'boat'])
+  )
+    errors.push('Invalid other side copy.');
   if (
     !Array.isArray(data.durationsSeconds) ||
     JSON.stringify(data.durationsSeconds) !== '[60,180,300,null]'

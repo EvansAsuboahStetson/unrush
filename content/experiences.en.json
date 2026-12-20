@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.8",
+  "contentVersion": "1.0.0-draft.9",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
   "recommendationReasons": {
@@ -387,6 +387,28 @@
     "evidenceIds": [
       "E01",
       "E04"
+    ]
+  },
+  "otherSide": {
+    "title": "The other side",
+    "home": "Put the phone down",
+    "invitation": "Turn your phone face down. The lake will rain while you're away.",
+    "lift": "Pick it up whenever you like. When you lift it, the rain on the lake has stopped.",
+    "signals": "With sound or haptics on, you'll hear or feel when the rain stops.",
+    "begin": "Begin without turning over",
+    "setDown": "Set something down first",
+    "setDownGuide": "Write a few words if you like. They go with the rain and aren't saved.",
+    "raining": "It's raining on the lake.",
+    "end": "Let the rain stop",
+    "held": "The rain has stopped. Lift your phone when you're ready.",
+    "clear": "The rain has stopped here.",
+    "objects": {
+      "stone": "The stone is resting under the water.",
+      "boat": "The boat drifted off with the rain."
+    },
+    "again": "Another rain",
+    "evidenceIds": [
+      "E05"
     ]
   },
   "checkInEvidenceIds": [

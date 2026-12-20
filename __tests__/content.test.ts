@@ -45,6 +45,20 @@ test('every object includes three separate questions and a two-step practice', (
   expect(validateContent({ ...content, waiting })).toContain('Invalid release scenes.');
 });
 
+test('The other side has its copy and an ending for each object set down', () => {
+  expect(Object.keys(content.otherSide.objects)).toEqual(['stone', 'boat']);
+  const { held: _held, ...missing } = content.otherSide;
+  expect(validateContent({ ...content, otherSide: missing })).toContain('Invalid other side copy.');
+  const objects = { stone: content.otherSide.objects.stone };
+  expect(validateContent({ ...content, otherSide: { ...content.otherSide, objects } })).toContain(
+    'Invalid other side copy.',
+  );
+  const unsourced = { ...content.otherSide, evidenceIds: [] };
+  expect(validateContent({ ...content, otherSide: unsourced })).toContain(
+    'Invalid other side copy.',
+  );
+});
+
 test('The Return has four choices, a confirmation and a time placeholder', () => {
   expect(Object.keys(content.return.choices)).toEqual(['ready', 'time', 'lighter', 'letGo']);
   expect(content.return.results.time).toContain('{time}');
