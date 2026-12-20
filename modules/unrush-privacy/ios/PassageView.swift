@@ -120,7 +120,7 @@ final class PassageView: ExpoView {
       paper = nil
       // Resolve only the bundled paper material. No remote image loading.
       if let url = URL(string: paperURI), url.isFileURL,
-         url.lastPathComponent == "washi.png",
+         url.lastPathComponent == "washi.jpg",
          url.standardizedFileURL.path.hasPrefix(Bundle.main.bundlePath + "/") {
         paper = UIImage(contentsOfFile: url.path)
       }
@@ -716,7 +716,7 @@ private final class LakeSurface {
   init?() {
     guard let device = MTLCreateSystemDefaultDevice(),
           let commands = device.makeCommandQueue(),
-          let url = Bundle.main.url(forResource: "boat-lake", withExtension: "png",
+          let url = Bundle.main.url(forResource: "boat-lake", withExtension: "jpg",
                                     subdirectory: "assets/assets"),
           let image = try? MTKTextureLoader(device: device).newTexture(
             URL: url, options: [.SRGB: false, .origin: MTKTextureLoader.Origin.topLeft]),
