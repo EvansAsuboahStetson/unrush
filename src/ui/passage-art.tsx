@@ -56,7 +56,7 @@ export function PassageArt({
 }) {
   const reduced = useReducedMotion();
   const boat = scene === 'boat' || scene.startsWith('boat:');
-  const paper = boat ? Image.resolveAssetSource(require('../../assets/washi.png')) : null;
+  const paper = boat ? Image.resolveAssetSource(require('../../assets/washi.jpg')) : null;
   const canvas = (
     <Canvas
       liveWater={boat && active && !reduced}
@@ -87,7 +87,7 @@ export function PassageArt({
     >
       <Image
         testID="boat-lake"
-        source={require('../../assets/boat-lake.png')}
+        source={require('../../assets/boat-lake.jpg')}
         resizeMode="cover"
         style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
         accessible={false}
