@@ -4,6 +4,8 @@ set -euo pipefail
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 maestro check-syntax .maestro/*.yaml
 work=$(mktemp -d)
+swiftc modules/unrush-privacy/ios/PostcardArt.swift scripts/verify-card-ink.swift -o "$work/verify-card-ink"
+"$work/verify-card-ink"
 results="${MAESTRO_RESULTS_DIR:-$work/results}"
 mkdir -p "$results"
 runtime=$(xcrun simctl list runtimes -j | python3 -c '

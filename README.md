@@ -343,8 +343,14 @@ Month stamp, approximate lunar shading on night and dusk cards, wordmark, dedica
 
 Add a signature opens a separate canvas outside the scrolling form. Undo removes one stroke. Clear empties the canvas. Cancel returns without applying edits. Done applies the strokes to both faces. Backgrounding clears both committed and in-progress signatures.
 
+In video, the back turns into view with a blank signature area. From 2.8 to 4 seconds the pen follows the original stroke order and direction, pacing the ink by distance. The complete signature rests for 0.4 seconds before the return flip. Still images, the front and Reduce Motion videos show the complete signature. No timing data is recorded.
+
+Run the stroke checks on macOS with `swiftc modules/unrush-privacy/ios/PostcardArt.swift scripts/verify-card-ink.swift -o /tmp/verify-card-ink && /tmp/verify-card-ink`. The simulator CI job runs them before boot.
+
 After adding the two Swift files, run `cd ios && pod install --no-repo-update` in the generated production checkout before rebuilding. Test with `maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/postcard.yaml` on an isolated simulator. Use synthetic text only.
 
 Draft 17 passed 149 host tests, typechecking, lint, formatting, content checks, solo inspection and the iOS 27.2 Release simulator build. Maestro verified the visible preview, flip, synthetic dedication, story sizing, silent clip, back and exit. A separate simulator check verified the month stamp and wordmark. AVFoundation reported 720 × 900, four seconds, zero audio tracks and no asset metadata keys in the sampled classic clip. Exit removed the temporary movie. No external share was performed.
 
 Draft 18 passed all 150 host tests, strict TypeScript, lint, formatting, draft validation, solo checks and the iOS Release simulator build. On the QA simulator, two synthetic strokes followed by Undo preserved the first stroke in the preview. The share sheet recognized the signed 720 × 1280 MP4 as Video. The sample lasted five seconds with zero audio tracks. Cancelling the sheet removed the temporary file. Physical drawing and external destination behavior remain unverified.
+
+The handwriting change passed 150 host tests, the Swift stroke checks and a Release simulator build. Six decoded frames from a synthetic 720 × 1280 MP4 showed the blank back, progressive strokes and the finished signature holding steady. Physical playback and Reduce Motion still need device verification.
