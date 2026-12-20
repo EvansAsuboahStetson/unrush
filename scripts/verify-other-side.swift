@@ -17,8 +17,21 @@ import Foundation
     gesture.observe(z: 1, at: 3)
     gesture.observe(z: 1, at: 5)
     precondition(gesture.phase == .clear)
+    var locked = LakeGesture()
+    locked.observe(z: 1, at: 0)
+    locked.observe(z: 1, at: 0.5)
+    locked.pause()
+    locked.observe(z: 0.99, at: 33)
+    precondition(locked.phase == .raining)
+    locked.pause()
+    locked.observe(z: -0.95, at: 43)
+    precondition(locked.phase == .clear, "lifted while locked")
     let data = Score.rain()
     let second = 22050 * 2
+    for seconds in [60, 180, 300] {
+      precondition(Score.rain(seconds: seconds).count == 44 + seconds * second)
+    }
+    precondition(Score.clearing().count == 44 + 3 * second)
     precondition(data.count == 44 + 90 * second)
     func energy(_ start: Int) -> Int {
       let offset = 44 + start * second

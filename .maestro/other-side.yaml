@@ -26,3 +26,44 @@ appId: com.unrush.app
 - takeScreenshot: rain-playing
 - tapOn: Exit
 - assertVisible: What would help right now?
+- tapOn: The Other Side
+- tapOn: Rain options
+- tapOn: 3 minutes
+- tapOn: Gentle haptics
+- scrollUntilVisible:
+    element: Leave something on the lake
+- tapOn: Leave something on the lake
+- tapOn: Paper boat
+- takeScreenshot: lake-preview
+- scrollUntilVisible:
+    element:
+      id: rain-draft
+- tapOn:
+    id: rain-draft
+- inputText: Synthetic rain check
+- takeScreenshot: lake-typing
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertNotVisible: Synthetic rain check
+- tapOn:
+    id: rain-draft
+- inputText: Synthetic boat
+- runFlow:
+    when:
+      visible: Done typing
+    commands:
+      - tapOn: Done typing
+- scrollUntilVisible:
+    element: Start without turning
+- tapOn: Start without turning
+- assertVisible: Exit
+- takeScreenshot: lake-waiting
+- tapOn: Clear the lake
+- assertVisible: The rain has stopped here.
+- extendedWaitUntil:
+    visible: The boat drifted off with the rain.
+    timeout: 12000
+- assertNotVisible: Synthetic boat
+- takeScreenshot: lake-departed
+- tapOn: Exit
