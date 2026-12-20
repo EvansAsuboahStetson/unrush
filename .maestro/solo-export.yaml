@@ -35,8 +35,15 @@ appId: com.unrush.app
 - extendedWaitUntil:
     visible: Cancel
     timeout: 15000
+- takeScreenshot: export-folder-picker
 - tapOn: Cancel
-- assertVisible: Synthetic export check
+- extendedWaitUntil:
+    notVisible: Cancel
+    timeout: 15000
+- extendedWaitUntil:
+    visible: Synthetic export check
+    timeout: 15000
+- takeScreenshot: export-cancelled
 - assertNotVisible: Copy saved.
 - tapOn: Synthetic export check
 - scrollUntilVisible:

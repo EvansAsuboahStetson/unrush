@@ -125,6 +125,7 @@ export function Screen({
   headingStyle,
   scrollKey,
   revealEnd = false,
+  concealed = false,
   focus = true,
 }: {
   title: string;
@@ -142,6 +143,7 @@ export function Screen({
   headingStyle?: StyleProp<TextStyle>;
   scrollKey?: string;
   revealEnd?: boolean;
+  concealed?: boolean;
   focus?: boolean;
 }) {
   const colors = useColors();
@@ -217,6 +219,10 @@ export function Screen({
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
           ref={scrollView}
+          accessibilityElementsHidden={concealed}
+          importantForAccessibility={concealed ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={concealed ? 'none' : 'auto'}
+          style={concealed && { opacity: 0 }}
           onContentSizeChange={revealEnd ? revealControls : undefined}
           onLayout={revealEnd ? revealControls : undefined}
           contentContainerStyle={[styles.scroll, contentStyle]}
