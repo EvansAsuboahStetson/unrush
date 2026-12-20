@@ -8,6 +8,28 @@ Branch `codex/unrush-1-0` starts at `codex/notice-worlds` (f030b89). Quiet Toget
 
 Choose any card directly. “I need a moment” accepts one mood tap or Skip check-in. The next screen explains one suggestion. Choose another experience reveals the other three and Add a rating reveals the optional scale. Going back discards the selection and rating. Close my day requires no editor. Plan for tomorrow opens the editor when private storage is available. The four solo experiences, 100 questions, five release objects, six worlds, local sky, music, drawing sounds and haptics remain available.
 
+### Export saved thoughts
+
+In My waiting room, choose **Export all thoughts** or open a saved item and choose **Export this thought**. Save or discard pending edits first. Read the disclosure and tap **Choose folder**. In Files, browse to a folder and confirm with **Open**. Choose **On My iPhone** for a local copy. An exported file is unencrypted. A cloud or shared folder may make it accessible elsewhere. Deletion in Unrush never removes these copies.
+
+The UTF-8 JSON document has `version: 1` and a `thoughts` array. Each entry has text, nextStep, status, origin, createdAt, updatedAt, handledAt, revisitAt and drawing. Dates are ISO timestamps or null. A drawing is null or an array of strokes with [x, y] coordinates from 0 to 1000. Export reads one saved record or a consistent snapshot of every open and handled item in creation order. It omits IDs, unsaved drafts, ratings and settings. No import or synchronization is provided. The document is assembled in memory. Large collections may require substantial memory.
+
+### iOS continuous integration
+
+On push, pull request or manual dispatch, the Linux checks precede a macOS 26 simulator job. The job installs CocoaPods 1.16.2 and checksum-verified Maestro 2.14.0 with Java 21. It generates the production project, builds a Release simulator app with ad hoc signing and runs the solo inspector. The script creates and removes its own iPhone 17 Pro simulator. Each YAML journey uses a fresh app install. Copies of legacy solo flows are retargeted from the Dev ID to the inspected solo binary. No physical device, distribution signing or App Store upload is involved. Hosted runner usage depends on the repository’s Actions plan.
+
+To run the complete suite on macOS with Xcode, an iOS runtime and the tools above, start from a disposable checkout without an ios directory.
+
+```sh
+export APP_VARIANT=production EXPO_NO_TELEMETRY=1
+npm ci
+npx --no-install expo prebuild --platform ios --no-install
+(cd ios && pod _1.16.2_ install)
+bash scripts/ios-ci.sh
+```
+
+For this change, host typechecking, lint, formatting, draft 9 validation and 117 tests in both New York and Auckland passed. The Release simulator built locally. The export flow passed on the simulator, including cancellation in Files and deletion of the original. A synthetic JSON file was verified in On My iPhone and the database passed its encrypted-header check. Maestro syntax checks covered all 24 flows. The first complete hosted run and physical Files checks remain open. See [CHANGELOG](CHANGELOG.md) and [LICENSE](LICENSE).
+
 ### Reproduce the candidate
 
 Use a clean checkout without a previously generated `ios/` directory. Use Node 24.24.0, npm 11.11.0, CocoaPods 1.16.2 and Xcode 27.2. Set `UNRUSH_SIMULATOR_ID` to a booted, isolated iPhone simulator identifier. These commands build local review artifacts only.

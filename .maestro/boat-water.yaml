@@ -2,6 +2,12 @@ appId: com.unrush.app
 ---
 # Solo simulator, default text size. Tap below the hull, then swipe across the water.
 - launchApp
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
 - tapOn: Set something down
 - scrollUntilVisible:
     element: Paper boat
