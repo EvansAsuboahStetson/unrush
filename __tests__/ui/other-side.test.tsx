@@ -144,6 +144,12 @@ test('a timed rain ends face down with one chime and two pulses, then clears on 
   expect(surface.hold).toHaveBeenLastCalledWith(true);
   await advance(10_000);
   expect(audio.softTouch).toHaveBeenCalledTimes(2);
+  // Left face down after the signal, the phone may auto-lock again.
+  await advance(50_000);
+  expect(surface.hold).toHaveBeenLastCalledWith(false);
+  expect(
+    screen.getByText("The rain has stopped. Lift your phone when you're ready."),
+  ).toBeVisible();
 
   await tilt(0.2, 1);
   expect(screen.getByText('The rain has stopped here.')).toBeVisible();

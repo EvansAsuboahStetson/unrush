@@ -113,7 +113,17 @@ export function OtherSideView({
     };
   }, [watching, surface, now]);
 
-  const holding = awake && down && (phase === 'rain' || phase === 'held');
+  const [lapsed, setLapsed] = useState(false);
+  useEffect(() => {
+    if (phase !== 'held') return;
+    // A phone left face down after the signal returns to the system's auto-lock.
+    const release = setTimeout(() => setLapsed(true), 60_000);
+    return () => {
+      clearTimeout(release);
+      setLapsed(false);
+    };
+  }, [phase]);
+  const holding = awake && down && (phase === 'rain' || (phase === 'held' && !lapsed));
   useEffect(() => {
     if (!holding || !surface) return;
     surface.hold(true);
