@@ -324,3 +324,11 @@ xcodebuild -project ios/Unrush.xcodeproj -target Lake -configuration Release -sd
 The widget uses a zero-byte marker's modification time to request ten minutes of rings. iOS controls refresh timing. Cleanup runs while the app is active or at a later timeline read, and wipe removes the marker. This build variant is optional and excluded from regular personal-team builds.
 
 Draft 15 passed 139 host tests across 30 suites, strict typechecking, lint, formatting, content validation, Swift gesture and waveform checks for six lengths, and the solo Release simulator build and inspection. On iOS 27.2, targeted Maestro tests covered the boat, draft clearing, stone, thunder selection, and shoreline. The URL opened the lake after iOS confirmation. Reopening retained a test pebble and confirmed clearing removed the shoreline file. The standalone unsigned widget compiled. Physical device playback, signed widget installation, alerts and sharing remain open in [release tasks](docs/release/ios-tasks.md).
+
+### Underwater Shoreline · draft 16
+
+Open The Other Side and tap **Shoreline** beside Help and Exit. Back returns to the current setup, including a temporary draft. The same control is available from Put the day down and after clearing the lake. Visiting never enables saving. Turn on Keep a shoreline to add a golden pebble for each subsequent stone release until the 96 spaces are filled. The natural lakebed is always visible. Disabling still requires confirmation. Backgrounding still clears temporary words and strokes.
+
+The underwater view uses bundled artwork and a native PassageView layer for fish, suspended particles, light shafts and saved stones. Motion stops when inactive or Reduce Motion is enabled. Share a lake postcard previews the fixed caption in the app and presents only a rendered lake image with that caption to the system share sheet.
+
+Draft 16 passed 140 host tests, strict typechecking, lint, formatting, structural validation, solo inspection, the iOS 27.2 simulator shoreline journey and encrypted storage check. The signed solo build was installed on the test iPhone. Physical interaction and VoiceOver checks remain open.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.15",
+  "contentVersion": "1.0.0-draft.16",
   "otherSide": {
     "title": "The Other Side",
     "prompt": "Turn your phone over.\nLet it rain for a while.",
@@ -38,13 +38,13 @@
     "draw": "Draw on the water",
     "erase": "Clear drawing",
     "shore": "Keep a shoreline",
-    "shoreInfo": "Leave a pebble for each stone on this device. No words or dates. Turning this off clears the shore.",
+    "shoreInfo": "Each stone you release adds a golden pebble here. Only the pebbles stay on this device. Turning this off clears them.",
     "clearShore": "Clear my shoreline",
     "cancel": "Cancel",
     "water": "Touch the water",
     "hold": "Hold the moon to dim the lake",
     "breath": "Hold the stone as you breathe out",
-    "share": "Share an empty lake",
+    "share": "Share a lake postcard",
     "line": "I left something here tonight.",
     "alert": "A paper boat has returned.",
     "bell": "Remind me when it returns",
@@ -53,7 +53,10 @@
     "error": "That option is unavailable. You can still leave the lake.",
     "wake": "Bring back the light",
     "bedHint": "Rain fades to silence. No closing sound.",
-    "bellHint": "Optional local alert. Your words stay off the lock screen. Editing the boat cancels the alert."
+    "bellHint": "Optional local alert. Your words stay off the lock screen. Editing the boat cancels the alert.",
+    "shoreTitle": "Shoreline",
+    "shoreBack": "Back",
+    "shareHint": "Only the lake artwork and “I left something here tonight.” are shared."
   },
   "locale": "en-US",
   "reviewStatus": "draft_review_required",

@@ -224,13 +224,17 @@ final class PassageView: ExpoView {
       RunLoop.main.add(tick, forMode: .common)
       return
     }
-    if worldID != nil {
+    if worldID != nil || scene == "underwater" {
       let tick = Timer(timeInterval: 1.0 / 24, repeats: true) { [weak self] timer in
         guard let self else {
           timer.invalidate()
           return
         }
-        self.world.elapsed += 1.0 / 24
+        if self.scene == "underwater" {
+          self.tide += 1.0 / 24
+        } else {
+          self.world.elapsed += 1.0 / 24
+        }
         self.setNeedsDisplay()
       }
       clock = tick
@@ -302,6 +306,87 @@ final class PassageView: ExpoView {
     }
   }
 
+  private func underwater(_ c: CGContext) {
+    let w = bounds.width, h = bounds.height, t = tide
+    let clear = UIColor.clear.cgColor
+    let sun = UIColor(red: 1, green: 0.95, blue: 0.67, alpha: 0.12)
+    let sky = CGColorSpaceCreateDeviceRGB()
+    if let beam = CGGradient(colorsSpace: sky, colors: [clear, sun.cgColor, clear] as CFArray, locations: [0,0.5,1]) {
+      c.saveGState()
+      c.setBlendMode(.screen)
+      c.translateBy(x: w * 0.87, y: 0)
+      for i in 0..<7 {
+        let f = CGFloat(i)
+        c.saveGState()
+        c.rotate(by: 0.15 + f * 0.115 + 0.055 * sin(t * 0.44 + f))
+        let span = w * (0.08 + 0.05 * cos(f * 4))
+        c.setAlpha(0.62 + 0.35 * sin(f + t * 0.74))
+        c.drawLinearGradient(beam,start:CGPoint(x:-span,y:0),end:CGPoint(x:span,y:0),options:[])
+        c.restoreGState()
+      }
+      c.restoreGState()
+    }
+    for i in 0..<42 {
+      let f = CGFloat(i)
+      let x = (f * 0.618).truncatingRemainder(dividingBy: 1)
+      let y = (f * 0.371 + t * (0.012 + x * 0.014)).truncatingRemainder(dividingBy: 1)
+      dot(w*x + 9*sin(t*0.5+f),h*(1-y),0.4+x,pearl.withAlphaComponent(0.36 * sin(.pi*y)))
+    }
+    for i in 0..<8 {
+      let f = CGFloat(i), near = i < 3
+      let course = (t * (near ? 0.043 : 0.028) + 0.41 + f * 0.086).truncatingRemainder(dividingBy: 1)
+      let x = (near ? course : 1-course) * (w+120) - 60
+      let y = h * (near ? 0.54 : 0.445) + 19*cos(f*4.1+t*0.65)
+      let size = (near ? 1.0 : 0.56) + 0.12*cos(f*2)
+      c.saveGState()
+      c.translateBy(x:x,y:y)
+      c.scaleBy(x:near ? size : -size,y:size)
+      c.rotate(by:0.13*sin(f+t*0.67))
+      c.setAlpha(near ? 0.94 : 0.58)
+      let flick = 4 * sin(t*5.8+f)
+      let fin = UIColor(red:0.95,green:0.67,blue:0.28,alpha:0.78)
+      polygon([CGPoint(x:-14,y:0),CGPoint(x:-29,y:flick-8),CGPoint(x:-25,y:flick),CGPoint(x:-29,y:flick+8)],fin)
+      polygon([CGPoint(x:-10,y:-4),CGPoint(x:-8,y:-11),CGPoint(x:4,y:-5)],fin)
+      let side = UIBezierPath()
+      side.move(to:CGPoint(x:-19,y:0))
+      side.addCurve(to:CGPoint(x:20,y:0),controlPoint1:CGPoint(x:-5,y:-8),controlPoint2:CGPoint(x:10,y:-12))
+      side.addCurve(to:CGPoint(x:-19,y:0),controlPoint1:CGPoint(x:9,y:12),controlPoint2:CGPoint(x:-4,y:6))
+      side.addClip()
+      let colors = [UIColor(red:0.04,green:0.18,blue:0.19,alpha:1).cgColor, gold.cgColor, pearl.cgColor]
+      if let scales = CGGradient(colorsSpace:sky,colors:colors as CFArray,locations:[0,0.66,1]) {
+        c.drawLinearGradient(scales,start:CGPoint(x:0,y:-7),end:CGPoint(x:0,y:7),options:[.drawsBeforeStartLocation,.drawsAfterEndLocation])
+      }
+      polygon([CGPoint(x:5,y:0),CGPoint(x:-5,y:5),CGPoint(x:-4,y:1)],fin)
+      dot(13,-1,1.8,.black)
+      dot(13.6,-1.5,0.6,pearl)
+      c.restoreGState()
+    }
+    for point in strokes.flatMap({$0}) where point.count == 2 {
+      let x = CGFloat(point[0])/1000, y = CGFloat(point[1])/1000
+      let r = (10 + 27*(y-0.6)) * (1+0.13*sin(x*99))
+      c.saveGState()
+      c.translateBy(x:w*x,y:h*y)
+      glow(c,0,0,r*2.4,gold.withAlphaComponent(0.34+0.12*sin(t+x*20)))
+      c.rotate(by:0.25*cos(39*x))
+      c.scaleBy(x:1,y:0.62)
+      let rect = CGRect(x:-r,y:-r,width:2*r,height:2*r)
+      c.setShadow(offset:CGSize(width:-2,height:4),blur:4,color:UIColor.black.cgColor)
+      c.fillEllipse(in:rect)
+      c.setShadow(offset:.zero,blur:0,color:nil)
+      c.addEllipse(in:rect)
+      c.clip()
+      let shades = [pearl.cgColor,gold.cgColor,UIColor.brown.cgColor,UIColor.black.cgColor]
+      if let stone = CGGradient(colorsSpace:sky,colors:shades as CFArray,locations:[0,0.32,0.7,1]) {
+        c.drawRadialGradient(stone,startCenter:CGPoint(x:r*0.3,y:-r*0.6),startRadius:0,endCenter:.zero,endRadius:r*1.1,options:[])
+      }
+      c.restoreGState()
+    }
+    let shade = UIColor(red:0,green:0.07,blue:0.11,alpha:0.82)
+    if let veil = CGGradient(colorsSpace:sky,colors:[shade.cgColor,clear] as CFArray,locations:[0,1]) {
+      c.drawLinearGradient(veil,start:.zero,end:CGPoint(x:0,y:h*0.36),options:[])
+    }
+  }
+
   override func draw(_ rect: CGRect) {
     guard let c = UIGraphicsGetCurrentContext(), bounds.width > 0, bounds.height > 0 else { return }
     c.clear(bounds)
@@ -309,6 +394,7 @@ final class PassageView: ExpoView {
       world.draw(c, bounds, scene)
       return
     }
+    if scene == "underwater" { underwater(c); return }
     if scene == "minnows" {
       for i in 0..<3 {
         c.saveGState()

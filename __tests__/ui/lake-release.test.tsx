@@ -148,3 +148,44 @@ test('bedtime offers a long timer without automatically enabling sound', async (
   expect(send).not.toHaveBeenCalledWith('sound');
   expect(screen.getByTestId('rain-draft')).toBeVisible();
 });
+
+test('Shoreline is reachable before release and from bedtime without saving or losing a draft', async () => {
+  const shore = jest.fn().mockResolvedValue([]);
+  const tools = {
+    shore,
+    postcard: jest.fn(),
+    boatBell: jest.fn(),
+    cancelBoat: jest.fn(),
+    lakeRipple: jest.fn(),
+  };
+  await render(
+    <OtherSideView
+      tools={tools}
+      focused
+      exit={jest.fn()}
+      help={jest.fn()}
+      send={jest.fn()}
+      state={{
+        phase: 'ready',
+        sound: false,
+        muted: false,
+        sensor: true,
+        haptics: false,
+        failed: false,
+        seconds: 90,
+      }}
+    />,
+  );
+  await press('Shoreline');
+  expect(art().scene).toBe('underwater');
+  expect(shore.mock.calls).toEqual([['read']]);
+  await press('Back');
+  await press('Put the day down');
+  await fireEvent.changeText(screen.getByTestId('rain-draft'), 'Synthetic');
+  await press('Shoreline');
+  expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Keep a shoreline' }));
+  expect(shore).toHaveBeenCalledWith('enable');
+  await press('Back');
+  expect(screen.getByTestId('rain-draft').props.value).toBe('Synthetic');
+});
