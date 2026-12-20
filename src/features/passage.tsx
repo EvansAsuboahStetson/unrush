@@ -14,6 +14,7 @@ const content = getContent().waiting;
 type Scene = keyof typeof content.scenes;
 const objects: Scene[] = ['stone', 'knot', 'rain', 'lantern', 'boat'];
 type Props = {
+  remind?: (at: number | null) => Promise<boolean>;
   now: () => number;
   save: (input: ThoughtInput, at: number) => Promise<void>;
   exit: () => void;
@@ -24,7 +25,20 @@ type Props = {
   active: boolean;
 };
 
-export function Passage({ now, save, exit, help, canSave, allowText, focus, active }: Props) {
+export function Passage({
+  remind,
+  now,
+  save,
+  exit,
+  help,
+  canSave,
+  allowText,
+  focus,
+  active,
+}: Props) {
+  const [date, due] = useState<number>();
+  const [bell, setBell] = useState<'off' | 'on' | 'waiting' | 'error'>('off');
+  const lake = getContent().otherSide;
   const [scene, select] = useState<Scene>();
   const [editor, edit] = useState<'write' | 'draw'>();
   const [text, write] = useState('');
@@ -266,6 +280,25 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
               <Copy editorial>
                 {stage === 'saved' ? 'Saved in your Waiting Room.' : current.end}
               </Copy>
+              {stage === 'saved' && date && remind && (
+                <>
+                  <Copy muted>
+                    {bell === 'on' ? lake.bellDone : bell === 'error' ? lake.error : lake.bellHint}
+                  </Copy>
+                  <Button
+                    quiet
+                    disabled={bell === 'waiting'}
+                    label={bell === 'on' ? lake.bellOff : lake.bell}
+                    onPress={() => {
+                      const on = bell === 'on';
+                      setBell('waiting');
+                      void remind(on ? null : date)
+                        .then((ok) => setBell(ok ? (on ? 'off' : 'on') : 'error'))
+                        .catch(() => setBell('error'));
+                    }}
+                  />
+                </>
+              )}
               {stage === 'done' && <Copy muted>Nothing was saved.</Copy>}
               <Copy>{"You're free to put your phone down."}</Copy>
             </>
@@ -303,6 +336,7 @@ export function Passage({ now, save, exit, help, canSave, allowText, focus, acti
             save={async (input, at) => {
               await save(input, at);
               write(input.drawing && input.text === 'Drawing' ? '' : input.text);
+              if (input.revisitAt) due(Date.parse(input.revisitAt));
               release(true);
             }}
             cancel={() => {

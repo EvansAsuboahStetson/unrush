@@ -9,10 +9,12 @@ jest.mock('../../src/ui/passage-art', () => ({
 }));
 const press = async (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 const setup = async () => {
+  const remind = jest.fn().mockResolvedValue(true);
   const save = jest.fn().mockResolvedValue(undefined);
   const exit = jest.fn();
   await render(
     <Passage
+      remind={remind}
       now={() => 0}
       save={save}
       exit={exit}
@@ -23,7 +25,7 @@ const setup = async () => {
       active
     />,
   );
-  return { save, exit };
+  return { save, exit, remind };
 };
 test.each([
   ['Stone', 'Let it sink'],
@@ -171,4 +173,18 @@ test('a one-minute boat starts its minute at explicit save', async () => {
     expect.objectContaining({ revisitAt: new Date(60000).toISOString() }),
     0,
   );
+});
+
+test('a boat alert requires a second choice and passes only the return time', async () => {
+  const { save, remind } = await setup();
+  await press('Write');
+  await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic boat');
+  await press('Paper boat');
+  await press('Keep in Waiting Room');
+  await press('Save thought');
+  expect(remind).not.toHaveBeenCalled();
+  await press('Remind me when it returns');
+  expect(remind.mock.calls).toEqual([[Date.parse(save.mock.calls[0][0].revisitAt)]]);
+  await press('Cancel reminder');
+  expect(remind).toHaveBeenLastCalledWith(null);
 });

@@ -1,3 +1,4 @@
+import { lakeTools } from '../platform/lake';
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
@@ -74,6 +75,14 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
   if (!tomorrow && !direct)
     return (
       <Passage
+        remind={async (at) => {
+          if (!id.current) return false;
+          if (at === null) {
+            await lakeTools().cancelBoat(id.current);
+            return true;
+          }
+          return lakeTools().boatBell(id.current, at, content.otherSide.alert);
+        }}
         active={app.active}
         focus={focused}
         allowText={app.privateUI}

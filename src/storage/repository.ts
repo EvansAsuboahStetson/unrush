@@ -11,6 +11,7 @@ export interface Database {
   closeAsync(): Promise<void>;
 }
 export interface Boundary {
+  cancelBoat?: (id: string) => Promise<void>;
   inspect(): Promise<{ dbExists: boolean; remnants: boolean; wipePending: boolean }>;
   getKey(): Promise<string | null>;
   rotateKey(): Promise<string>;
@@ -173,10 +174,12 @@ export function createEncryptedRepository(boundary: Boundary): EncryptedReposito
           t.id,
         );
         if (!result.changes) throw new AppError('NOT_FOUND');
+        if (t.origin === 'boat') await boundary.cancelBoat?.(t.id).catch(() => undefined);
       }),
     deleteThought: (id) =>
       withDB(async (db) => {
         await db.runAsync('DELETE FROM thoughts WHERE id=?', id);
+        await boundary.cancelBoat?.(id).catch(() => undefined);
       }),
     lake: (nowMs) =>
       withDB(async (db) => {

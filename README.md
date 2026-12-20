@@ -301,3 +301,26 @@ Prior build verification on Xcode 27.2 with Node 24.24.0 and npm 11.11.0 passed 
 Draft 13 verification passed 130 tests in 28 suites, lint, formatting, strict TypeScript, content validation and the Swift gesture and waveform checks. On the iOS 27.2 Release simulator, Maestro selected the boat, entered synthetic text, backgrounded and returned to a cleared draft, typed again and verified the waiting boat and final line. Solo bundle inspection and encrypted-header checks passed. The native inscription area can truncate longer text to fit the object. Release timing after physical lifts, haptic feel and VoiceOver still need hands-on confirmation.
 
 Draft 14 passed 133 tests in 29 suites, lint, formatting, strict TypeScript, structural content validation and the Swift gesture and waveform checks. The iOS 27.2 Release simulator passed solo bundle inspection, the encrypted database check and both targeted Maestro flows (`solo-export.yaml` and `other-side.yaml`). Cancelling the folder picker left the synthetic thought visible and available to reopen. Backgrounding cleared the lake draft. Hosted CI artifact delivery and physical late-lift audio remain unverified.
+
+### Living shore experiment · draft 15
+
+This branch supersedes draft 14 for The Other Side. From 8 PM to 5 AM local time, Put the day down selects a stone and 15 minutes, leaving sound off unless already enabled. Rain options offers six durations up to 30 minutes. At 15 and 30 minutes there is no closing sound. Distant thunder and touches use locally generated audio. Touch the water during audible rain for notes. Hold the moon at dusk or night to dim the scene. Exit remains available. Snow in December–February and petals in March–May use the local calendar without location access.
+
+A temporary drawing and the first 64 characters of an inscription wash away over 4.8 seconds during visible rain, immediately with Reduce Motion or on inactivity. Hold the stone for 2.8 seconds during rain to release with an exhale, or simply clear the lake. The postcard button opens the system share sheet with fixed text on bundled art. It never screenshots the screen.
+
+Enable Keep a shoreline in Rain options before choosing an object. Its 96-byte local texture fills with pebbles, lilies and minnows. Clearing the option deletes it. The separate Set something down → Paper boat → Keep in Waiting Room flow offers an optional generic local alert after saving a dated boat. No alert is requested by saving alone. See [ADR 0018](docs/adr/0018-living-shore.md).
+
+For Action Button or Back Tap, assign an Open URLs shortcut with `unrush:///other-side` after onboarding. No device setting is changed automatically.
+
+The optional WidgetKit target requires a production prebuild with the App Group `group.com.unrush.app.lake` on both signing profiles. In a disposable checkout with CocoaPods 1.16.2 and xcodeproj 1.28.1, run once per clean prebuild.
+
+```sh
+APP_VARIANT=production npx expo prebuild --platform ios --no-install
+ruby scripts/lake-widget.rb
+(cd ios && pod install)
+xcodebuild -project ios/Unrush.xcodeproj -target Lake -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+```
+
+The widget uses a zero-byte marker's modification time to request ten minutes of rings. iOS controls refresh timing. Cleanup runs while the app is active or at a later timeline read, and wipe removes the marker. This build variant is optional and excluded from regular personal-team builds.
+
+Draft 15 passed 139 host tests across 30 suites, strict typechecking, lint, formatting, content validation, Swift gesture and waveform checks for six lengths, and the solo Release simulator build and inspection. On iOS 27.2, targeted Maestro tests covered the boat, draft clearing, stone, thunder selection, and shoreline. The URL opened the lake after iOS confirmation. Reopening retained a test pebble and confirmed clearing removed the shoreline file. The standalone unsigned widget compiled. Physical device playback, signed widget installation, alerts and sharing remain open in [release tasks](docs/release/ios-tasks.md).

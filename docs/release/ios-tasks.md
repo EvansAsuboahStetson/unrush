@@ -14,3 +14,10 @@ Follow [the iOS plan](../../plans/01_IOS_IMPLEMENTATION.md) in this order. Check
 10. [ ] Verify physical-device privacy and accessibility, obtain review and owner acceptance, then authorize phase 2
 
 The web plan remains gated on the final item.
+
+### Living shore release blockers
+
+- [ ] Review draft 15 and privacy disclosures for local optional reminders, the shoreline, generic postcard and widget marker before release.
+- [ ] On hardware test auto-lock through long playback, muted and interrupted sessions, VoiceOver, large type, reduced motion, haptics and battery.
+- [ ] Verify denied and granted notifications, cancellation on edit, deletion and wipe. Verify the postcard includes only fixed copy and bundled art.
+- [ ] Verify signed widget embedding and App Group access, marker cleanup, tap routing, Action Button and Back Tap.
