@@ -1,9 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useRef } from 'react';
 import { requireNativeModule } from 'expo';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { OtherSideView, type LakeState, type LakeAction } from '../src/features/other-side';
 import { openHelp, returnHome } from '../src/ui/route';
 
+import { useApp } from '../src/providers/AppProvider';
+import { useMusic } from '../src/ui/music';
 const lake = requireNativeModule<{
   rainLake: (action: LakeAction) => Promise<void>;
   addListener: (
@@ -12,6 +14,8 @@ const lake = requireNativeModule<{
   ) => { remove: () => void };
 }>('UnrushPrivacy');
 const initial: LakeState = {
+  seconds: 90,
+  haptics: false,
   phase: 'ready',
   sound: false,
   muted: false,
@@ -19,6 +23,8 @@ const initial: LakeState = {
   sensor: true,
 };
 export default function OtherSide() {
+  const { active } = useApp();
+  const taps = useRef(useMusic().haptics);
   const focused = useIsFocused();
   const [state, setState] = useState(initial);
   const send = useCallback((action: LakeAction) => {
@@ -36,6 +42,8 @@ export default function OtherSide() {
       setState(initial);
       const subscription = lake.addListener('onRainLake', setState);
       send('open');
+      if (taps.current) send('taps');
+      taps.current = false;
       return () => {
         subscription.remove();
         void lake.rainLake('close').catch(() => undefined);
@@ -43,6 +51,14 @@ export default function OtherSide() {
     }, [send]),
   );
   return (
-    <OtherSideView focused={focused} state={state} send={send} exit={returnHome} help={openHelp} />
+    <OtherSideView
+      key={String(focused)}
+      active={active}
+      focused={focused}
+      state={state}
+      send={send}
+      exit={returnHome}
+      help={openHelp}
+    />
   );
 }

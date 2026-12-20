@@ -26,3 +26,30 @@ appId: com.unrush.app
 - takeScreenshot: rain-playing
 - tapOn: Exit
 - assertVisible: What would help right now?
+- tapOn: The Other Side
+- tapOn: Rain options
+- tapOn: 3 minutes
+- tapOn: Gentle haptics
+- scrollUntilVisible:
+    element: Set something down first
+- tapOn: Set something down first
+- scrollUntilVisible:
+    element: Paper boat
+- tapOn: Paper boat
+- scrollUntilVisible:
+    element:
+      id: rain-draft
+- tapOn:
+    id: rain-draft
+- inputText: Synthetic rain check
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertNotVisible: Synthetic rain check
+- scrollUntilVisible:
+    element: Start without turning
+- tapOn: Start without turning
+- assertVisible: Exit
+- tapOn: Clear the lake
+- assertVisible: The rain has stopped here.
+- tapOn: Exit
