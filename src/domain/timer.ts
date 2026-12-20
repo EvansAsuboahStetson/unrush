@@ -1,6 +1,6 @@
 import type { TimerAction, TimerState } from '../../contracts/domain';
 
-function elapsed(state: TimerState, nowMs: number): number {
+export function elapsed(state: TimerState, nowMs: number): number {
   if (state.status === 'idle') return 0;
   if (state.status !== 'running') return state.elapsedMs;
   return state.elapsedMs + Math.max(0, nowMs - state.startedAtMs);
