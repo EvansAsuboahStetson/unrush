@@ -23,6 +23,13 @@ export default function Privacy() {
         after its time. Home shows only the boat, never its words or drawing, and no reminder is
         sent.
       </Copy>
+      <Section>Exported copies</Section>
+      <Copy>
+        You can export one saved thought or all open and handled thoughts to Files. The JSON copy is
+        unencrypted and may include drawings and next steps. Choose On My iPhone to keep it local. A
+        cloud folder may sync the file. Deleting items or wiping Unrush does not remove copies you
+        exported.
+      </Copy>
       <Section>Deletion and access</Section>
       <Copy>
         Ratings saved in earlier versions remain encrypted until you delete all local data. Delete a

@@ -1,5 +1,10 @@
 name: iOS checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 env:
   APP_VARIANT: production
   EXPO_NO_TELEMETRY: '1'
@@ -22,3 +27,42 @@ jobs:
       - run: npm run validate:content
       - run: npx --no-install expo-doctor
       - run: npx --no-install expo export --platform ios
+
+  simulator:
+    needs: checks
+    runs-on: macos-26
+    timeout-minutes: 120
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
+      COCOAPODS_DISABLE_STATS: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned native test tools
+        run: |
+          gem install --user-install cocoapods -v 1.16.2 --no-document
+          echo "$(ruby -r rubygems -e 'puts Gem.user_dir')/bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output maestro.zip https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - run: npm install --global npm@11.11.0
+      - run: npm ci
+      - name: Generate the production iOS project
+        run: |
+          npx --no-install expo prebuild --platform ios --no-install
+          cd ios
+          pod _1.16.2_ install
+      - name: Build, inspect and test the simulator app
+        run: bash scripts/ios-ci.sh

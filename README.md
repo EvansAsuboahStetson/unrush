@@ -8,6 +8,28 @@ Branch `codex/unrush-1-0` starts at `codex/notice-worlds` (f030b89). Quiet Toget
 
 Choose any card directly. “I need a moment” accepts one mood tap or Skip check-in. The next screen explains one suggestion. Choose another experience reveals the other three and Add a rating reveals the optional scale. Going back discards the selection and rating. Close my day requires no editor. Plan for tomorrow opens the editor when private storage is available. The four solo experiences, 100 questions, five release objects, six worlds, local sky, music, drawing sounds and haptics remain available.
 
+### Export saved thoughts
+
+In My waiting room, choose **Export all thoughts** or open a saved item and choose **Export this thought**. Save or discard pending edits first. Read the disclosure and tap **Choose folder**. In Files, browse to a folder and confirm with **Open**. Choose **On My iPhone** for a local copy. An exported file is unencrypted. A cloud or shared folder may make it accessible elsewhere. Deletion in Unrush never removes these copies.
+
+The UTF-8 JSON document has `version: 1` and a `thoughts` array. Each entry has text, nextStep, status, origin, createdAt, updatedAt, handledAt, revisitAt and drawing. Dates are ISO timestamps or null. A drawing is null or an array of strokes with [x, y] coordinates from 0 to 1000. Export reads one saved record or a consistent snapshot of every open and handled item in creation order. It omits IDs, unsaved drafts, ratings and settings. No import or synchronization is provided. The document is assembled in memory. Large collections may require substantial memory.
+
+### iOS continuous integration
+
+On push, pull request or manual dispatch, the Linux checks precede a macOS 26 simulator job. The job installs CocoaPods 1.16.2 and checksum-verified Maestro 2.14.0 with Java 21. It generates the production project, builds a Release simulator app with ad hoc signing and runs the solo inspector. The script creates and removes its own iPhone 17 Pro simulator. Each YAML journey uses a fresh app install. Copies of legacy solo flows are retargeted from the Dev ID to the inspected solo binary. No physical device, distribution signing or App Store upload is involved. Hosted runner usage depends on the repository’s Actions plan.
+
+To run the complete suite on macOS with Xcode, an iOS runtime and the tools above, start from a disposable checkout without an ios directory.
+
+```sh
+export APP_VARIANT=production EXPO_NO_TELEMETRY=1
+npm ci
+npx --no-install expo prebuild --platform ios --no-install
+(cd ios && pod _1.16.2_ install)
+bash scripts/ios-ci.sh
+```
+
+For this change, host typechecking, lint, formatting, draft 9 validation and 117 tests in both New York and Auckland passed. The Release simulator built locally. The export flow passed on the simulator, including cancellation in Files and deletion of the original. A synthetic JSON file was verified in On My iPhone and the database passed its encrypted-header check. Maestro syntax checks covered all 24 flows. The first complete hosted run and physical Files checks remain open. See [CHANGELOG](CHANGELOG.md) and [LICENSE](LICENSE).
+
 ### Reproduce the candidate
 
 Use a clean checkout without a previously generated `ios/` directory. Use Node 24.24.0, npm 11.11.0, CocoaPods 1.16.2 and Xcode 27.2. Set `UNRUSH_SIMULATOR_ID` to a booted, isolated iPhone simulator identifier. These commands build local review artifacts only.
@@ -251,3 +273,21 @@ Local preview checks passed in Chrome at 320, 390 and 1366 CSS pixels, including
 ### Quiet ending preview
 
 On `codex/quiet-finish`, Home offers the four activities first, then the optional check-in. Exit returns home from Finish or a release scene. The finishing moon drifts while focused unless motion is reduced. No further tap is needed to complete the moment. My waiting room remains user-initiated. Rebuild with the solo instructions above and run `.maestro/solo-store.yaml` to capture the updated screens, including the empty lantern release. The site uses the same Home question and the message “An app designed to help you put your phone down.” This preview does not update the prior device archive.
+
+### The Other Side · content draft 10
+
+Tap the moon on Home. Turn the iPhone screen down on a stable surface for about half a second. Lift it at any time to reveal the clear lake. Start without turning and Clear the lake provide the same path without a gesture. Exit and Help leave the exercise. No writing, account, completion rating, stored motion history or saved exercise is involved.
+
+Rain sound starts off on each visit. Enable it before turning over. The app synthesizes one 90-second track locally and uses the iOS audio background mode only for this opt-in playback. It can continue through auto-lock and app switching. Ordinary music pauses during the exercise. Gentle haptics, if enabled, adds a few light taps while active. Reduce Motion keeps the lake still. Motion sampling stops while inactive. If lifted while locked, return to Unrush upright to reveal the lake. See [ADR 0014](docs/adr/0014-the-other-side.md).
+
+Regenerate the native iOS project in a disposable production checkout for the background audio setting. Run the native checks from the repository root.
+
+```sh
+swiftc -O modules/unrush-privacy/ios/Score.swift modules/unrush-privacy/ios/Soundscape.swift scripts/verify-other-side.swift -o /tmp/unrush-rain-check
+/tmp/unrush-rain-check
+maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/other-side.yaml
+```
+
+Device acceptance remains manual. Check silent and audible flips, an early lift, a 30-second auto-lock, a full 90-second fade, unlock upright, interruption, disconnected headphones, Exit, VoiceOver and larger type. Use Start without turning to isolate audio playback from gesture detection.
+
+Local verification on Xcode 27.2 with Node 24.24.0 and npm 11.11.0 passed 119 host tests, strict typechecking, lint, formatting, structural copy validation and the Swift gesture and waveform checks. The iOS 27.2 Release simulator passed solo bundle inspection, the Other Side Maestro flow and the encrypted database header check. The separately development-signed solo build installed and launched on iPhone 17 Pro. Launch confirmation does not verify physical motion or background listening. Content review and hardware checks remain open.

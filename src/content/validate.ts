@@ -94,6 +94,37 @@ export function validateContent(raw: unknown, release = false): string[] {
     })
   )
     errors.push('Invalid release scenes.');
+  if (
+    ![
+      'one',
+      'all',
+      'scope',
+      'savedOnly',
+      'warning',
+      'choose',
+      'cancel',
+      'empty',
+      'done',
+      'error',
+    ].every((key) => nonempty(object(data.thoughtExport)[key]))
+  )
+    errors.push('Invalid export copy.');
+  if (
+    ![
+      'title',
+      'prompt',
+      'sound',
+      'detail',
+      'start',
+      'finish',
+      'during',
+      'end',
+      'fallback',
+      'failed',
+      'muted',
+    ].every((key) => nonempty(object(data.otherSide)[key]))
+  )
+    errors.push('Invalid lake copy.');
   if (!hasCopy(data.waiting) || !nonempty(object(data.waiting).safety))
     errors.push('Invalid waiting copy.');
   if (

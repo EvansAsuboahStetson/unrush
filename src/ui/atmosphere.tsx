@@ -61,8 +61,9 @@ export function AtmospherePicker() {
   );
 }
 
-export function WeatherLayer({ focused }: { focused: boolean }) {
-  const { weather, active } = useSky();
+export function WeatherLayer({ focused, override }: { focused: boolean; override?: Weather }) {
+  const { weather: current, active } = useSky();
+  const weather = override ?? current;
   const reduce = useReducedMotion();
   const { height } = useWindowDimensions();
   const [offset] = useState(() => new Animated.Value(0));

@@ -114,6 +114,7 @@ export function Screen({
   displayTitle,
   leadingControl,
   brand = false,
+  showMusic = true,
   back,
   exit,
   exitDisabled,
@@ -129,6 +130,7 @@ export function Screen({
   displayTitle?: string;
   leadingControl?: ReactNode;
   brand?: boolean;
+  showMusic?: boolean;
   back?: () => void;
   exit?: () => void;
   exitDisabled?: boolean;
@@ -179,7 +181,7 @@ export function Screen({
         ) : (
           <View />
         ))}
-      {(brand || audio.music) && (
+      {showMusic && (brand || audio.music) && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={
@@ -215,10 +217,10 @@ export function Screen({
           keyboardDismissMode="on-drag"
         >
           {!exit && controls}
-          {audio.muted && (
+          {showMusic && audio.muted && (
             <Copy muted>Media volume is at zero. Use the iPhone volume buttons to turn it up.</Copy>
           )}
-          {audio.error && (
+          {showMusic && audio.error && (
             <Copy muted>Sound is unavailable. Check your audio output and try again.</Copy>
           )}
           <Text

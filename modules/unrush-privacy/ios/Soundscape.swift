@@ -1,3 +1,26 @@
+// Accelerometer z is +1 g with the display resting face down. Separate thresholds
+// and short dwell times reject a passing tilt and slight table movement.
+struct LakeGesture {
+  enum Phase: String { case ready, raining, clear }
+  private(set) var phase = Phase.ready
+  private var since: Double?
+
+  mutating func observe(z: Double, at time: Double) {
+    guard phase != .clear, phase == .ready ? z > 0.88 : z < 0.63 else {
+      since = nil
+      return
+    }
+    guard let since else { since = time; return }
+    if time - since >= (phase == .ready ? 0.32 : 0.15) {
+      phase = phase == .ready ? .raining : .clear
+      self.since = nil
+    }
+  }
+  mutating func pause() { since = nil }
+}
+
+#if canImport(UIKit)
+import CoreMotion
 import AVFoundation
 import UIKit
 
@@ -167,3 +190,159 @@ final class Soundscape: NSObject {
     }
   }
 }
+
+// Separate from the foreground score. No motion reads while inactive and no
+// background work other than the one finite track the listener requested.
+final class RainLake: NSObject, AVAudioPlayerDelegate {
+  private let motion = CMMotionManager()
+  private var gesture = LakeGesture()
+  private var phase = LakeGesture.Phase.ready
+  private var manual = false
+  private var enabled = false
+  private var failed = false
+  private var player: AVAudioPlayer?
+  private var volume: NSKeyValueObservation?
+  private var buffer: Data?
+  private var generation = 0
+  private var report: (([String: Any]) -> Void)?
+
+  override init() {
+    super.init()
+    let center = NotificationCenter.default
+    center.addObserver(self, selector: #selector(pause), name: UIApplication.willResignActiveNotification, object: nil)
+    center.addObserver(self, selector: #selector(watch), name: UIApplication.didBecomeActiveNotification, object: nil)
+    center.addObserver(self, selector: #selector(interrupted), name: AVAudioSession.interruptionNotification, object: nil)
+    center.addObserver(self, selector: #selector(route), name: AVAudioSession.routeChangeNotification, object: nil)
+  }
+
+  func command(_ action: String, send: @escaping ([String: Any]) -> Void) {
+    if action == "open" {
+      close()
+      report = send
+      phase = .ready
+      gesture = LakeGesture()
+      manual = false
+      failed = false
+      watch()
+    }
+    guard report != nil else { return }
+    switch action {
+    case "close": close()
+    case "sound" where phase != .clear && !enabled && UIApplication.shared.applicationState == .active:
+      failed = false
+      enabled = true
+      volume = AVAudioSession.sharedInstance().observe(\.outputVolume) { [weak self] _, _ in
+        DispatchQueue.main.async { [weak self] in self?.publish() }
+      }
+      generation += 1
+      let token = generation
+      DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        let data = Score.rain()
+        DispatchQueue.main.async { [weak self] in
+          guard let self, self.generation == token else { return }
+          self.buffer = data
+          self.play()
+          self.publish()
+        }
+      }
+    case "mute": silence()
+    case "start" where phase == .ready:
+      manual = true
+      phase = .raining
+      pause()
+      play()
+    case "finish": finish()
+    default: break
+    }
+    publish()
+  }
+
+  private func publish() {
+    report?(["phase": phase.rawValue, "sound": enabled, "failed": failed,
+             "muted": enabled && AVAudioSession.sharedInstance().outputVolume == 0,
+             "sensor": motion.isAccelerometerAvailable])
+  }
+
+  @objc private func watch() {
+    guard report != nil, UIApplication.shared.applicationState == .active else { return }
+    publish()
+    guard !manual, phase != .clear, motion.isAccelerometerAvailable, !motion.isAccelerometerActive else { return }
+    motion.accelerometerUpdateInterval = 0.1
+    motion.startAccelerometerUpdates(to: .main) { [weak self] sample, _ in
+      guard let self, self.report != nil, !self.manual, self.phase != .clear,
+            UIApplication.shared.applicationState == .active, let sample else { return }
+      self.gesture.observe(z: sample.acceleration.z, at: sample.timestamp)
+      guard self.phase != self.gesture.phase else { return }
+      self.phase = self.gesture.phase
+      if self.phase == .clear { self.finish() } else { self.play() }
+      self.publish()
+    }
+  }
+
+  @objc private func pause() {
+    motion.stopAccelerometerUpdates()
+    gesture.pause()
+    if phase == .ready && enabled { silence(); publish() }
+  }
+
+  private func play() {
+    guard phase == .raining, enabled, let buffer, player == nil,
+          UIApplication.shared.applicationState == .active else { return }
+    do {
+      let track = try AVAudioPlayer(data: buffer)
+      track.delegate = self
+      let session = AVAudioSession.sharedInstance()
+      try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+      try session.setActive(true)
+      player = track
+      if !track.play() { throw Soundscape.PlaybackFailure.unavailable }
+    } catch {
+      failed = true
+      silence()
+    }
+  }
+
+  func audioPlayerDidFinishPlaying(_ track: AVAudioPlayer, successfully flag: Bool) {
+    guard player === track else { return }
+    finish()
+    publish()
+  }
+
+  @objc private func interrupted(_ event: Notification) {
+    if event.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue {
+      cancelAudio()
+    }
+  }
+  @objc private func route(_ event: Notification) {
+    if event.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue {
+      cancelAudio()
+    }
+  }
+  private func cancelAudio() {
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.enabled else { return }
+      self.silence()
+      self.publish()
+    }
+  }
+  private func silence() {
+    generation += 1
+    enabled = false
+    volume = nil
+    buffer = nil
+    guard let player else { return }
+    player.stop()
+    self.player = nil
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+  }
+  private func finish() {
+    phase = .clear
+    pause()
+    silence()
+  }
+  func close() {
+    report = nil
+    finish()
+  }
+}
+#endif

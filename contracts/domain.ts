@@ -30,6 +30,7 @@ export type TimerAction = { type: 'start' | 'pause' | 'resume' | 'tick' | 'end';
 export interface Page<T> { items: T[]; nextOffset: number | null; }
 export interface Repository {
   init(): Promise<void>;
+  savedThoughts(): Promise<Thought[]>;
   listThoughts(input: { status: ThoughtStatus; offset: number; limit: number }): Promise<Page<Thought>>;
   getThought(id: UUID): Promise<Thought | null>;
   insertThought(value: Thought): Promise<void>;

@@ -272,3 +272,20 @@ test('The Return: the lake shows the earliest returned boat and only whether oth
   await repo.deleteThought('later');
   expect((await repo.lake(now)).held).toBe(false);
 });
+
+test('export snapshot includes handled and open items beyond one page, excluding deleted items', async () => {
+  const { boundary } = harness();
+  const repository = createEncryptedRepository(boundary);
+  await repository.init();
+  for (let i = 0; i < 52; i++) {
+    await repository.insertThought({ ...fixture, id: String(i), text: 'Synthetic ' + i });
+  }
+  await repository.insertThought({ ...fixture, status: 'handled', handledAt: stamp });
+  await repository.deleteThought('0');
+  const snapshot = await repository.savedThoughts();
+  expect(snapshot).toHaveLength(52);
+  expect(snapshot.some((t) => t.id === '0')).toBe(false);
+  expect(snapshot.some((t) => t.status === 'handled')).toBe(true);
+  await repository.suspend();
+  await expect(repository.savedThoughts()).rejects.toMatchObject({ code: 'STORAGE_UNAVAILABLE' });
+});

@@ -15,6 +15,7 @@ const config: ExpoConfig = {
     bundleIdentifier: variant.bundleIdentifier,
     buildNumber: '1',
     supportsTablet: false,
+    infoPlist: { UIBackgroundModes: ['audio'] },
   },
   updates: { enabled: variant.updatesEnabled },
   plugins: [

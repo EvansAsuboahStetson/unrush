@@ -4,6 +4,7 @@
 | Data | iOS | Web | Transmission |
 |---|---|---|---|
 | Waiting thoughts, next step, revisit, status and origin (note or paper boat) | encrypted device DB until deleted | tab memory only | none |
+| Explicit export of saved thoughts | unencrypted JSON in a folder the user chooses through Files | none | the chosen file provider may sync exported files |
 | Settings / 18+ attestation | encrypted device DB | tab memory | none |
 | Ratings saved before schema 3 | Encrypted legacy table until full local deletion | none | none |
 | Mood, perspective drafts, felt-rush ratings (never saved since schema 3) | volatile memory only | volatile memory only | none |

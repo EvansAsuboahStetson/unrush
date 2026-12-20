@@ -54,7 +54,7 @@ for (const page of pages) {
  <section id="app"><div class="choices"><small>Unrush for iPhone</small><h2>What would help<br> right now?</h2>
  ${moments.map(([id, name, copy], index) => `<details name="activity" ${index ? '' : 'open'}><summary>${name}</summary><p>${copy}</p><div class="phone"><img loading="lazy" src="${id}.png" alt="${name} in Unrush on iPhone"></div></details>`).join('')}
  </div></section>
- <section class="privacy"><h2>A little space of your own.</h2><p>Unrush works offline without an account. Writing is optional, and anything you choose to save stays on your iPhone.</p><a href="privacy/index.html">Read the privacy policy</a></section></main><script src="sky.js"></script>`;
+ <section class="privacy"><h2>A little space of your own.</h2><p>Unrush works offline without an account. Writing is optional. Saved thoughts stay on your iPhone unless you choose to export a copy.</p><a href="privacy/index.html">Read the privacy policy</a></section></main><script src="sky.js"></script>`;
   } else {
     mkdirSync(dir + page, { recursive: true });
     const blocks = read('docs/release/' + page + '-draft.md')
