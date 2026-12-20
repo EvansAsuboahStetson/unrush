@@ -121,6 +121,8 @@ export function validateContent(raw: unknown, release = false): string[] {
       'release',
       'note',
       'discard',
+      'stoneGone',
+      'boatGone',
       'length',
       'boat',
       'stone',

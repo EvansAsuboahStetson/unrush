@@ -68,13 +68,13 @@ test('options are voluntary, drafts disappear on lock and release, and no save i
     phase: 'ready' as const,
   };
   const view = await render(<OtherSideView {...props} state={state} />);
-  expect(screen.queryByText('Set something down first')).toBeNull();
+  expect(screen.queryByText('Leave something on the lake')).toBeNull();
   await fireEvent.press(screen.getByText('Rain options'));
   await fireEvent.press(screen.getByRole('radio', { name: '3 minutes' }));
   expect(send).toHaveBeenCalledWith('180');
   await fireEvent.press(screen.getByText('Gentle haptics'));
   expect(send).toHaveBeenCalledWith('taps');
-  await fireEvent.press(screen.getByText('Set something down first'));
+  await fireEvent.press(screen.getByText('Leave something on the lake'));
   await fireEvent.press(screen.getByRole('radio', { name: 'Paper boat' }));
   await fireEvent.changeText(screen.getByTestId('rain-draft'), 'Synthetic lake');
   await view.rerender(<OtherSideView {...props} state={state} active={false} />);
@@ -87,5 +87,5 @@ test('options are voluntary, drafts disappear on lock and release, and no save i
   expect(screen.queryByText('Synthetic thought')).toBeNull();
   expect(screen.queryByRole('button', { name: /save/i })).toBeNull();
   expect(screen.queryByTestId('wet-glass', { includeHiddenElements: true })).toBeNull();
-  expect(send.mock.calls).toEqual([['180'], ['taps']]);
+  expect(send.mock.calls).toEqual([['180'], ['taps'], ['waitForLift']]);
 });

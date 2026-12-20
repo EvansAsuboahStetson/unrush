@@ -124,6 +124,7 @@ export function Screen({
   contentStyle,
   headingStyle,
   scrollKey,
+  revealEnd = false,
   focus = true,
 }: {
   title: string;
@@ -140,6 +141,7 @@ export function Screen({
   contentStyle?: StyleProp<ViewStyle>;
   headingStyle?: StyleProp<TextStyle>;
   scrollKey?: string;
+  revealEnd?: boolean;
   focus?: boolean;
 }) {
   const colors = useColors();
@@ -152,6 +154,9 @@ export function Screen({
   useEffect(() => {
     if (scrollKey !== undefined) scrollView.current?.scrollTo({ y: 0, animated: false });
   }, [scrollKey]);
+  function revealControls() {
+    if (revealEnd) scrollView.current?.scrollToEnd({ animated: false });
+  }
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   useEffect(() => {
     const shown = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
@@ -212,6 +217,8 @@ export function Screen({
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
           ref={scrollView}
+          onContentSizeChange={revealEnd ? revealControls : undefined}
+          onLayout={revealEnd ? revealControls : undefined}
           contentContainerStyle={[styles.scroll, contentStyle]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"

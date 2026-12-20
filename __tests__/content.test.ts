@@ -60,3 +60,8 @@ test('rain sound disclosure must include the selected length', () => {
   const otherSide = { ...content.otherSide, detail: 'Rain sound can play while locked.' };
   expect(validateContent({ ...content, otherSide })).toContain('Invalid lake copy.');
 });
+
+test.each(['stoneGone', 'boatGone'])('the lake requires its %s ending', (key) => {
+  const otherSide = { ...content.otherSide, [key]: '' };
+  expect(validateContent({ ...content, otherSide })).toContain('Invalid lake copy.');
+});

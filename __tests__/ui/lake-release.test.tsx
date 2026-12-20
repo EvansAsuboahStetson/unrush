@@ -1,0 +1,113 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { ReduceMotion } from '../../src/ui/motion';
+import { OtherSideView, type LakeState } from '../../src/features/other-side';
+jest.mock('../../src/ui/passage-art', () => ({
+  PassageArt: (props: unknown) => {
+    mockArt(props);
+    return null;
+  },
+}));
+const mockArt = jest.fn();
+const art = () => mockArt.mock.calls.at(-1)?.[0];
+const press = async (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+const tick = async (n: number) => act(async () => void jest.advanceTimersByTime(n));
+const label = 'Leave something on the lake';
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+});
+afterEach(() => jest.useRealTimers());
+async function setup(boat = false, haptics = true, reduce = false) {
+  const pulse = jest.fn();
+  const base = {
+    sound: false,
+    muted: false,
+    sensor: true,
+    haptics,
+    failed: false,
+    seconds: 90 as const,
+  };
+  const view = (phase: LakeState['phase'], active = true, focused = true) => (
+    <ReduceMotion.Provider value={reduce}>
+      <OtherSideView
+        state={{ ...base, phase }}
+        focused={focused}
+        active={active}
+        exit={jest.fn()}
+        help={jest.fn()}
+        send={jest.fn()}
+        pulse={pulse}
+      />
+    </ReduceMotion.Provider>
+  );
+  const mounted = await render(view('ready'));
+  await press('Rain options');
+  await fireEvent.press(screen.getByRole('checkbox', { name: label }));
+  if (boat) await fireEvent.press(screen.getByRole('radio', { name: 'Paper boat' }));
+  await fireEvent.changeText(screen.getByTestId('rain-draft'), 'Synthetic lake');
+  return { pulse, show: (...args: Parameters<typeof view>) => mounted.rerender(view(...args)) };
+}
+test('boat stays inscribed through collapse and rain and leaves only at clear', async () => {
+  const { show, pulse } = await setup(true);
+  expect(art()).toMatchObject({ scene: 'boat', words: 'Synthetic lake', released: false });
+  await press('Close options');
+  expect(art().words).toBe('Synthetic lake');
+  await show('raining');
+  expect(art()).toMatchObject({ released: false, words: 'Synthetic lake' });
+  await show('clear');
+  expect(art().released).toBe(true);
+  await tick(1650);
+  expect(art().words).toBe('');
+  await tick(1650);
+  expect(screen.getByText('The boat drifted off with the rain.')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /save|waiting/i })).toBeNull();
+  expect(pulse).not.toHaveBeenCalled();
+});
+test('lock removes words and delays the release until visible', async () => {
+  const { show, pulse } = await setup();
+  await show('raining');
+  await show('clear', false);
+  await tick(4000);
+  expect(art()).toMatchObject({ words: '', released: false });
+  expect(pulse).not.toHaveBeenCalled();
+  await show('clear');
+  expect(art().released).toBe(true);
+  await tick(3500);
+  expect(screen.getByText('The stone is resting under the water.')).toBeVisible();
+  await show('clear', false);
+  await show('clear');
+  await tick(3500);
+  expect(pulse).toHaveBeenCalledTimes(1);
+});
+test('reduce motion ends immediately and silent stone stays silent', async () => {
+  const { show, pulse } = await setup(false, false, true);
+  await show('clear');
+  expect(screen.getByText('The stone is resting under the water.')).toBeVisible();
+  expect(art().released).toBe(false);
+  expect(pulse).not.toHaveBeenCalled();
+});
+test('deselection, blur and Exit discard the inscription', async () => {
+  const { show } = await setup();
+  const toggle = () => fireEvent.press(screen.getByRole('checkbox', { name: label }));
+  await toggle();
+  await toggle();
+  expect(art().words).toBe('');
+  await fireEvent.changeText(screen.getByTestId('rain-draft'), 'Synthetic again');
+  await show('ready', true, false);
+  await show('ready');
+  expect(art().words).toBe('');
+  await fireEvent.changeText(screen.getByTestId('rain-draft'), 'Synthetic final');
+  await press('Exit');
+  expect(screen.queryByDisplayValue('Synthetic final')).toBeNull();
+});
+
+test('a stone with haptics off releases without a pulse and the inscription is bounded', async () => {
+  const { show, pulse } = await setup(false, false);
+  await fireEvent.changeText(screen.getByTestId('rain-draft'), 'x'.repeat(95));
+  expect(art().words).toHaveLength(64);
+  await show('raining');
+  await show('clear');
+  await tick(3300);
+  expect(pulse).not.toHaveBeenCalled();
+  expect(screen.getByText('The stone is resting under the water.')).toBeVisible();
+});

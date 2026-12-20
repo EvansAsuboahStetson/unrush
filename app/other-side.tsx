@@ -7,12 +7,16 @@ import { openHelp, returnHome } from '../src/ui/route';
 import { useApp } from '../src/providers/AppProvider';
 import { useMusic } from '../src/ui/music';
 const lake = requireNativeModule<{
+  softTouch: () => Promise<void>;
   rainLake: (action: LakeAction) => Promise<void>;
   addListener: (
     event: 'onRainLake',
     listener: (state: LakeState) => void,
   ) => { remove: () => void };
 }>('UnrushPrivacy');
+const pulse = () => {
+  void lake.softTouch().catch(() => undefined);
+};
 const initial: LakeState = {
   seconds: 90,
   haptics: false,
@@ -57,6 +61,7 @@ export default function OtherSide() {
       focused={focused}
       state={state}
       send={send}
+      pulse={pulse}
       exit={returnHome}
       help={openHelp}
     />
