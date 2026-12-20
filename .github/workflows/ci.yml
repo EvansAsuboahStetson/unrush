@@ -1,5 +1,11 @@
 name: iOS checks
-on: [push, pull_request, workflow_dispatch]
+# PR synchronization already covers pushes to the PR branch.
+on:
+  push:
+    branches: [main]
+    tags: ['**']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -19,6 +25,7 @@ jobs:
           cache: npm
       - run: npm install --global npm@11.11.0
       - run: npm ci
+      - run: bash scripts/test-ios-ci.sh
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
