@@ -1,6 +1,9 @@
 appId: com.unrush.app.dev
 ---
 - launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|Set something down"
+    timeout: 30000
 - runFlow:
     when:
       visible: I am 18 or older
@@ -8,23 +11,44 @@ appId: com.unrush.app.dev
       - tapOn: I am 18 or older
       - tapOn: Continue
 - tapOn: Set something down
+# Clear also appears for text. Prove the stroke registered before typing.
+- tapOn: Draw
+- assertVisible:
+    id: sketch-pad
+- assertNotVisible: Clear
+- swipe:
+    from:
+      id: sketch-pad
+    direction: RIGHT
+    duration: 600
+- assertVisible: Clear
 - tapOn: Write
 - tapOn:
     id: passage-text
 - inputText: Synthetic sky
-- tapOn: Done typing
-- tapOn: Draw
-- swipe:
-    start: 28%, 50%
-    end: 72%, 55%
-    duration: 600
-- assertVisible: Clear
+- assertVisible: Synthetic sky
+- runFlow:
+    when:
+      visible: Done typing
+    commands:
+      - tapOn: Done typing
 - pressKey: Home
+- extendedWaitUntil:
+    notVisible: Exit
+    timeout: 10000
 - launchApp:
     stopApp: false
+# Exit can appear before private controls are restored.
+- extendedWaitUntil:
+    visible: Write
+    timeout: 15000
 - assertVisible: Exit
 - assertNotVisible: Clear
+- assertNotVisible:
+    id: passage-text
 - tapOn: Write
+- assertVisible:
+    id: passage-text
 - assertNotVisible: Synthetic sky
 - tapOn: Exit
 - assertVisible: What would help right now?

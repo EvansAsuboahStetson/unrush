@@ -1,3 +1,5 @@
+import Foundation
+#if canImport(UIKit)
 import AVFoundation
 import UIKit
 
@@ -229,7 +231,11 @@ extension PostcardArt {
     front.back = false
     var reverse = self
     reverse.back = true
-    guard let paper = reverse.image(width: 720).cgImage else { throw CocoaError(.fileWriteUnknown) }
+    guard let signed = reverse.image(width: 720).cgImage else { throw CocoaError(.fileWriteUnknown) }
+    let replay = SignatureReplay(ink)
+    let animateInk = !gentle && !ink.isEmpty
+    reverse.ink = []
+    let blank = animateInk ? reverse.image(width: 720).cgImage : nil
     let width = 720
     let height = story ? 1280 : 900
     let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
@@ -281,13 +287,27 @@ extension PostcardArt {
           if gentle {
             ctx.draw(picture, in: rect)
             ctx.setAlpha(turn)
-            ctx.draw(paper, in: rect)
+            ctx.draw(signed, in: rect)
           } else {
             let extent = max(0.004, abs(cos(.pi * turn)))
             ctx.setFillColor(CGColor(red: 0.025, green: 0.1, blue: 0.14, alpha: 1))
             ctx.fill(rect)
             let face = rect.insetBy(dx: rect.width * (1 - extent) / 2, dy: 0)
-            ctx.draw(turn < 0.5 ? picture : paper, in: face)
+            if turn < 0.5 {
+              ctx.draw(picture, in: face)
+            } else if animateInk && frame < SignatureReplay.finish {
+              if frame <= SignatureReplay.start, let blank {
+                ctx.draw(blank, in: face)
+              } else {
+                reverse.ink = replay.visible(frame: frame)
+                guard let writing = reverse.image(width: 720).cgImage else {
+                  throw CocoaError(.fileWriteUnknown)
+                }
+                ctx.draw(writing, in: face)
+              }
+            } else {
+              ctx.draw(signed, in: face)
+            }
             ctx.setFillColor(CGColor(gray: 0, alpha: 0.36 * (1 - extent)))
             ctx.fill(face)
           }
@@ -305,5 +325,51 @@ extension PostcardArt {
     writer.endSession(atSourceTime: CMTime(value: 5, timescale: 1))
     await writer.finishWriting()
     guard writer.status == .completed else { throw CocoaError(.fileWriteUnknown) }
+  }
+}
+#endif
+
+// The back settles at frame 56. Leave eight frames to read the completed card.
+struct SignatureReplay {
+  static let start = 56
+  static let finish = 80
+  private let strokes: [[CGPoint]]
+  private let lengths: [[CGFloat]]
+  private let total: CGFloat
+
+  init(_ ink: [[CGPoint]]) {
+    strokes = ink.filter { !$0.isEmpty }
+    lengths = strokes.map { stroke in
+      zip(stroke, stroke.dropFirst()).map { a, b in
+        let dx: CGFloat = (b.x - a.x) * 385
+        let dy: CGFloat = (b.y - a.y) * 160
+        return (dx * dx + dy * dy).squareRoot()
+      }
+    }
+    total = lengths.joined().reduce(0, +)
+  }
+
+  func visible(frame: Int) -> [[CGPoint]] {
+    guard frame > Self.start else { return [] }
+    guard frame < Self.finish, total > 0 else { return strokes }
+    var remaining = total * CGFloat(frame - Self.start) / CGFloat(Self.finish - Self.start)
+    var result: [[CGPoint]] = []
+    for (stroke, distances) in zip(strokes, lengths) {
+      var path = [stroke[0]]
+      for (index, distance) in distances.enumerated() {
+        let a = stroke[index]
+        let b = stroke[index + 1]
+        if remaining < distance {
+          let t = remaining / distance
+          path.append(CGPoint(x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y)))
+          result.append(path)
+          return result
+        }
+        remaining -= distance
+        path.append(b)
+      }
+      result.append(path)
+    }
+    return result
   }
 }
