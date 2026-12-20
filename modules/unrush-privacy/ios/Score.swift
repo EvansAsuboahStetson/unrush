@@ -192,14 +192,27 @@ extension Score {
     return s.wav()
   }
 
-  static func rain(seconds: Int = 90) -> Data {
+  static func rain(seconds: Int = 90, thunder: Bool = false) -> Data {
     let duration = Double(seconds)
-    var s = Score(duration)
+    // Render straight into PCM so a half-hour track needs no Double scratch array.
+    let frames = seconds * rate
+    var data = Score(0).wav()
+    func size(_ at: Int, _ value: Int) {
+      var n = UInt32(value).littleEndian
+      withUnsafeBytes(of: &n) { data.replaceSubrange(at..<(at+4), with: $0) }
+    }
+    size(4, 36 + frames * 2)
+    size(40, frames * 2)
+    data.count = 44 + frames * 2
+    var seed = UInt32.random(in: 1...UInt32.max)
+    var low = 0.0
+    data.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
+    let pcm = bytes.bindMemory(to: Int16.self)
     var mist = 0.0, wind = 0.0, drop = 0.0, previous = 0.0, pitch = 1.0
-    for i in s.samples.indices {
+    for i in 0..<frames {
       let t = Double(i) / Double(rate)
-      s.seed = s.seed &* 1_664_525 &+ 1_013_904_223
-      let noise = Double(s.seed) / 2_147_483_648 - 1
+      seed = seed &* 1_664_525 &+ 1_013_904_223
+      let noise = Double(seed) / 2_147_483_648 - 1
       wind += 0.023 * (noise - wind)
       mist += 0.44 * (noise - mist)
       let strength = 1 - t / duration
@@ -211,8 +224,13 @@ extension Score {
       (drop, previous) = (pitch * drop - 0.986 * previous, drop)
       let breeze = 0.86 + 0.09 * sin(0.63 * t) + 0.05 * sin(1.31 * t)
       let envelope = min(1, t * 2) * strength * min(1, (duration - t) / 12)
-      s.samples[i] = envelope * (breeze * (wind * 0.54 + (mist - wind) * 0.23) + drop)
+      low += 0.018 * (wind - low)
+      let delay = (t + 33).truncatingRemainder(dividingBy: 47)
+      let rumble = thunder && delay < 8 ? low * 1.7 * sin(.pi * delay / 8) : 0
+      let sample = envelope * (breeze * (wind * 0.54 + (mist - wind) * 0.23) + drop + rumble)
+      pcm[22+i] = Int16(28000 * tanh(sample)).littleEndian
     }
-    return s.wav()
+    }
+    return data
   }
 }

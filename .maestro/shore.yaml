@@ -1,0 +1,39 @@
+appId: com.unrush.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|The Other Side"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: The Other Side
+- assertVisible: Exit
+- takeScreenshot: lake-home
+- tapOn: Rain options
+- scrollUntilVisible:
+    element: 30 minutes
+- tapOn: 30 minutes
+- scrollUntilVisible:
+    element: Distant thunder
+- tapOn: Distant thunder
+- scrollUntilVisible:
+    element: Keep a shoreline
+- tapOn: Keep a shoreline
+- tapOn: Leave something on the lake
+- scrollUntilVisible:
+    element: Start without turning
+- tapOn: Start without turning
+- assertVisible: Exit
+- scrollUntilVisible:
+    element: Clear the lake
+- tapOn: Clear the lake
+- extendedWaitUntil:
+    visible: The stone is resting under the water.
+    timeout: 15000
+- assertVisible: Share an empty lake
+- takeScreenshot: lake-shore
+- tapOn: Exit

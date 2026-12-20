@@ -4,16 +4,20 @@ import { useFocusEffect, useIsFocused } from 'expo-router';
 import { OtherSideView, type LakeState, type LakeAction } from '../src/features/other-side';
 import { openHelp, returnHome } from '../src/ui/route';
 
+import type { lakeTools } from '../src/platform/lake';
 import { useApp } from '../src/providers/AppProvider';
 import { useMusic } from '../src/ui/music';
-const lake = requireNativeModule<{
-  softTouch: () => Promise<void>;
-  rainLake: (action: LakeAction) => Promise<void>;
-  addListener: (
-    event: 'onRainLake',
-    listener: (state: LakeState) => void,
-  ) => { remove: () => void };
-}>('UnrushPrivacy');
+const lake = requireNativeModule<
+  ReturnType<typeof lakeTools> & {
+    softTouch: () => Promise<void>;
+    rainLake: (action: LakeAction) => Promise<void>;
+    addListener: (
+      event: 'onRainLake',
+      listener: (state: LakeState) => void,
+    ) => { remove: () => void };
+  }
+>('UnrushPrivacy');
+
 const pulse = () => {
   void lake.softTouch().catch(() => undefined);
 };
@@ -27,7 +31,7 @@ const initial: LakeState = {
   sensor: true,
 };
 export default function OtherSide() {
-  const { active } = useApp();
+  const { active, deps } = useApp();
   const taps = useRef(useMusic().haptics);
   const visit = useRef(0);
   const focused = useIsFocused();
@@ -77,6 +81,8 @@ export default function OtherSide() {
   return (
     <OtherSideView
       key={String(focused)}
+      tools={lake}
+      now={deps?.clock.nowMs}
       active={active}
       focused={focused}
       state={state}

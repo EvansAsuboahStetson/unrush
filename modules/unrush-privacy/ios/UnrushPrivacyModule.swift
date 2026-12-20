@@ -1,5 +1,7 @@
 import ExpoModulesCore
 import UIKit
+import UserNotifications
+import WidgetKit
 import UniformTypeIdentifiers
 
 public final class UnrushPrivacyModule: Module {
@@ -11,6 +13,55 @@ public final class UnrushPrivacyModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("UnrushPrivacy")
+
+    AsyncFunction("shore") { (action: String) -> [Int] in
+      try self.files.shore(action)
+    }
+    AsyncFunction("lakeRipple") {
+      guard let group = Bundle.main.object(forInfoDictionaryKey: "LakeGroup") as? String,
+            let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else { return }
+      let file = url.appendingPathComponent("ripple")
+      try Data().write(to: file, options: [.atomic, .completeFileProtection])
+      WidgetCenter.shared.reloadTimelines(ofKind: "Lake")
+      DispatchQueue.main.asyncAfter(deadline: .now()+600) {
+        if let date = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+           date.timeIntervalSinceNow <= -599 { try? FileManager.default.removeItem(at: file) }
+      }
+    }
+    AsyncFunction("cancelBoat") { (id: String) in
+      let center = UNUserNotificationCenter.current()
+      center.removePendingNotificationRequests(withIdentifiers: [id])
+      center.removeDeliveredNotifications(withIdentifiers: [id])
+    }
+    AsyncFunction("boatBell") { (id: String, timestamp: Double, message: String) async throws -> Bool in
+      let center = UNUserNotificationCenter.current()
+      guard try await center.requestAuthorization(options: [.alert]) else { return false }
+      let delay = timestamp / 1000 - Date().timeIntervalSince1970
+      guard delay > 0 else { return false }
+      let content = UNMutableNotificationContent()
+      content.body = message
+      let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1,delay), repeats: false)
+      try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+      return true
+    }
+    AsyncFunction("postcard") { (line: String) in
+      guard let presenter = self.appContext?.utilities?.currentViewController(),
+            let url = Bundle.main.url(forResource: "dream-lake", withExtension: "jpg", subdirectory: "assets/assets"),
+            let lake = UIImage(contentsOfFile: url.path) else { throw CocoaError(.fileReadUnknown) }
+      let format = UIGraphicsImageRendererFormat()
+      format.scale = 1
+      let image = UIGraphicsImageRenderer(size: CGSize(width: 898, height: 1500), format: format).image { _ in
+        lake.draw(at: .zero)
+        let style = NSMutableParagraphStyle()
+        style.alignment = .center
+        (line as NSString).draw(in: CGRect(x: 32,y: 1250,width: 834,height: 210),
+          withAttributes: [.paragraphStyle: style, .foregroundColor: UIColor.white,
+            .font: UIFont(name:"Georgia-Italic",size:44) ?? UIFont.systemFont(ofSize:44)])
+      }
+      let sheet = UIActivityViewController(activityItems:[image],applicationActivities:nil)
+      sheet.popoverPresentationController?.sourceView = presenter.view
+      presenter.present(sheet,animated:true)
+    }.runOnQueue(.main)
 
     Events("onRainLake")
     AsyncFunction("rainLake") { (action: String) in
@@ -156,7 +207,39 @@ private final class ProtectedFiles {
     try Data([1]).write(to: marker(), options: [.atomic, .completeFileProtection])
   }
 
+  private let shoreLock = NSLock()
+  func shore(_ action: String) throws -> [Int] {
+    shoreLock.lock()
+    defer { shoreLock.unlock() }
+    let file = try root().appendingPathComponent("shore")
+    if action == "clear" {
+      if try exists(file) { try fm.removeItem(at: file) }
+      return []
+    }
+    guard try !exists(marker()) else { throw CocoaError(.fileWriteNoPermission) }
+    let present = try exists(file)
+    if !present && action != "enable" { return [] }
+    var map = present ? try Data(contentsOf: file) : Data(repeating: 0,count: 96)
+    if action == "drop", let i = map.indices.filter({map[$0] == 0}).randomElement() {
+      map[i] = UInt8.random(in: 1...255)
+    }
+    if action != "read" {
+      try secureDirectory(root())
+      try map.write(to:file,options:[.atomic,.completeFileProtection])
+    }
+    return map.map(Int.init)
+  }
+
   func removeFiles() throws {
+    _ = try shore("clear")
+    UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    if let group = Bundle.main.object(forInfoDictionaryKey:"LakeGroup") as? String,
+       let url = fm.containerURL(forSecurityApplicationGroupIdentifier:group) {
+      let file = url.appendingPathComponent("ripple")
+      if try exists(file) { try fm.removeItem(at:file) }
+      WidgetCenter.shared.reloadTimelines(ofKind:"Lake")
+    }
     let directory = try databaseDirectory()
     if try exists(directory) { try fm.removeItem(at: directory) }
   }

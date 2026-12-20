@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
 export function Screen({
   title,
   displayTitle,
+  beforeTitle,
   leadingControl,
   brand = false,
   showMusic = true,
@@ -130,6 +131,7 @@ export function Screen({
 }: {
   title: string;
   displayTitle?: string;
+  beforeTitle?: ReactNode;
   leadingControl?: ReactNode;
   brand?: boolean;
   showMusic?: boolean;
@@ -236,6 +238,7 @@ export function Screen({
           {showMusic && audio.error && (
             <Copy muted>Sound is unavailable. Check your audio output and try again.</Copy>
           )}
+          {beforeTitle}
           <Text
             ref={heading}
             accessibilityRole="header"

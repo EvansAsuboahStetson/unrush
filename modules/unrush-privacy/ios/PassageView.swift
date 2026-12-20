@@ -309,6 +309,80 @@ final class PassageView: ExpoView {
       world.draw(c, bounds, scene)
       return
     }
+    if scene == "minnows" {
+      for i in 0..<3 {
+        c.saveGState()
+        c.translateBy(x: 18 + CGFloat(i)*24, y: i == 1 ? 18 : 32 + CGFloat(i)*4)
+        c.rotate(by: CGFloat(i-1)*0.16)
+        let fish = UIBezierPath()
+        fish.move(to:CGPoint(x:-11,y:3))
+        fish.addCurve(to:CGPoint(x:9,y:0),controlPoint1:CGPoint(x:-3,y:-2),controlPoint2:CGPoint(x:4,y:6))
+        fish.addCurve(to:CGPoint(x:-11,y:-3),controlPoint1:CGPoint(x:6,y:-6),controlPoint2:CGPoint(x:-3,y:2))
+        fish.addLine(to:CGPoint(x:-8,y:0))
+        fish.close()
+        UIColor(red:0.98,green:0.82,blue:0.55,alpha:0.6).setFill()
+        fish.fill()
+        c.restoreGState()
+      }
+      return
+    }
+    if scene == "shore" {
+      // Feather the water into the full-screen lake instead of drawing a second horizon.
+      c.saveGState()
+      c.translateBy(x: bounds.midX,y: bounds.midY)
+      c.scaleBy(x: bounds.width/2,y: bounds.height/2)
+      let bed = UIColor(red:0.012,green:0.085,blue:0.11,alpha:0.8)
+      if let g = CGGradient(colorsSpace:nil,colors:[bed.cgColor,bed.withAlphaComponent(0).cgColor] as CFArray,locations:[0.2,1]) {
+        c.drawRadialGradient(g,startCenter:.zero,startRadius:0,endCenter:.zero,endRadius:1,options:[])
+      }
+      c.restoreGState()
+      let occupied = strokes.first?.count ?? 0
+      for i in 0..<min(4,occupied/4) {
+        c.saveGState()
+        c.translateBy(x: bounds.width * (0.12 + CGFloat(i)*0.23),y:24+12*sin(CGFloat(i)*17))
+        c.scaleBy(x:1,y:0.49)
+        c.setShadow(offset:CGSize(width:0,height:4),blur:6,color:UIColor.black.cgColor)
+        c.setFillColor(UIColor(red:0.15,green:0.35,blue:0.29,alpha:0.92).cgColor)
+        c.fillEllipse(in:CGRect(x:-19,y:-15,width:38,height:30))
+        c.setShadow(offset:.zero,blur:0,color:nil)
+        for j in 0..<11 {
+          c.rotate(by: .pi*2/11)
+          c.setFillColor(UIColor(red:1,green:0.87,blue:0.79,alpha:0.76).cgColor)
+          c.fillEllipse(in:CGRect(x:-2,y:-12,width:4,height:13))
+        }
+        c.setFillColor(gold.cgColor)
+        c.fillEllipse(in:CGRect(x:-3,y:-3,width:6,height:6))
+        c.restoreGState()
+      }
+      for dot in strokes.flatMap({$0}).sorted(by: { ($0.last ?? 0) < ($1.last ?? 0) }) where dot.count == 2 {
+        let x = CGFloat(dot[0])/1000, y = CGFloat(dot[1])/1000
+        let r = (6 + 14*y) * (0.8 + 0.25 * sin(x * 172))
+        c.saveGState()
+        c.translateBy(x: x*bounds.width,y: y*bounds.height)
+        c.setLineWidth(0.65)
+        for k in 1...3 {
+          let a = r * (1 + CGFloat(k)*0.55)
+          c.setStrokeColor(gold.withAlphaComponent(0.26/CGFloat(k)).cgColor)
+          c.strokeEllipse(in:CGRect(x:-a,y:-a*0.26,width:a*2,height:a*0.52))
+        }
+        c.rotate(by: 0.33*cos(43*x))
+        c.scaleBy(x:1,y:0.55+0.12*sin(y*34))
+        let frame = CGRect(x:-r,y:-r,width:2*r,height:2*r)
+        c.setShadow(offset: CGSize(width:2,height:4),blur:5,color:UIColor.black.withAlphaComponent(0.7).cgColor)
+        c.setFillColor(UIColor.black.cgColor)
+        c.fillEllipse(in:frame)
+        c.addEllipse(in:frame)
+        c.clip()
+        let light = UIColor(hue: x > 0.55 ? 0.09 : 0.51,saturation:0.2,brightness:0.9,alpha:1)
+        let colors = [light.cgColor,UIColor(white:0.32,alpha:1).cgColor,UIColor(white:0.08,alpha:1).cgColor]
+        if let g = CGGradient(colorsSpace:nil,colors:colors as CFArray,locations:[0,0.55,1]) {
+          c.drawRadialGradient(g,startCenter:CGPoint(x:-0.3*r,y:-0.6*r),startRadius:0,
+            endCenter:.zero,endRadius:r,options:[.drawsAfterEndLocation])
+        }
+        c.restoreGState()
+      }
+      return
+    }
     if scene == "ink" {
       c.setShadow(offset: .zero, blur: 6, color: gold.cgColor)
       trace(bounds, color: pearl, width: 2.5)
@@ -491,7 +565,8 @@ final class PassageView: ExpoView {
       labelColor = .black
       labelWidth = 78
     }
-    c.setAlpha(max(0, 1 - 2 * p))
+    if scene == "stone" { washLabel(c) }
+    c.setAlpha(max(0, 1 - 2 * p) * (scene == "stone" ? 1-worldProgress : 1))
     c.setShadow(offset: .zero, blur: 2, color: UIColor.clear.cgColor)
     trace(
       CGRect(
@@ -580,6 +655,18 @@ private extension PassageView {
     face([stern, left, keel], 0xf5b77f, 0x854e3b)
     face([near, bow, right, keel], 0xfffef3, 0xffcb90)
     face([bow, right, keel], 0xffdbab, 0x946653)
+  }
+
+  private func washLabel(_ c: CGContext) {
+    guard !words.isEmpty || !strokes.isEmpty, worldProgress > 0, worldProgress < 1 else { return }
+    let amount = CGFloat(worldProgress)
+    let pigment = scene == "stone" ? UIColor.white : UIColor.darkText
+    c.setShadow(offset:CGSize(width:0,height:amount*5),blur:amount*8,color:pigment.cgColor)
+    c.setFillColor(pigment.withAlphaComponent(0.35 * sin(amount * .pi)).cgColor)
+    for i in 0..<17 {
+      let phase = (amount * 2 + CGFloat(i)*0.41).truncatingRemainder(dividingBy:1)
+      c.fillEllipse(in:CGRect(x:sin(CGFloat(i)*17)*30,y:phase*16,width:1.6,height:2+phase*5))
+    }
   }
 
   func drawBoat(_ c: CGContext) {
@@ -697,8 +784,9 @@ private extension PassageView {
     c.translateBy(x: 0, y: sink ? 88 * p : lift ? -82 * p : 0)
     hull.draw(at: CGPoint(x: -132, y: -109), blendMode: .normal, alpha: alpha)
     guard scene == "boat", p < 0.5 else { return }
-    c.setAlpha(1 - 2 * p)
     c.translateBy(x: 8, y: -16)
+    washLabel(c)
+    c.setAlpha((1 - 2 * p)*(1-worldProgress))
     trace(CGRect(x: -35, y: -10, width: 70, height: words.isEmpty ? 18 : 9),
           color: .darkText, width: 1.4)
     let style = NSMutableParagraphStyle()
