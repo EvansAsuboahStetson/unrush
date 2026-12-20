@@ -105,6 +105,10 @@ export function createEncryptedRepository(boundary: Boundary): EncryptedReposito
       }),
     suspend: () => serial(close),
     wipeAll: () => serial(finishWipe),
+    savedThoughts: () =>
+      withDB((db) =>
+        db.getAllAsync<Thought>(`SELECT ${thoughtColumns} FROM thoughts ORDER BY created_at, id`),
+      ),
     listThoughts: ({ status, offset, limit }) =>
       withDB(async (db) => {
         if (

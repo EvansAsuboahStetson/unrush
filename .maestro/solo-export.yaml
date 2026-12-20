@@ -1,0 +1,52 @@
+appId: com.unrush.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|I need a moment"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- scrollUntilVisible:
+    element: My waiting room
+- tapOn: My waiting room
+- tapOn: Add a thought
+- tapOn:
+    id: thought-input
+- inputText: Synthetic export check
+- runFlow:
+    when:
+      visible: Done typing
+    commands:
+      - tapOn: Done typing
+- scrollUntilVisible:
+    element: Save thought
+- tapOn: Save thought
+- tapOn: Back to waiting room
+- tapOn: Export all thoughts
+- assertVisible: ".*unencrypted.*"
+- tapOn: Cancel export
+- assertVisible: Synthetic export check
+- tapOn: Export all thoughts
+- tapOn: Choose folder
+- extendedWaitUntil:
+    visible: Cancel
+    timeout: 15000
+- tapOn: Cancel
+- assertVisible: Synthetic export check
+- assertNotVisible: Copy saved.
+- tapOn: Synthetic export check
+- scrollUntilVisible:
+    element: Export this thought
+- tapOn: Export this thought
+- scrollUntilVisible:
+    element: Cancel export
+- tapOn: Cancel export
+- scrollUntilVisible:
+    element: Delete thought
+- tapOn: Delete thought
+- tapOn: Confirm deletion
+- assertNotVisible: Synthetic export check

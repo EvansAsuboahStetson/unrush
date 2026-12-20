@@ -1,8 +1,20 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.8",
+  "contentVersion": "1.0.0-draft.9",
   "locale": "en-US",
   "reviewStatus": "draft_review_required",
+  "thoughtExport": {
+    "one": "Export this thought",
+    "all": "Export all thoughts",
+    "scope": "This includes all open and handled thoughts, next steps, dates and drawings.",
+    "savedOnly": "Only the saved version is included.",
+    "warning": "Anyone with access to the JSON file can read it. The copy is unencrypted. Choose On My iPhone to keep it local. Cloud folders may sync it. Deleting data in Unrush won’t delete the copy.",
+    "choose": "Choose folder",
+    "cancel": "Cancel export",
+    "empty": "There are no saved thoughts to export.",
+    "done": "Copy saved.",
+    "error": "Couldn’t save the copy. Please try again."
+  },
   "recommendationReasons": {
     "rushed": "Giving one thought a time of its own may make space for this moment.",
     "overthinking": "You can choose when to return to one unfinished thought.",

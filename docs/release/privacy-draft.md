@@ -22,6 +22,10 @@ Writing in See it differently is temporary. In Set something down, your writing 
 
 Delete an individual thought in My waiting room. To remove local thoughts, earlier ratings, settings and adult confirmation together, choose Settings, Delete all local data, then Confirm deletion. Closing an exercise leaves previously saved items in place.
 
+## Exporting thoughts
+
+You can choose to export one saved thought or all open and handled thoughts to a JSON file in Files. The copy includes saved text, next steps, dates, status, origin and drawing coordinates. It contains no ratings or unsaved drafts. The file is unencrypted. Choose On My iPhone to keep it local. Other locations may sync it or make it available to people with access to that folder. Deleting data in Unrush does not delete exported files. Remove them separately in Files.
+
 ## Websites and support
 
 Opening a website from Help takes you outside Unrush. The website may receive connection information and applies its own privacy policy. If you contact support, send only technical details and leave out personal reflections. [Specify support provider, information received, purpose, retention, deletion process and applicable privacy rights before publication.]

@@ -16,11 +16,17 @@ import { useApp } from '../providers/AppProvider';
 import { unsaved } from '../ui/copy';
 import { Busy, Button, Copy, InlineError, MomentPanel, Screen, Section } from '../ui/primitives';
 import { finishExercise, goBack, openHelp, useLeaveGuard, returnHome } from '../ui/route';
+import { nativePrivacy } from '../platform/privacy-cover.ios';
+import { ExportThoughts } from './export-thoughts';
 import { DayClose } from './day-close';
 import { Passage } from './passage';
 import { PassageArt } from '../ui/passage-art';
 import { decodeInk } from '../domain/ink';
 import { ThoughtEditor, localDateTime } from './thought-editor';
+
+function saveFile(json: string) {
+  return nativePrivacy().exportThoughts(json);
+}
 
 export function WaitingExercise({
   direct,
@@ -193,6 +199,9 @@ function WaitingListView() {
               setStatus(status === 'open' ? 'handled' : 'open');
             }}
           />
+          {focused && app.privateUI && (
+            <ExportThoughts repository={app.deps.repository} saveFile={saveFile} disabled={busy} />
+          )}
           {busy && <Busy />}
           {error && (
             <>
@@ -307,6 +316,14 @@ function Detail({ id }: { id: string }) {
               )
             }
           />
+          {focused && app.privateUI && (
+            <ExportThoughts
+              id={item.id}
+              repository={app.deps.repository}
+              saveFile={saveFile}
+              disabled={busy || editorBusy || dirty}
+            />
+          )}
           <Button
             disabled={busy || editorBusy}
             label="Delete thought"

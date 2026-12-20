@@ -94,6 +94,21 @@ export function validateContent(raw: unknown, release = false): string[] {
     })
   )
     errors.push('Invalid release scenes.');
+  if (
+    ![
+      'one',
+      'all',
+      'scope',
+      'savedOnly',
+      'warning',
+      'choose',
+      'cancel',
+      'empty',
+      'done',
+      'error',
+    ].every((key) => nonempty(object(data.thoughtExport)[key]))
+  )
+    errors.push('Invalid export copy.');
   if (!hasCopy(data.waiting) || !nonempty(object(data.waiting).safety))
     errors.push('Invalid waiting copy.');
   if (
