@@ -20,7 +20,7 @@ appId: com.unrush.app
     element: Share a lake postcard
 - tapOn: Share a lake postcard
 - assertVisible: Lake postcard
-- assertVisible: Share this side
+- assertVisible: Share image · this side
 - assertVisible:
     id: card-preview
 - takeScreenshot: lake-card
@@ -36,16 +36,38 @@ appId: com.unrush.app
 - inputText: For Maya
 - pressKey: Enter
 - extendedWaitUntil:
-    visible: Share this side
+    visible: Share image · this side
     timeout: 10000
 - assertVisible: ".*For Maya.*"
 - takeScreenshot: card-back
-- tapOn: Preview 4-second clip
+- scrollUntilVisible:
+    element:
+      id: card-sign
+- tapOn:
+    id: card-sign
+- assertVisible:
+    id: signature-pad
+- swipe:
+    start: 23%,43%
+    end: 63%,50%
+    duration: 550
+- swipe:
+    start: 51%,50%
+    end: 70%,41%
+    duration: 450
+- tapOn: Undo
+- takeScreenshot: pen-stroke
+- tapOn: Done
 - extendedWaitUntil:
-    visible: Share this clip
+    visible: Preview video · both sides
+    timeout: 10000
+- takeScreenshot: signed-card
+- tapOn: Preview video · both sides
+- extendedWaitUntil:
+    visible: Share video · MP4
     timeout: 60000
 - takeScreenshot: lake-clip
-- tapOn: Back to still
+- tapOn: Back to editing
 - tapOn: Back
 - assertVisible: The rain has stopped here.
 - tapOn: Exit

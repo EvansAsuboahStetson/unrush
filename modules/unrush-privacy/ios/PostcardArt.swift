@@ -181,21 +181,34 @@ struct PostcardArt {
       }
       if brand { label("unrush.", h - 120, 34, .left) }
       c.setStrokeColor(color.cgColor)
-      c.setLineWidth(4)
-      c.setLineCap(.round)
-      c.setLineJoin(.round)
-      for path in ink {
-        for (i, p) in path.enumerated() {
-          let v = CGPoint(x: 605 + p.x * 385, y: h - 195 + p.y * 112)
-          if i == 0 {
-            c.move(to: v)
-            c.addLine(to: v)
-          } else {
-            c.addLine(to: v)
-          }
-        }
-        c.strokePath()
+      Self.drawInk(ink, in: CGRect(x: 605, y: h - 219, width: 385, height: 160), context: c)
+    }
+  }
+
+  static func drawInk(_ paths: [[CGPoint]], in rect: CGRect, context c: CGContext) {
+    // Fit the complete signature to its corner, keeping the pen's aspect ratio.
+    let scale = min(rect.width / 385, rect.height / 160)
+    let width = 385 * scale
+    let height = 160 * scale
+    c.setLineWidth(3.5 * scale)
+    c.setLineCap(.round)
+    c.setLineJoin(.round)
+    for path in paths {
+      guard let first = path.first else { continue }
+      func point(_ p: CGPoint) -> CGPoint {
+        CGPoint(x: rect.midX + (p.x - 0.5) * width, y: rect.midY + (p.y - 0.5) * height)
       }
+      var previous = point(first)
+      c.move(to: previous)
+      for p in path.dropFirst() {
+        let next = point(p)
+        c.addQuadCurve(
+          to: CGPoint(x: (previous.x + next.x) / 2, y: (previous.y + next.y) / 2), control: previous
+        )
+        previous = next
+      }
+      c.addLine(to: previous)
+      c.strokePath()
     }
   }
   private func gradient(_ c: CGContext, _ colors: [UIColor], _ start: CGFloat, _ end: CGFloat) {
@@ -210,8 +223,13 @@ struct PostcardArt {
 }
 
 extension PostcardArt {
-  // A fixed-length silent H.264 clip. Hold the settled frame and fade back into rainfall.
-  func encode(to url: URL) async throws {
+  // One loop, with the same sides and ink as the still previews.
+  func encode(to url: URL, gentle: Bool) async throws {
+    var front = self
+    front.back = false
+    var reverse = self
+    reverse.back = true
+    guard let paper = reverse.image(width: 720).cgImage else { throw CocoaError(.fileWriteUnknown) }
     let width = 720
     let height = story ? 1280 : 900
     let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
@@ -233,7 +251,7 @@ extension PostcardArt {
     defer { if writer.status == .writing { writer.cancelWriting() } }
     writer.startSession(atSourceTime: .zero)
     guard let pool = adaptor.pixelBufferPool else { throw CocoaError(.fileWriteUnknown) }
-    for frame in 0..<80 {
+    for frame in 0..<100 {
       try Task.checkCancellation()
       var waits = 0
       while !input.isReadyForMoreMediaData {
@@ -255,12 +273,26 @@ extension PostcardArt {
               data: CVPixelBufferGetBaseAddress(buffer), width: width, height: height,
               bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(buffer),
               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: bits),
-            let picture = image(min(1, CGFloat(frame) / 60), width: 720).cgImage
+            let picture = front.image(min(1, CGFloat(frame) / 42), width: 720).cgImage
           else { throw CocoaError(.fileWriteUnknown) }
           let rect = CGRect(x: 0, y: 0, width: width, height: height)
-          ctx.draw(picture, in: rect)
-          if frame > 68, let start = image(0, width: 720).cgImage {
-            ctx.setAlpha(CGFloat(frame - 68) / 12)
+          let f = CGFloat(frame)
+          let turn = max(0, min(1, min((f - 40) / 16, (100 - f) / 12)))
+          if gentle {
+            ctx.draw(picture, in: rect)
+            ctx.setAlpha(turn)
+            ctx.draw(paper, in: rect)
+          } else {
+            let extent = max(0.004, abs(cos(.pi * turn)))
+            ctx.setFillColor(CGColor(red: 0.025, green: 0.1, blue: 0.14, alpha: 1))
+            ctx.fill(rect)
+            let face = rect.insetBy(dx: rect.width * (1 - extent) / 2, dy: 0)
+            ctx.draw(turn < 0.5 ? picture : paper, in: face)
+            ctx.setFillColor(CGColor(gray: 0, alpha: 0.36 * (1 - extent)))
+            ctx.fill(face)
+          }
+          if frame > 94, let start = front.image(0, width: 720).cgImage {
+            ctx.setAlpha(CGFloat(frame - 94) / 6)
             ctx.draw(start, in: rect)
           }
         }
@@ -270,7 +302,7 @@ extension PostcardArt {
       }
     }
     input.markAsFinished()
-    writer.endSession(atSourceTime: CMTime(value: 4, timescale: 1))
+    writer.endSession(atSourceTime: CMTime(value: 5, timescale: 1))
     await writer.finishWriting()
     guard writer.status == .completed else { throw CocoaError(.fileWriteUnknown) }
   }

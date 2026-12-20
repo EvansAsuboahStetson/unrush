@@ -16,7 +16,7 @@ test('T11/T12/T17: Settings exposes disclosure, optional motion override and con
       help={jest.fn()}
     />,
   );
-  expect(screen.getByText(/1.0.0-draft.17/)).toBeVisible();
+  expect(screen.getByText(/1.0.0-draft.18/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Privacy policy' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Help' })).toBeVisible();
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Reduce motion' }));

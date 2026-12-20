@@ -2,37 +2,40 @@ import AVFoundation
 import UIKit
 
 private final class Autograph: UIView {
-  var lines = [[CGPoint]]()
-  var changed: () -> Void = {}
-  private func add(_ touches: Set<UITouch>) {
-    guard let p = touches.first?.location(in: self), bounds.width > 0, bounds.height > 0,
-      !lines.isEmpty, lines[lines.count - 1].count < 512
-    else { return }
-    lines[lines.count - 1].append(
-      CGPoint(x: min(1, max(0, p.x / bounds.width)), y: min(1, max(0, p.y / bounds.height))))
-    setNeedsDisplay()
+  var lines = [[CGPoint]]() { didSet { setNeedsDisplay() } }
+  private var drawing = false
+  private func append(_ touches: Set<UITouch>, _ event: UIEvent?) {
+    guard drawing, let touch = touches.first, bounds.width > 0, bounds.height > 0 else { return }
+    for sample in event?.coalescedTouches(for: touch) ?? [touch] {
+      let p = sample.location(in: self)
+      guard bounds.contains(p) else {
+        drawing = false
+        return
+      }
+      let normalized = CGPoint(x: p.x / bounds.width, y: p.y / bounds.height)
+      if lines.last?.last == normalized { continue }
+      lines[lines.count - 1].append(normalized)
+    }
   }
   override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-    guard lines.count < 48 else { return }
+    drawing = true
     lines.append([])
-    add(touches)
+    append(touches, event)
   }
-  override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { add(touches) }
-  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { changed() }
-  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { changed() }
+  override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+    append(touches, event)
+  }
+  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+    append(touches, event)
+    drawing = false
+  }
+  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+    drawing = false
+  }
   override func draw(_ rect: CGRect) {
-    UIColor.white.setStroke()
-    for line in lines {
-      let path = UIBezierPath()
-      path.lineWidth = 2
-      path.lineCapStyle = .round
-      for (i, p) in line.enumerated() {
-        let v = CGPoint(x: p.x * bounds.width, y: p.y * bounds.height)
-        if i == 0 { path.move(to: v) }
-        path.addLine(to: v)
-      }
-      path.stroke()
-    }
+    guard let c = UIGraphicsGetCurrentContext() else { return }
+    c.setStrokeColor(UIColor.white.cgColor)
+    PostcardArt.drawInk(lines, in: bounds, context: c)
   }
 }
 
@@ -45,6 +48,8 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
   private var share = UIButton(), movie = UIButton(), flip = UIButton(), ratio = UIButton(),
     caption = UIButton()
   private let scroll = UIScrollView()
+  private let signing = UIStackView()
+  private var signButton = UIButton()
   private var task: Task<Void, Never>?
   private var clip: URL?
   private var playback: AVPlayerLayer?
@@ -113,14 +118,25 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
       button(text("back")) { $0.close() }, title, button(text("exit")) { $0.close() },
     ])
     bar.spacing = 10
-    share = button(text("share")) { $0.presentShare() }
+    share = button(text("movie")) { editor in
+      if editor.scroll.contentOffset.y > 2 {
+        editor.showPreview()
+      } else if let url = editor.clip {
+        editor.presentShare(url)
+      } else {
+        editor.toggleClip()
+      }
+    }
     var action = UIButton.Configuration.filled()
-    action.title = text("share")
+    action.title = text("movie")
     action.cornerStyle = .capsule
     action.baseBackgroundColor = view.tintColor
     action.baseForegroundColor = view.backgroundColor
     share.configuration = action
-    let root = UIStackView(arrangedSubviews: [bar, scroll, share])
+    let root = UIStackView(arrangedSubviews: [bar, scroll, signing, share])
+    signing.isHidden = true
+    signing.axis = .vertical
+    signing.spacing = 16
     root.axis = .vertical
     root.spacing = 10
     root.translatesAutoresizingMaskIntoConstraints = false
@@ -157,7 +173,14 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
     status.font = .preferredFont(forTextStyle: .footnote)
     status.adjustsFontForContentSizeCategory = true
     page.addArrangedSubview(status)
-    movie = button(text("movie")) { $0.toggleClip() }
+    movie = button(text("share")) { editor in
+      if editor.task != nil || editor.clip != nil {
+        editor.clearClip()
+        editor.refresh()
+      } else if let image = editor.preview.image {
+        editor.presentShare(image)
+      }
+    }
     page.addArrangedSubview(movie)
     page.addArrangedSubview(buttons)
     flip = button("") { editor in
@@ -224,30 +247,53 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
         }
       }, for: .editingDidBegin)
     buttons.addArrangedSubview(address)
-    let box = UIStackView(arrangedSubviews: [
-      label(text("draw")), pad,
-      button(text("clear")) {
-        $0.clearInk()
-        $0.refresh()
+    signButton = button(text("sign")) { editor in
+      editor.pad.lines = editor.art.ink
+      editor.setSigning(true)
+    }
+    signButton.accessibilityIdentifier = "card-sign"
+    buttons.addArrangedSubview(signButton)
+    pad.accessibilityIdentifier = "signature-pad"
+    pad.isAccessibilityElement = true
+    pad.accessibilityLabel = text("draw")
+    pad.accessibilityTraits = .allowsDirectInteraction
+    pad.backgroundColor = UIColor.white.withAlphaComponent(0.12)
+    pad.layer.cornerRadius = 18
+    pad.clipsToBounds = true
+    let area = UIView()
+    area.addSubview(pad)
+    pad.translatesAutoresizingMaskIntoConstraints = false
+    let fit = pad.widthAnchor.constraint(equalTo: area.widthAnchor)
+    fit.priority = .defaultHigh
+    NSLayoutConstraint.activate([
+      pad.centerXAnchor.constraint(equalTo: area.centerXAnchor),
+      pad.centerYAnchor.constraint(equalTo: area.centerYAnchor),
+      pad.heightAnchor.constraint(equalTo: pad.widthAnchor, multiplier: 160.0 / 385),
+      pad.widthAnchor.constraint(lessThanOrEqualTo: area.widthAnchor),
+      pad.heightAnchor.constraint(lessThanOrEqualTo: area.heightAnchor), fit,
+    ])
+    signing.addArrangedSubview(label(text("draw")))
+    signing.addArrangedSubview(area)
+    let edit = UIStackView(arrangedSubviews: [
+      button(text("undo")) { editor in
+        if !editor.pad.lines.isEmpty { editor.pad.lines.removeLast() }
+      },
+      button(text("clear")) { $0.pad.lines = [] },
+    ])
+    let finish = UIStackView(arrangedSubviews: [
+      button(text("cancelInk")) { $0.setSigning(false) },
+      button(text("done")) { editor in
+        editor.art.ink = editor.pad.lines.filter { !$0.isEmpty }
+        editor.setSigning(false)
+        editor.refresh()
+        editor.showPreview()
       },
     ])
-    box.axis = .vertical
-    box.spacing = 8
-    box.isHidden = true
-    toggle("sign") { editor, on in
-      box.isHidden = !on
-      if !on { editor.clearInk() }
+    for row in [edit, finish] {
+      row.distribution = .fillEqually
+      row.spacing = 10
+      signing.addArrangedSubview(row)
     }
-    pad.heightAnchor.constraint(equalTo: pad.widthAnchor, multiplier: 112 / 385.0).isActive = true
-    pad.backgroundColor = UIColor.white.withAlphaComponent(0.1)
-    pad.layer.cornerRadius = 14
-    pad.clipsToBounds = true
-    pad.changed = { [weak self] in
-      guard let self else { return }
-      self.art.ink = self.pad.lines
-      self.refresh()
-    }
-    buttons.addArrangedSubview(box)
     NotificationCenter.default.addObserver(
       self, selector: #selector(background), name: UIApplication.didEnterBackgroundNotification,
       object: nil)
@@ -258,16 +304,24 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
     playback?.frame = preview.bounds
   }
   func scrollViewDidScroll(_ scrollView: UIScrollView) {
-    let title = text(scroll.contentOffset.y > 2 ? "preview" : clip == nil ? "share" : "shareMovie")
+    let title = text(scroll.contentOffset.y > 2 ? "preview" : clip == nil ? "movie" : "shareMovie")
     if share.configuration?.title != title { share.configuration?.title = title }
   }
   private func showPreview() { scroll.setContentOffset(.zero, animated: !reduce) }
+  private func setSigning(_ on: Bool) {
+    scroll.isHidden = on
+    share.isHidden = on
+    signing.isHidden = !on
+    if !on { pad.lines = [] }
+    UIAccessibility.post(notification: .screenChanged, argument: on ? pad : nil)
+  }
   private func clearInk() {
     pad.lines = []
     pad.setNeedsDisplay()
     art.ink = []
   }
   private func refresh() {
+    signButton.configuration?.title = text(art.ink.isEmpty ? "sign" : "editSign")
     flip.configuration?.title = text(art.back ? "front" : "reverse")
     ratio.configuration?.title = text(art.story ? "classic" : "story")
     caption.configuration?.title = art.caption
@@ -280,17 +334,14 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
         }
       })
     preview.image = art.image()
+    preview.accessibilityValue = art.ink.isEmpty ? nil : text("signed")
     preview.accessibilityLabel = [
       art.address, art.caption, art.stamp ? input.scene.stamp : "", art.brand ? "unrush" : "",
     ].joined(separator: " ")
     status.text = text("note")
   }
   private func toggleClip() {
-    if task != nil || clip != nil {
-      clearClip()
-      refresh()
-      return
-    }
+    guard task == nil, clip == nil else { return }
     do {
       try FileManager.default.createDirectory(
         at: Self.folder, withIntermediateDirectories: true,
@@ -301,6 +352,7 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
     }
     let url = Self.folder.appendingPathComponent(UUID().uuidString + ".mp4")
     let snapshot = art
+    let gentle = reduce
     share.isEnabled = false
     buttons.isHidden = true
     status.text = text("busy")
@@ -308,7 +360,7 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
     showPreview()
     task = Task { [weak self] in
       do {
-        try await snapshot.encode(to: url)
+        try await snapshot.encode(to: url, gentle: gentle)
         try Task.checkCancellation()
         guard let self else {
           try? FileManager.default.removeItem(at: url)
@@ -345,19 +397,17 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
     clip = nil
     buttons.isHidden = false
     share.isEnabled = true
-    share.configuration?.title = text("share")
-    movie.configuration?.title = text("movie")
+    share.configuration?.title = text("movie")
+    movie.configuration?.title = text("share")
   }
-  private func presentShare() {
-    guard !sharing, let image = preview.image else { return }
+  private func presentShare<T>(_ item: T) {
+    guard !sharing else { return }
     guard preview.bounds.height > 0, preview.bounds.width > 0 else { return }
     if scroll.contentOffset.y > 2 {
       showPreview()
       return
     }
-    let items: [Any]
-    if let clip { items = [clip] } else { items = [image] }
-    let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+    let sheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
     sheet.popoverPresentationController?.sourceView = share
     sheet.completionWithItemsHandler = { [weak self] _, _, _, _ in
       DispatchQueue.main.async { [weak self] in
@@ -371,6 +421,7 @@ final class LakePostcard: UIViewController, UIScrollViewDelegate {
     present(sheet, animated: !reduce)
   }
   @objc private func background() {
+    if !signing.isHidden { setSigning(false) }
     clearInk()
     address.text = ""
     art.address = ""
