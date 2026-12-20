@@ -39,7 +39,7 @@ Host tests exercise deterministic behavior, native SQL statements against an in-
 | Requirement | Implementation | Verification | Remaining gate |
 |---|---|---|---|
 | R04, R05, R11 · Explicit boat storage | `passage.tsx`, `thought-editor.tsx`, `ink.ts`, encrypted schema 2 and [ADR 0004](adr/0004-set-something-down.md) | `ink.test.ts`, `repository.test.ts`, `passage.test.tsx`, `.maestro/boat.yaml` cover validation, migration, explicit confirmation, retry, reopening and deletion | Physical-device backup and lock behavior |
-| R09, R13, R18 · Temporary expression and accessible release | `waiting.tsx`, `passage.tsx`, `PassageView.swift` | `passage.test.tsx`, `.maestro/passages.yaml`, `.maestro/passage-privacy.yaml`, `.maestro/passages-reduced-motion.yaml` | Physical touch, VoiceOver and app switcher review |
+| R09, R13, R18 · Temporary expression and accessible release | `waiting.tsx`, `passage.tsx`, `PassageView.swift` | `passage.test.tsx`, `.maestro/passages.yaml`, `.maestro/passage-privacy.yaml` (ink and text across background and resume), `.maestro/passages-reduced-motion.yaml` | Physical touch, VoiceOver and app switcher review |
 | R19 · Bundled scene copy | `experiences.en.json`, `validate.ts` | Draft 3 structural validation | Expert content review |
 
 ## Optional music and practice
