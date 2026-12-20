@@ -11,6 +11,7 @@
 - [ ] All R01–R14 and R16–R20 traced to verified tests (R15 reserved web).
 - [ ] Actual iPhone verification: SQLCipher, backup exclusion, app-switcher cover, wipe/reinstall, lock, no outbound user data.
 - [ ] VoiceOver/Dynamic Type, contrast and Reduce Motion manually checked.
+- [ ] The other side on each supported iPhone ([ADR 0013](adr/0013-the-other-side.md)): face-down detection on a table, bed and cushion; display off with the app active; rain, haptics and ending signal with the screen off; lock, call and Control Center restore auto-lock; 5-minute power use.
 - [ ] Content review and actual privacy policy complete; Apple guidelines current.
 - [ ] No P0/P1; stage and prod identities tested; candidate evidence recorded.
 - [ ] Owner accepts iOS RC and authorizes next phase; distribution/public submission separately approved.

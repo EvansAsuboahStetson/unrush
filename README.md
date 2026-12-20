@@ -104,13 +104,29 @@ swift scripts/verify-boat-rest.swift "$captures/a.png" "$captures/b.png"
 
 The Release simulator showed zero changed paper pixels after settling. Opening, relaunch and confirmed deletion passed. The clean app passed the artwork inspection. Physical power use needs a separate Instruments measurement.
 
+## The other side
+
+From Home, choose **Put the phone down**. Pick 1, 3 or 5 minutes or Untimed, with 3 minutes preselected. Turn the phone face down and the lake rains. Pick it up whenever you like and the lake has cleared. Lifting early ends the rain the same way. Nothing counts minutes or keeps a record.
+
+- **Sound** and **Gentle haptics** start off. With Sound on, rain plays while the phone is face down. With haptics on, the phone patters against the table like raindrops.
+- When a timed rain runs its full length while the phone is face down, the rain thins over its last 20 seconds. A chime plays with Sound on, and two soft pulses follow with haptics on. The screen then waits for you to lift the phone.
+- **Set something down first** takes a few words and a stone or paper boat. They leave with the rain, are cleared when it starts or when the app leaves the foreground, and are never saved.
+- After a turned-over rain, water runs off the glass as the lake clears.
+- **Begin without turning over** runs the same rain with the screen on, and **Let the rain stop** ends it. Exit is always visible. Reduce Motion keeps a still lake.
+
+Gravity is read with Core Motion only while this screen is open. That needs no permission, and nothing is stored. Only while the phone is face down during a rain, Unrush keeps the phone from auto-locking and turns on proximity monitoring, so the display turns off against the table. There is no background audio mode, so locking the phone stops the rain. See [ADR 0013](docs/adr/0013-the-other-side.md). The simulator cannot turn over. Face-down detection, the display turning off, haptics, sound with the screen off and power use need a physical iPhone. These checks are listed in the [release checklist](docs/14_RELEASE_CHECKLIST.md).
+
+```sh
+TZ=America/New_York node_modules/.bin/jest --ci --runInBand --runTestsByPath __tests__/domain/other-side.test.ts __tests__/ui/other-side.test.tsx
+```
+
 ## Optional sound and guided practice
 
 Tap the speaker on Home, Notice the moment or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Enable Gentle haptics in Settings → Sound and touch for one soft tap when a timed Notice the moment ends naturally. Returning to the completion screen or enabling haptics afterward won’t replay the tap. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory. After opt-in, music and drawing tones use media playback even in Silent Mode. Adjust media volume with the iPhone buttons and check the selected output in Control Center if audio is going to headphones. The speaker control indicates startup until the native playback clock advances. A zero-volume message clears when the volume comes back up.
 
 Choose an object → Explore to cycle three questions or try a two-step exercise. Touch the object or use the labeled buttons. Skip practice returns to the object. All five original gestures still work without opening Explore. See [ADR 0005](docs/adr/0005-optional-music.md).
 
-Check the original PCM score offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to the executable to export the twelve sky loops and six daylight world loops for review.
+Check the original PCM score offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to the executable to export the twelve sky loops, six daylight world loops and eight rain loops for review.
 
 ```sh
 score_dir="$(mktemp -d)"
