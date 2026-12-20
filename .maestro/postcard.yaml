@@ -1,0 +1,51 @@
+appId: com.unrush.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|The Other Side"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: The Other Side
+- assertVisible: Exit
+- tapOn: Start without turning
+- assertVisible: Exit
+- tapOn: Clear the lake
+- assertVisible: The rain has stopped here.
+- scrollUntilVisible:
+    element: Share a lake postcard
+- tapOn: Share a lake postcard
+- assertVisible: Lake postcard
+- assertVisible: Share this side
+- assertVisible:
+    id: card-preview
+- takeScreenshot: lake-card
+- tapOn: Show the back
+- tapOn: Story · 9:16
+- scrollUntilVisible:
+    element:
+      id: card-address
+- tapOn:
+    id: card-address
+- tapOn:
+    id: card-name
+- inputText: For Maya
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: Share this side
+    timeout: 10000
+- assertVisible: ".*For Maya.*"
+- takeScreenshot: card-back
+- tapOn: Preview 4-second clip
+- extendedWaitUntil:
+    visible: Share this clip
+    timeout: 60000
+- takeScreenshot: lake-clip
+- tapOn: Back to still
+- tapOn: Back
+- assertVisible: The rain has stopped here.
+- tapOn: Exit
