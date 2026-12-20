@@ -9,7 +9,7 @@ Follow [the iOS plan](../../plans/01_IOS_IMPLEMENTATION.md) in this order. Check
 5. [x] Waiting Room editor, list and detail
 6. [x] Optional check-in and Perspective
 7. [x] Life in Slow Motion and timer lifecycle
-8. [x] Enough and explicit rating pair
+8. [x] Enough and optional in-moment ratings (no longer saved; see [ADR 0010](../adr/0010-the-return.md))
 9. [x] Settings and native privacy controls
 10. [ ] Verify physical-device privacy and accessibility, obtain review and owner acceptance, then authorize phase 2
 

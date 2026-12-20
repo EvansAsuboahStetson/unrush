@@ -7,10 +7,10 @@ All tests use synthetic data. CI must run `npm ci`, `npm run lint`, `npm run typ
 | T01 | fresh launch welcome; decline no persisted consent; accept once, restart Home; all core flows without network | R01 R02 R10 |
 | T02 | each six moods maps exactly; skip unsure; 0 valid, 10 valid, NaN/11/decimal/string invalid; choose another experience | R03 R09 |
 | T03 | whitespace-only rejected; 1000 code points allowed, 1001 rejected; blank next step null, 301 rejected; SQL-like and HTML-like text roundtrips as literal | R04 R11 |
-| T04 | today at 23:59:45 rejects if no future minute; tomorrow next local 09:00 across DST; past custom rejects; unchanged overdue date editable; timezone change preserves instant | R04 R05 |
+| T04 | local-date tests pass in any TZ (CI also runs Pacific/Auckland); today at 23:59:45 rejects if no future minute; tomorrow next local 09:00 across DST; past custom rejects; unchanged overdue date editable; timezone change preserves instant | R04 R05 |
 | T05 | create, list ordering/due equality, pagination limit+1, edit, handled/reopen, deletion confirm/cancel, restart persistence iOS; duplicate save no duplicate rows | R04 R05 R11 |
 | T06 | all 100 unique questions across four perspectives are reachable; swipe and button navigation respect bounds and Reduce Motion; users can finish with no input or save; Exit stays visible; optional draft discards on return, exit, or background; neutral invitation stays untimed | R06 R18 |
-| T07 | fake clock: 60s finish at 60s, pause/resume excludes pause, early end, untimed no auto-end; background 3min elapsed; backwards clock no negative | R07 |
+| T07 | fake clock: 60s finish at 60s, pause/resume excludes pause, early end, untimed no auto-end; opt-in soft touch only on an elapsed end; background 3min elapsed; backwards clock no negative | R07 |
 | T08 | Enough no text works; explicit save tomorrow creates one thought; invalid text blocks save not exit; cancellation no write | R08 |
 | T09 | save pair only with both valid and consent; skip no write; same pair retry idempotent; after > before same completion copy; no thought link | R09 |
 | T10 | wrong/missing key fails closed, fresh DB rotates stale key, no plaintext file opens without key, migrations rollback on failure, injected disk failure surfaces error | R11 R17 |

@@ -4,13 +4,13 @@ import { ThoughtEditor } from '../../src/features/thought-editor';
 import { FinishView } from '../../src/features/finish';
 
 test('T08: an explicit tomorrow save uses the next local 09:00', async () => {
-  const at = Date.parse('2027-03-13T23:59:45-05:00');
+  const at = new Date(2027, 2, 13, 23, 59, 45).getTime();
   const save = jest.fn().mockResolvedValue(undefined);
   await render(<ThoughtEditor tomorrow canSave save={save} cancel={jest.fn()} now={() => at} />);
   await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic item');
   await fireEvent.press(screen.getByRole('button', { name: 'Save for tomorrow' }));
   expect(save).toHaveBeenCalledWith(
-    { text: 'Synthetic item', nextStep: null, revisitAt: '2027-03-14T13:00:00.000Z' },
+    { text: 'Synthetic item', nextStep: null, revisitAt: new Date(2027, 2, 14, 9).toISOString() },
     at,
   );
 });

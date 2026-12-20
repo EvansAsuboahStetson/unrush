@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SlowView } from '../../src/features/slow';
+import { MusicProvider, useMusic } from '../../src/ui/music';
+import { Button } from '../../src/ui/primitives';
 
 jest.mock('../../src/ui/passage-art', () => ({ PassageArt: () => null }));
 test('T07: default minute, safe choices and gentle foreground completion', async () => {
@@ -56,4 +58,49 @@ test.each([
   await fireEvent.press(button('Back to moment'));
   await fireEvent.press(button('End early'));
   expect(finish).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  [false, 0],
+  [true, 1],
+])('haptics %s: %i completion pulses even after an interruption', async (haptics, touches) => {
+  let time = 0;
+  const now = () => time;
+  const adapter = {
+    soundStatus: jest.fn().mockResolvedValue('off'),
+    configureSound: jest.fn().mockResolvedValue('off'),
+    playTone: jest.fn().mockResolvedValue(undefined),
+    softTouch: jest.fn().mockResolvedValue(undefined),
+  };
+  function Moment({ awake }: { awake: boolean }) {
+    const audio = useMusic();
+    return (
+      <>
+        <Button label="haptics" onPress={() => audio.toggle('haptics')} />
+        <SlowView active={awake} now={now} finish={jest.fn()} />
+      </>
+    );
+  }
+  const view = (awake = true) => (
+    <MusicProvider adapter={adapter} phase="day" weather="Clear" active={awake} visit={0}>
+      <Moment awake={awake} />
+    </MusicProvider>
+  );
+  const { rerender } = await render(view());
+  if (haptics) await fireEvent.press(screen.getByRole('button', { name: 'haptics' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Start' }));
+  await rerender(view(false));
+  time = 60000;
+  await rerender(view());
+  expect(screen.getByText('Your moment is complete.')).toBeVisible();
+  expect(adapter.softTouch).toHaveBeenCalledTimes(touches);
+
+  // A brief interruption changes active without starting a new visit.
+  await rerender(view(false));
+  await rerender(view());
+  expect(adapter.softTouch).toHaveBeenCalledTimes(touches);
+
+  // Changing the preference later must not replay an old completion.
+  await fireEvent.press(screen.getByRole('button', { name: 'haptics' }));
+  expect(adapter.softTouch).toHaveBeenCalledTimes(touches);
 });

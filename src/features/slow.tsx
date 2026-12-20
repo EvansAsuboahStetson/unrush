@@ -57,7 +57,9 @@ export function SlowView({
   const start = useRef({ x: 0, y: 0 });
   const previous = useRef({ x: 0, y: 0, time: 0 });
   const audio = useMusic();
-  const { setWorld } = audio;
+  const { setWorld, touch } = audio;
+  const elapsed = state.status === 'finished' && state.reason === 'elapsed';
+  const completionHandled = useRef(false);
   const colors = useColors();
   const reduced = useReducedMotion();
   const progress = worldPhase(state);
@@ -82,6 +84,12 @@ export function SlowView({
   useEffect(() => {
     if (finished) AccessibilityInfo.announceForAccessibility('Your moment is complete.');
   }, [finished]);
+  useEffect(() => {
+    if (!elapsed || completionHandled.current) return;
+    // A finished timer is terminal. Consume the event even when haptics are off.
+    completionHandled.current = true;
+    touch();
+  }, [elapsed, touch]);
   function control(action: 'start' | 'pause' | 'resume', announcement: string) {
     dispatch({ type: action, nowMs: now() });
     AccessibilityInfo.announceForAccessibility(announcement);
