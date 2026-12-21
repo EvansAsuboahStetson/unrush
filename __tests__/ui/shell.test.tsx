@@ -53,3 +53,11 @@ test('the sky switch returns to local time and the same lake entrance', async ()
   await fireEvent.press(screen.getByLabelText('Change sky'));
   expect(screen.getByText('Set something down')).toBeVisible();
 });
+
+test.each([0, 1, 2, 3, 4, 5])('Home shows the transient trace for world %i', async (index) => {
+  const view = (trace?: number) => <HomeView choose={jest.fn()} open={jest.fn()} trace={trace} />;
+  const { rerender } = await render(view(index));
+  expect(screen.getByTestId('notice-trace', { includeHiddenElements: true })).toBeTruthy();
+  await rerender(view());
+  expect(screen.queryByTestId('notice-trace', { includeHiddenElements: true })).toBeNull();
+});

@@ -73,7 +73,7 @@ appId: com.unrush.app
 - tapOn:
     text: Pause
     waitToSettleTimeoutMs: 400
-- tapOn: End early
+- tapOn: Done
+- tapOn: Skip
 - assertNotVisible: Return home
-- tapOn: Exit
 - assertVisible: Turn music on

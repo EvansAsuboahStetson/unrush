@@ -9,6 +9,20 @@ import { useApp } from '../src/providers/AppProvider';
 export default function Home() {
   const app = useApp();
   const focused = useIsFocused();
+  const [trace, setTrace] = useState<number | null>(null);
+  const takeWorld = app.takeWorld;
+  useFocusEffect(
+    useCallback(() => {
+      const world = takeWorld?.();
+      if (world == null) return;
+      setTrace(world);
+      const timeout = setTimeout(() => setTrace(null), 6100);
+      return () => {
+        clearTimeout(timeout);
+        setTrace(null);
+      };
+    }, [takeWorld]),
+  );
   const endSession = app.endSession;
   const { canSave, deps, lakeResting } = app;
   const [lake, setLake] = useState<Lake | null>(null);
@@ -44,6 +58,7 @@ export default function Home() {
   );
   return (
     <HomeView
+      trace={trace}
       focused={focused}
       ephemeral={app.status === 'unavailable'}
       lake={visibleLake(lake, app.lakeResting)}

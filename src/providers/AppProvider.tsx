@@ -33,6 +33,7 @@ function useAppModel() {
   const [active, setActive] = useState(true);
   const [resumeRequest, setResumeRequest] = useState(0);
   const [suspended, setSuspended] = useState(false);
+  const noticeTrace = useRef<number | null>(null);
   const resumed = useRef(0);
   const [backgrounds, setBackgrounds] = useState(0);
   const [lakeRest, setLakeRest] = useState(-1);
@@ -139,6 +140,7 @@ function useAppModel() {
     }
   }
   async function wipe() {
+    noticeTrace.current = null;
     if (pending.current) return false;
     pending.current = true;
     setBusy(true);
@@ -169,6 +171,14 @@ function useAppModel() {
 
   const storageReady = status === 'ready' && settings.onboardingAccepted && !busy && !suspended;
   return {
+    carryWorld: useCallback((index: number) => {
+      noticeTrace.current = index;
+    }, []),
+    takeWorld: useCallback(() => {
+      const value = noticeTrace.current;
+      noticeTrace.current = null;
+      return value;
+    }, []),
     storageReady,
     status,
     settings,

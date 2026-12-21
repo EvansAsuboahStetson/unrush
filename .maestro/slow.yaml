@@ -1,6 +1,9 @@
 appId: com.unrush.app.dev
 ---
 - launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|I need a moment"
+    timeout: 30000
 - runFlow:
     when:
       visible: I am 18 or older
@@ -10,23 +13,31 @@ appId: com.unrush.app.dev
 - tapOn: Notice the moment
 - scrollUntilVisible:
     element: Start
-- tapOn: Start
-- assertVisible: Pause
-- assertNotVisible: Hide countdown
+- tapOn:
+    text: Start
+    waitToSettleTimeoutMs: 350
+- assertVisible: Done
 - extendedWaitUntil:
     notVisible: Pause
     timeout: 10000
 - assertNotVisible: Reflect
-- assertNotVisible: End early
+- assertVisible: Done
 - assertVisible: Exit
 - takeScreenshot: quiet-world
-- tapOn:
-    point: 50%, 37%
-    waitToSettleTimeoutMs: 350
+# The first touch restores controls. Keep the second within the idle interval
+# even when an accessibility tree lookup takes several seconds on a busy runner.
+- doubleTapOn:
+    point: 18%, 81%
 - assertVisible: Reflect
-- tapOn: Pause
+- assertNotVisible: Hide countdown
+- assertVisible: Resume
 - tapOn: Resume
-- tapOn: End early
-- assertVisible: A moment for yourself.
-- assertNotVisible: Return home
-- tapOn: Exit
+- tapOn: Done
+- tapOn:
+    text: Soft
+    waitToSettleTimeoutMs: 350
+- takeScreenshot: notice-word
+- extendedWaitUntil:
+    visible: "I need a moment"
+    timeout: 12000
+- takeScreenshot: carry-home

@@ -79,18 +79,24 @@ Run `npm run check:solo` for source isolation. Run `npm run check:store` before 
 
 ## Notice the moment
 
-Swipe the floating object, use the arrows or choose one of six thumbnails. Each visit starts Untimed. Optionally choose 1, 3 or 5 minutes. Tap the object or Start to enter. After four seconds without touch, Pause, the timer, Reflect and End early fade away. Touch anywhere to bring them back. Exit and the world action remain available. Controls stay visible when paused, during reflection and with VoiceOver. Reduce Motion skips the fade. Hide countdown keeps the progress bar visible while the controls are shown. Reflect offers one optional prompt with no response field or storage. The timed ending waits for Finish. Untimed continues until End early or Exit.
+Choose a medallion or swipe, then tap Begin. Untimed is the default. Timer offers 1, 3 or 5 minutes. After 2.7 seconds without touch the controls fade, leaving Exit and Done. Over the next 5.8 seconds the scene fills in. Touching brings the controls back and pauses growth without reversing it. Pause, reflection and VoiceOver keep controls visible. The bundled transparent layers come from the World Waits Figma package.
 
-| World | Touch | Visual timer |
+Turn the phone face down during a moment, or choose Try face down. Foreground accelerometer samples stay in the native view. Only a change of posture reaches the screen. Lift the phone or use Lift phone. Music is optional and follows the existing foreground-only audio rules, including suspension on lock. A completed timer still respects the haptic preference.
+
+Done or timer completion offers one optional word. Choose a suggestion, type one word (up to 16 code points), or Skip. A temporary glyph mask falls into the lake. Reduce Motion shows the word without movement. The word clears when leaving, opening Help or interrupting the app. Only the world index passes through memory to Home for six seconds of decoration. A returning boat takes priority. A pre-existing rating goes through Finish first.
+
+| World | Bloom | Home trace |
 | --- | --- | --- |
-| A universe in a cup | Stir the galaxy | A gold star circles the rim |
-| The sky beneath you | Drag or hold a cloud | The moon crosses the floating islands |
-| The garden of touch | Brush the grass | Flowers open in sequence |
-| The invisible orchestra | Bring orbs together for a chord, touch the dark one to mute | Stars connect into a ring |
-| Catching sunlight | Move the prism or pinch the beams together | The sun traces an arc |
-| The world that waits | Touch the seed or let it grow by itself | A forest branches out |
+| A universe in a cup | Steam becomes a galaxy | Star |
+| The sky beneath you | Clouds part around the moon | Cloud |
+| The garden of touch | Flowers open | Petal |
+| The invisible orchestra | Orbs give way to fireflies | Firefly |
+| Catching sunlight | Light spreads through a prism | Gold on the water |
+| The world that waits | Stars appear on the lake | Ripple |
 
 Every scene has a labeled button. Reduce Motion replaces continuous movement with still artwork, direct touch feedback and a readable timer. Music starts off. Tap the speaker to hear a local arrangement for the current world, time of day and atmosphere. Touch adds notes. No microphone, network or account is needed. After a native change, run `(cd ios && pod install --no-repo-update)` and rebuild.
+
+On `codex/worlds-wait`, the Release build passed formatting, lint, strict typechecking, content validation and 173 tests with `npm run test:ci -- --testTimeout=30000`. On the isolated iOS 27.2 simulator, run `maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/worlds-wait.yaml` against the signed simulator variant (`com.unrush.app`). This walkthrough passed the garden, manual face-down, lift, quiet controls, Blue and Home path. The signed solo build installed on iPhone. Still pending are physical rotation, audio and haptics, VoiceOver, largest text, all-world device review and the complete Maestro suite.
 
 ## Set something down
 

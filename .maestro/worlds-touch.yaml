@@ -17,6 +17,7 @@ appId: com.unrush.app.dev
 - tapOn:
     text: Listen to what is here
     waitToSettleTimeoutMs: 350
+- tapOn: Timer
 - tapOn:
     text: 3 minutes
     waitToSettleTimeoutMs: 350
