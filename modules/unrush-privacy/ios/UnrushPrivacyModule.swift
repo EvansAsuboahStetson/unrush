@@ -83,6 +83,7 @@ public final class UnrushPrivacyModule: Module {
     }.runOnQueue(.main)
 
     View(PassageView.self) {
+      Prop("bloom") { (view, value: Double) in view.world.bloom = value; view.setNeedsDisplay() }
       Prop("timedWorld") { (view, value: Bool) in view.timedWorld = value }
       Prop("worldProgress") { (view, value: Double) in view.worldProgress = value }
       Prop("worldStill") { (view, value: Bool) in view.worldStill = value }
@@ -92,7 +93,8 @@ public final class UnrushPrivacyModule: Module {
       Prop("scene") { (view, value: String) in view.scene = value }
       Prop("words") { (view, value: String) in view.words = value }
       Prop("ink") { (view, value: String) in view.ink = value }
-      Events("onTrace")
+      Events("onTrace", "onPosture")
+      Prop("watchPosture") { (view, value: Bool) in view.watchPosture = value }
       Prop("interactive") { (view, value: Bool) in view.isUserInteractionEnabled = value }
       Prop("practice") { (view, value: Int) in view.practice = value }
       Prop("motion") { (view, value: Bool) in view.motion = value }
