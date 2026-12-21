@@ -35,3 +35,13 @@ test('R14/R16: production maps to offline Unrush and contains only the user-open
   }
   expect(rejected).toEqual([]);
 });
+
+test('R16: both draft privacy surfaces describe the opt-in local boat alert', () => {
+  for (const path of ['app/privacy.tsx', 'docs/release/privacy-draft.md']) {
+    const text = readFileSync(path, 'utf8').replace(/\s+/g, ' ');
+    expect(text).toContain('Reminders are off by default');
+    expect(text).toContain('Remind me when it returns');
+    expect(text).toContain('A paper boat has returned.');
+    expect(text).not.toMatch(/sends no reminders|no reminder is sent/i);
+  }
+});
