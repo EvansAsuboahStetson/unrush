@@ -3,6 +3,7 @@ import UIKit
 // A world lives only as long as its canvas. The exercise timer supplies progress;
 // local time here is decorative and stops when the canvas is paused or hidden.
 final class MomentWorld {
+  var bloom: CGFloat = 0
   var progress: CGFloat = 0
   var still = false
   var timed = false
@@ -133,18 +134,7 @@ final class MomentWorld {
     c.scaleBy(x: s, y: s)
     let t = still ? 0 : elapsed
     let p = still ? (progress >= 1 ? 1 : 0.55) : progress
-    let tint: UIColor
-    switch id {
-    case "warm-drink": tint = gold
-    case "sky": tint = sky
-    case "texture": tint = mint
-    case "sounds": tint = lilac
-    case "light": tint = rose
-    default: tint = gold
-    }
     if !mini {
-      glow(c, 0, 0, 193, dark.withAlphaComponent(0.88))
-      glow(c, 0, 0, 135, tint.withAlphaComponent(0.19))
       for i in 0..<58 {
         let a = CGFloat(i) * 2.4
         let r = CGFloat(32 + (i * 47) % 130)
@@ -155,17 +145,33 @@ final class MomentWorld {
     }
     c.saveGState()
     if !mini { c.translateBy(x: 0, y: 3 * sin(t * 0.9)) }
-    switch id {
-    case "warm-drink": cup(c, p, t)
-    case "sky": clouds(c, p, t)
-    case "texture": garden(c, p, t, mini)
-    case "sounds": orchestra(c, p, t)
-    case "light": prism(c, p, t)
-    default: forest(c, p, t, mini)
+    // The lake supplies the resting art. Retain the interactive native layer for direct manipulation.
+    let age = elapsed - (ripples.last?.1 ?? -10)
+    let base: CGFloat = id == "sounds" ? 1 - bloom : 0
+    let amount: CGFloat = mini || touching ? 1 : max(base, 1 - age / 1.4)
+    if amount > 0 {
+      c.setAlpha(amount)
+      switch id {
+      case "warm-drink" where !mini:
+        // Keep the illustrated cup anchored. Only its stars follow a stir.
+        for i in 0..<44 {
+          let f = CGFloat(i)/44
+          let a = f*13 + turn + t
+          let x = cos(a)*f*98
+          let y = -35 + sin(a)*f*44
+          star(x, y, i%5 == 0 ? 3 : 1.4, gold)
+        }
+      case "warm-drink": cup(c, p, t)
+      case "sky": clouds(c, p, t)
+      case "texture": garden(c, p, t, mini)
+      case "sounds": orchestra(c, p, t)
+      case "light": prism(c, p, t)
+      default: forest(c, p, t, mini)
+      }
     }
     c.restoreGState()
     if !mini {
-      if timed && id != "sky" {
+      if timed {
         let phase = still ? 0.5 : progress
         let x = 280 * phase - 140
         let y = -100 - 19 * sin(phase * .pi)

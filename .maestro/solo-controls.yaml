@@ -27,6 +27,7 @@ appId: com.unrush.app
 - tapOn: Back
 - tapOn: Notice the moment
 - tapOn: Follow the light
+- tapOn: Timer
 - scrollUntilVisible:
     element: Untimed
 - tapOn: Untimed

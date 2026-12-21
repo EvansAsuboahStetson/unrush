@@ -1,6 +1,7 @@
 import ExpoModulesCore
 import UIKit
 import MetalKit
+import CoreMotion
 
 // All coordinates are local to the artwork. Nothing is captured to disk.
 private final class PrismGestures: NSObject, UIGestureRecognizerDelegate {
@@ -12,6 +13,35 @@ private final class PrismGestures: NSObject, UIGestureRecognizerDelegate {
 final class PassageView: ExpoView {
   private let prismGestures = PrismGestures()
   var timedWorld = false { didSet { world.timed = timedWorld; setNeedsDisplay() } }
+  let onPosture = EventDispatcher()
+  private var sensor: CMMotionManager?
+  var watchPosture = false { didSet { updatePosture() } }
+
+  private func updatePosture() {
+    guard watchPosture, window != nil else {
+      sensor?.stopAccelerometerUpdates()
+      sensor = nil
+      return
+    }
+    guard sensor == nil else { return }
+    let manager = CMMotionManager()
+    guard manager.isAccelerometerAvailable else { return }
+    sensor = manager
+    manager.accelerometerUpdateInterval = 0.1
+    var down = false
+    var stable = 0
+    manager.startAccelerometerUpdates(to: .main) { [weak self, weak manager] sample, _ in
+      guard let self, let manager, self.sensor === manager, let sample,
+        UIApplication.shared.applicationState == .active else { return }
+      let z = sample.acceleration.z
+      stable = (down ? z < 0.35 : z > 0.8) ? stable + 1 : 0
+      if stable >= 3 {
+        down.toggle()
+        stable = 0
+        self.onPosture(["down": down])
+      }
+    }
+  }
   let onTrace = EventDispatcher()
   let world = MomentWorld()
   private var worldID: String? { scene.hasPrefix("world:") ? String(scene.dropFirst(6)) : nil }
@@ -143,7 +173,7 @@ final class PassageView: ExpoView {
       refresh()
     }
   }
-  var words = "" { didSet { setNeedsDisplay() } }
+  var words = "" { didSet { droplets.removeAll(); setNeedsDisplay() } }
   var touchX = -1.0 { didSet { setNeedsDisplay() } }
   var touchY = -1.0 { didSet { setNeedsDisplay() } }
   var ink = "" {
@@ -177,6 +207,7 @@ final class PassageView: ExpoView {
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
+    updatePosture()
     refresh()
   }
 
@@ -241,17 +272,18 @@ final class PassageView: ExpoView {
       RunLoop.main.add(tick, forMode: .common)
       return
     }
+    let seconds = scene == "notice-word" ? 4.8 : 3.3
     guard released else { return }
     let tick = Timer(timeInterval: 1.0 / 40, repeats: true) { [weak self] timer in
       guard let self else {
         timer.invalidate()
         return
       }
-      self.time = min(1, (CACurrentMediaTime() - self.start) / 3.3)
+      self.time = min(1, (CACurrentMediaTime() - self.start) / seconds)
       self.setNeedsDisplay()
       if self.time >= 1 { timer.invalidate() }
     }
-    time = min(1, (CACurrentMediaTime() - start) / 3.3)
+    time = min(1, (CACurrentMediaTime() - start) / seconds)
     clock = tick
     RunLoop.main.add(tick, forMode: .common)
   }
@@ -387,9 +419,57 @@ final class PassageView: ExpoView {
     }
   }
 
+  // A transient alpha mask keeps the falling points inside the actual glyphs.
+  private var droplets: [CGPoint] = []
+  private func dissolve(_ c: CGContext) {
+    guard !words.isEmpty else { return }
+    let w = 360, h = 80
+    if droplets.isEmpty {
+      guard let bitmap = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8,
+        bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue),
+        let data = bitmap.data?.assumingMemoryBound(to: UInt8.self) else { return }
+      bitmap.translateBy(x: 0, y: CGFloat(h))
+      bitmap.scaleBy(x: 1, y: -1)
+      UIGraphicsPushContext(bitmap)
+      let font = UIFont(name: "Georgia-Italic", size: 48) ?? .italicSystemFont(ofSize: 48)
+      let line = words as NSString
+      let width = line.size(withAttributes: [.font: font]).width
+      let scaled = font.withSize(48 * min(1, 338 / max(1, width)))
+      let size = line.size(withAttributes: [.font: scaled])
+      line.draw(at: CGPoint(x: (360-size.width)/2, y: (80-size.height)/2),
+        withAttributes: [.font: scaled, .foregroundColor: UIColor.white])
+      UIGraphicsPopContext()
+      for i in 0..<(w*h) where data[i] > 60 {
+        droplets.append(CGPoint(x: i % w, y: i / w))
+      }
+    }
+    c.scaleBy(x: bounds.width/360, y: bounds.height/760)
+    let tint = [world.gold, world.sky, world.rose, world.mint, world.gold][min(4,max(0,practice))]
+    let t = time * 4.8
+    UIColor(red: 1,green: 0.96,blue: 0.83,alpha: 1).setFill()
+    var falling = [CGRect]()
+    for (i,p) in droplets.enumerated() {
+      let seed = CGFloat(i * 73 % 179)/179
+      let u = min(1,max(0,(t-0.85-p.x*0.002-seed*0.75)/1.5))
+      if u >= 1 { continue }
+      let y = 227 + p.y
+      let box = CGRect(x: p.x + sin(u*6+seed*19)*u*39,
+        y: y+(399+seed*30-y)*u*u, width: 1.25, height: 1.25)
+      if u == 0 { c.fill(box) } else { falling.append(box) }
+    }
+    tint.setFill()
+    c.fill(falling)
+    for j in 0..<7 {
+      let u = min(1,max(0,(t-2.05-CGFloat(j)*0.17)/1.58))
+      tint.withAlphaComponent((1-u)*0.85).setStroke()
+      c.strokeEllipse(in: CGRect(x: 96+CGFloat(j)*28-u*118, y: 401+CGFloat(j%3)*9-u*16,
+        width: 236*u, height: 32*u))
+    }
+  }
   override func draw(_ rect: CGRect) {
     guard let c = UIGraphicsGetCurrentContext(), bounds.width > 0, bounds.height > 0 else { return }
     c.clear(bounds)
+    if scene == "notice-word" { dissolve(c); return }
     if worldID != nil || scene.hasPrefix("object:") {
       world.draw(c, bounds, scene)
       return

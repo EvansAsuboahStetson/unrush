@@ -26,6 +26,7 @@ appId: com.unrush.app.dev
 - tapOn:
     text: Follow the light
     waitToSettleTimeoutMs: 450
+- tapOn: Timer
 - scrollUntilVisible:
     element: Untimed
 - tapOn:

@@ -22,6 +22,14 @@ export default function Slow() {
         returnHome();
       }}
       finish={finishExercise}
+      complete={(index) => {
+        app.carryWorld(index);
+        if (app.session?.before != null) finishExercise();
+        else {
+          app.endSession();
+          returnHome();
+        }
+      }}
     />
   );
 }

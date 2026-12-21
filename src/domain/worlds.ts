@@ -14,3 +14,11 @@ export function worldVoice(id: string, orb: number, near: boolean) {
   if (id !== 'sounds') return id;
   return orb === 4 ? 'quiet' : 'orb' + orb + (near ? '-chord' : '');
 }
+
+export const quietDelay = 2700;
+export function bloomStep(progress: number, quietMs: number, deltaMs: number) {
+  return Math.min(1, progress + Math.max(0, Math.min(deltaMs, quietMs - quietDelay)) / 5800);
+}
+export function noticeWord(input: string) {
+  return Array.from(input.trim().split(/\s+/)[0]).slice(0, 16).join('');
+}

@@ -1,6 +1,37 @@
 {
   "schemaVersion": 1,
   "contentVersion": "1.0.0-draft.18",
+  "notice": {
+    "eyebrow": "Notice the moment",
+    "begin": "Begin",
+    "down": "Try face down",
+    "dark": "Face down",
+    "lift": "Lift phone",
+    "silent": "The world keeps growing in silence.",
+    "playing": "Sound continues.",
+    "done": "Done",
+    "word": "What did you notice?",
+    "options": [
+      "Warm",
+      "Blue",
+      "Soft",
+      "Quiet"
+    ],
+    "own": "Use my own word",
+    "input": "Your word",
+    "drop": "Let it dissolve",
+    "privacy": "One word. Nothing is saved.",
+    "timer": "Timer",
+    "skip": "Skip",
+    "cue": [
+      "Notice the warmth or taste of a drink.",
+      "If it feels safe, look up at the sky.",
+      "Notice the feel of your clothes or the chair beneath you.",
+      "What’s the farthest sound you can hear?",
+      "Notice where light meets shadow.",
+      "Put your phone down if you like. Nothing needs you here."
+    ]
+  },
   "oneLake": {
     "shore": "The Shore",
     "shoreHint": "A place for the things you chose to keep.",
