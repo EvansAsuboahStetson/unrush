@@ -162,6 +162,8 @@ Tap the speaker on Home, Notice the moment or Set something down for adaptive mu
 
 Choose an object → Explore to cycle three questions or try a two-step exercise. Touch the object or use the labeled buttons. Skip practice returns to the object. All five original gestures still work without opening Explore. See [ADR 0005](docs/adr/0005-optional-music.md).
 
+The Living Score Release build passed lint, formatting, type checking, content validation, 174 Jest tests, the Swift score and rain checks, and the soundscape and other-side Maestro flows on the iOS 27.2 Solo QA simulator. The signed solo app installed and launched on iPhone. Physical listening, locked-screen continuity and battery measurement remain manual.
+
 Check the composer, seasonal palettes, buffer seams, release echoes and fade offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to export twelve winter sky excerpts, three other seasonal examples and six daylight world excerpts for listening.
 
 ```sh
