@@ -29,8 +29,8 @@ appId: com.unrush.app
 - tapOn: Paper boat
 - tapOn: Continue with the boat
 - scrollUntilVisible:
-    element: Keep in Waiting Room
-- tapOn: Keep in Waiting Room
+    element: Keep on The Shore
+- tapOn: Keep on The Shore
 - scrollUntilVisible:
     element: Tomorrow
 - assertVisible:
@@ -41,7 +41,7 @@ appId: com.unrush.app
 - scrollUntilVisible:
     element: Save thought
 - tapOn: Save thought
-- assertVisible: Saved in your Waiting Room.
+- assertVisible: Saved on The Shore.
 - tapOn: Exit
 - stopApp
 - launchApp
@@ -50,8 +50,8 @@ appId: com.unrush.app
 - assertNotVisible: "A paper boat has come back. Open it when you're ready."
 - tapOn: The Shore
 - scrollUntilVisible:
-    element: My waiting room
-- tapOn: My waiting room
+    element: Saved thoughts
+- tapOn: Saved thoughts
 - tapOn: Synthetic return marker
 - assertVisible: Revisit a thought
 # Swipe along the outer margin so the date picker cannot intercept the gesture.
@@ -64,5 +64,5 @@ appId: com.unrush.app
           duration: 500
 - tapOn: Delete thought
 - tapOn: Confirm deletion
-- assertVisible: My waiting room
+- assertVisible: Saved thoughts
 - assertNotVisible: Synthetic return marker

@@ -66,7 +66,7 @@ test('ready to handle it brings the boat ashore with an editable next step', asy
   await press('Bring it ashore');
   expect(screen.getByTestId('boat:ready')).toBeEnabled();
   expect(props.dock).toHaveBeenCalledWith('Call at noon');
-  expect(screen.getByText("It's ashore in your Waiting Room.")).toBeVisible();
+  expect(screen.getByText("It's on The Shore.")).toBeVisible();
 });
 
 test('needing more time sails the boat back out to a chosen time', async () => {

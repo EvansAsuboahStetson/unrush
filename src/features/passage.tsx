@@ -1,5 +1,5 @@
 import { LakeSurface, LakeAction, LakeTitle, LakeLine, lakeRow, lakeCopy } from '../ui/one-lake';
-import { useSky } from '../ui/atmosphere';
+
 import { useRef, useState, useEffect } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import type { ThoughtInput } from '../../contracts/domain';
@@ -23,8 +23,6 @@ const symbols = {
   boat: 'send',
 } as const;
 type Props = {
-  rain?: () => void;
-  closeDay?: () => void;
   drop?: () => void;
   remind?: (at: number | null) => Promise<boolean>;
   now: () => number;
@@ -38,8 +36,6 @@ type Props = {
 };
 
 export function Passage({
-  rain,
-  closeDay,
   drop,
   remind,
   now,
@@ -159,7 +155,7 @@ export function Passage({
       />
     </View>
   );
-  const night = useSky().phase === 'night';
+
   function play(id: Scene) {
     Keyboard.dismiss();
     edit(undefined);
@@ -193,7 +189,7 @@ export function Passage({
           </Pressable>
         }
       >
-        <LakeTitle>{night ? lake.night : content.title}</LakeTitle>
+        <LakeTitle>{content.title}</LakeTitle>
         <View style={lakeRow}>
           {objects.map((id) => (
             <LakeAction
@@ -228,22 +224,6 @@ export function Passage({
           label={lakeCopy.begin[selected]}
           press={() => play(selected)}
         />
-        {!hasDraft && (
-          <View style={lakeRow}>
-            {rain && <LakeAction icon="cloud-rain" label={lakeCopy.rain} press={rain} />}
-            {closeDay && <LakeAction icon="moon" label="Close my day" press={closeDay} />}
-          </View>
-        )}
-        {night && !hasDraft && allowText && canSave && (
-          <LakeAction
-            icon="send"
-            label="Plan for tomorrow"
-            press={() => {
-              select('boat');
-              edit('write');
-            }}
-          />
-        )}
         {hasDraft && <LakeLine>Only the paper boat offers a choice to save.</LakeLine>}
       </LakeSurface>
     );
@@ -274,7 +254,7 @@ export function Passage({
             <LakeAction primary label={current.action} press={() => release()} />
             {scene === 'boat' && hasDraft && (
               <Button
-                label="Keep in Waiting Room"
+                label={lakeCopy.keep}
                 disabled={!canSave}
                 onPress={() => setStage('confirm')}
               />
@@ -287,9 +267,6 @@ export function Passage({
               <LakeAction label="Explore" press={() => guide(true)} />
               <LakeAction label="Choose again" press={() => setStage('choose')} />
             </View>
-            {rain && !hasDraft && (
-              <LakeAction label={lakeCopy.rain} icon="cloud-rain" press={rain} />
-            )}
           </>
         )}
       </LakeSurface>
@@ -413,7 +390,7 @@ export function Passage({
             </>
           ) : (
             <>
-              <Copy editorial>Saved in your Waiting Room.</Copy>
+              <Copy editorial>{lakeCopy.kept}</Copy>
               {date && remind && (
                 <>
                   <Copy muted>

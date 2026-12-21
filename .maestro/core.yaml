@@ -22,15 +22,15 @@ appId: com.unrush.app.dev
 - assertVisible: A moment for yourself.
 - assertNotVisible: Return home
 - tapOn: Exit
-- tapOn:
-    id: lake-entry
-- tapOn: Close my day
+- tapOn: The Other Side
 - assertNotVisible:
     id: thought-input
-- assertVisible: Plan for tomorrow
-- tapOn:
-    text: Close my day
-    index: 1
-- assertVisible: A moment for yourself.
+- assertNotVisible: Rain length
+- assertNotVisible: Shoreline
+- assertVisible: Exit
+- takeScreenshot: 06-lake
+- tapOn: Start without turning
+- tapOn: Clear the lake
+- assertVisible: The rain has stopped here.
 - assertNotVisible: Return home
 - tapOn: Exit

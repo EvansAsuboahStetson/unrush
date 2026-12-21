@@ -1,6 +1,6 @@
 import { useCallback, useState, useRef } from 'react';
 import { requireNativeModule } from 'expo';
-import { useFocusEffect, useIsFocused } from 'expo-router';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { OtherSideView, type LakeState, type LakeAction } from '../src/features/other-side';
 import { openHelp, returnHome } from '../src/ui/route';
 
@@ -31,7 +31,7 @@ const initial: LakeState = {
   sensor: true,
 };
 export default function OtherSide() {
-  const { active, deps } = useApp();
+  const { active, deps, canSave, privateUI } = useApp();
   const taps = useRef(useMusic().haptics);
   const visit = useRef(0);
   const focused = useIsFocused();
@@ -82,6 +82,7 @@ export default function OtherSide() {
     <OtherSideView
       key={String(focused)}
       tools={lake}
+      plan={canSave && privateUI ? () => router.push('/experience/enough') : undefined}
       now={deps?.clock.nowMs}
       active={active}
       focused={focused}

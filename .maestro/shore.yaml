@@ -11,15 +11,15 @@ appId: com.unrush.app
       - tapOn: I am 18 or older
       - tapOn: Continue
 - tapOn:
-    id: lake-entry
-- tapOn: Just the rain
+    id: lake-rain
 - assertVisible: Exit
 - takeScreenshot: lake-home
+- assertNotVisible: Shoreline
+- tapOn: Rain options
 - tapOn: Shoreline
 - assertVisible: Keep a shoreline
 - takeScreenshot: underwater
 - tapOn: Back
-- tapOn: Rain options
 - scrollUntilVisible:
     element: 30 minutes
 - tapOn: 30 minutes

@@ -20,17 +20,17 @@ appId: com.unrush.app.dev
 - tapOn: Paper boat
 - tapOn:
     id: lake-continue
-- tapOn: Keep in Waiting Room
+- tapOn: Keep on The Shore
 - scrollUntilVisible:
     element: Save thought
 - tapOn: Save thought
-- assertVisible: Saved in your Waiting Room.
+- assertVisible: Saved on The Shore.
 - assertNotVisible: Return home
 - tapOn: Exit
 - stopApp
 - launchApp
 - tapOn: The Shore
-- tapOn: My waiting room
+- tapOn: Saved thoughts
 - tapOn: Drawing
 - takeScreenshot: stored-sketch
 - scrollUntilVisible:

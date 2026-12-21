@@ -53,11 +53,11 @@ test('writing stays temporary until the separate boat confirmation', async () =>
   await press('Done');
   await press('Paper boat');
   await press('Continue with the boat');
-  await press('Keep in Waiting Room');
+  await press('Keep on The Shore');
   expect(save).not.toHaveBeenCalled();
   await press('Save thought');
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ text: 'Synthetic note' }), 0);
-  expect(screen.getByText('Saved in your Waiting Room.')).toBeVisible();
+  expect(screen.getByText('Saved on The Shore.')).toBeVisible();
 });
 
 test('a sketch can sail without saving or be kept by explicit confirmation', async () => {
@@ -69,10 +69,10 @@ test('a sketch can sail without saving or be kept by explicit confirmation', asy
   await press('Done');
   await press('Paper boat');
   await press('Continue with the boat');
-  await press('Keep in Waiting Room');
+  await press('Keep on The Shore');
   await press('Cancel');
   expect(save).not.toHaveBeenCalled();
-  await press('Keep in Waiting Room');
+  await press('Keep on The Shore');
   await press('Save thought');
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({ drawing: '[[[400,200]]]', text: 'Drawing' }),
@@ -161,7 +161,7 @@ test('keeping a boat defaults to tomorrow and explains the voluntary return', as
   await press('Done');
   await press('Paper boat');
   await press('Continue with the boat');
-  await press('Keep in Waiting Room');
+  await press('Keep on The Shore');
   expect(screen.getByRole('radio', { name: 'Tomorrow' })).toBeSelected();
   expect(
     screen.getByText('Your boat will appear on Home when its time comes. A reminder is optional.'),
@@ -177,7 +177,7 @@ test('a one-minute boat starts its minute at explicit save', async () => {
   await press('Done');
   await press('Paper boat');
   await press('Continue with the boat');
-  await press('Keep in Waiting Room');
+  await press('Keep on The Shore');
   await fireEvent.press(screen.getByRole('radio', { name: 'In 1 minute' }));
   expect(save).not.toHaveBeenCalled();
   await press('Save thought');
@@ -194,7 +194,7 @@ test('a boat alert requires a second choice and passes only the return time', as
   await press('Done');
   await press('Paper boat');
   await press('Continue with the boat');
-  await press('Keep in Waiting Room');
+  await press('Keep on The Shore');
   await press('Save thought');
   expect(remind).not.toHaveBeenCalled();
   await press('Remind me when it returns');

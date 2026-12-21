@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-draft.18",
+  "contentVersion": "1.0.0-draft.19",
   "notice": {
     "eyebrow": "Notice the moment",
     "begin": "Begin",
@@ -48,12 +48,17 @@
       "lantern": "Continue with the lantern",
       "boat": "Continue with the boat"
     },
-    "rain": "Just the rain",
+    "saved": "Saved thoughts",
+    "keep": "Keep on The Shore",
+    "kept": "Saved on The Shore.",
+    "back": "Back to saved thoughts",
     "arrived": "A boat has come back.",
     "open": "Open the boat"
   },
   "otherSide": {
     "title": "The Other Side",
+    "invitation": "A moment of rain, phone face down.",
+    "lockHint": "Rain sound can continue even when locked.",
     "prompt": "Turn your phone over.\nLet it rain for a while.",
     "sound": "Rain sound",
     "detail": "Rain sound can play for {length}, even when locked or in another app.",
@@ -84,6 +89,7 @@
     "failed": "Rain sound is unavailable. You can continue in silence.",
     "muted": "Media volume is at zero.",
     "night": "Put the day down",
+    "bedtime": "15 minutes with a stone",
     "nightPrompt": "What would you like to leave here tonight?",
     "thunder": "Distant thunder",
     "draw": "Draw on the water",
@@ -503,7 +509,7 @@
     ]
   },
   "enough": {
-    "title": "Close my day",
+    "title": "Plan for tomorrow",
     "prompt": "Is there one unfinished thing you would like to make a plan for tomorrow? You can also leave this blank.",
     "closing": "You can stop here, even if things are unfinished.",
     "safety": "If something needs your attention now, you can leave this exercise.",
@@ -538,7 +544,7 @@
       "keep": "Keep it"
     },
     "results": {
-      "ready": "It's ashore in your Waiting Room.",
+      "ready": "It's on The Shore.",
       "time": "Back on the lake until {time}.",
       "lighter": "Lighter now. It's kept under Handled.",
       "letGo": "Let go. It's no longer on this iPhone."
