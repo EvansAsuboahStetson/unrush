@@ -19,7 +19,7 @@ import { Busy, Button, Copy, InlineError, MomentPanel, Screen, Section } from '.
 import { finishExercise, goBack, openHelp, useLeaveGuard, returnHome } from '../ui/route';
 import { nativePrivacy } from '../platform/privacy-cover.ios';
 import { ExportThoughts } from './export-thoughts';
-import { DayClose } from './day-close';
+
 import { Passage } from './passage';
 import { PassageArt } from '../ui/passage-art';
 import { decodeInk } from '../domain/ink';
@@ -43,7 +43,7 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
   const app = useApp();
   const focused = useIsFocused();
   const [dirty, setDirty] = useState(false);
-  const [planning, plan] = useState(false);
+
   const [saved, setSaved] = useState(false);
   const id = useRef<string | null>(null);
   const permitLeave = useLeaveGuard(dirty, () => setDirty(false));
@@ -58,25 +58,10 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
     app.endSession();
     returnHome();
   }
-  if (tomorrow && !planning)
-    return (
-      <DayClose
-        focus={focused}
-        exit={exit}
-        finish={finishExercise}
-        edit={app.canSave && app.privateUI ? () => plan(true) : undefined}
-        help={openHelp}
-      />
-    );
-  function cancel() {
-    if (tomorrow && !dirty && !saved) plan(false);
-    else goBack();
-  }
+  const cancel = goBack;
   if (!tomorrow && !direct)
     return (
       <Passage
-        rain={() => router.push('/other-side')}
-        closeDay={() => router.push('/experience/enough')}
         drop={() => {
           void lakeTools()
             .shore('drop')
@@ -113,7 +98,7 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
     >
       {saved ? (
         <Button
-          label={direct ? 'Back to waiting room' : 'Continue'}
+          label={direct ? content.oneLake.back : 'Continue'}
           primary
           onPress={() => permitLeave(direct ? goBack : finishExercise)}
         />
@@ -197,7 +182,7 @@ function WaitingListView() {
         ];
   return (
     <Screen
-      title="My waiting room"
+      title={getContent().oneLake.saved}
       focus={focused}
       back={goBack}
       help={openHelp}
@@ -364,18 +349,14 @@ function Detail({ id }: { id: string }) {
             disabled={busy || editorBusy}
             label="Delete thought"
             onPress={() => {
-              Alert.alert(
-                'Delete this thought?',
-                'This removes the thought from the Waiting Room.',
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  {
-                    text: 'Confirm deletion',
-                    style: 'destructive',
-                    onPress: () => void mutate(() => deleteThought(id, app.deps)),
-                  },
-                ],
-              );
+              Alert.alert('Delete this thought?', 'This removes the thought from The Shore.', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Confirm deletion',
+                  style: 'destructive',
+                  onPress: () => void mutate(() => deleteThought(id, app.deps)),
+                },
+              ]);
             }}
           />
         </>

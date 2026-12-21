@@ -145,12 +145,12 @@ test('one mood tap suggests a single moment and Back drops a previous rating', a
   const start = jest.fn();
   await render(<CheckInView start={start} back={jest.fn()} />);
   await fireEvent.press(screen.getByText("I'm drained"));
-  expect(screen.getByText('Close my day')).toBeVisible();
+  expect(screen.getByText('The Other Side')).toBeVisible();
   await fireEvent.press(screen.getByText('Add a rating'));
   await fireEvent.press(screen.getByText('5'));
   await fireEvent.press(screen.getByText('Back'));
   await fireEvent.press(screen.getByText("I'm upset"));
-  expect(screen.queryByText('Close my day')).toBeNull();
+  expect(screen.queryByText('The Other Side')).toBeNull();
   expect(start).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByText('See it differently'));
   expect(start).toHaveBeenCalledWith('upset', null, 'perspective');

@@ -1,7 +1,8 @@
-import { DayClose } from '../../src/features/day-close';
+import { OtherSideView } from '../../src/features/other-side';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThoughtEditor } from '../../src/features/thought-editor';
 import { FinishView } from '../../src/features/finish';
+jest.mock('../../src/ui/passage-art', () => ({ PassageArt: () => null }));
 
 test('T08: an explicit tomorrow save uses the next local 09:00', async () => {
   const at = new Date(2027, 2, 13, 23, 59, 45).getTime();
@@ -36,15 +37,41 @@ test('T09: an optional after-rating stays in the moment and offers no save', asy
   expect(home).toHaveBeenCalledTimes(1);
 });
 
-test('T08: closing the day is available before opening the optional editor', async () => {
-  const finish = jest.fn(),
-    edit = jest.fn();
-  await render(<DayClose finish={finish} edit={edit} exit={jest.fn()} help={jest.fn()} focus />);
+test('T08: closing the day uses the lake without opening the optional planner', async () => {
+  const send = jest.fn(),
+    plan = jest.fn();
+  await render(
+    <OtherSideView
+      state={{
+        phase: 'ready',
+        sensor: true,
+        seconds: 90,
+        sound: false,
+        haptics: false,
+        failed: false,
+        muted: false,
+      }}
+      send={send}
+      plan={plan}
+      exit={jest.fn()}
+      help={jest.fn()}
+      focused
+    />,
+  );
   expect(screen.queryByLabelText('Thought')).toBeNull();
   expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();
-  await fireEvent.press(screen.getByRole('button', { name: 'Close my day' }));
-  expect(finish).toHaveBeenCalledTimes(1);
-  expect(edit).not.toHaveBeenCalled();
+  for (const name of [
+    'Shoreline',
+    'Distant thunder',
+    'Rain length',
+    'Share a lake postcard',
+    'Plan for tomorrow',
+  ])
+    expect(screen.queryByText(name)).toBeNull();
+  await fireEvent.press(screen.getByText('Start without turning'));
+  expect(send).toHaveBeenCalledWith('start');
+  expect(plan).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Rain options'));
   await fireEvent.press(screen.getByText('Plan for tomorrow'));
-  expect(edit).toHaveBeenCalledTimes(1);
+  expect(plan).toHaveBeenCalledTimes(1);
 });

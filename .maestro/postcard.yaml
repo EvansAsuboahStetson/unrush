@@ -11,8 +11,7 @@ appId: com.unrush.app
       - tapOn: I am 18 or older
       - tapOn: Continue
 - tapOn:
-    id: lake-entry
-- tapOn: Just the rain
+    id: lake-rain
 - assertVisible: Exit
 - tapOn: Start without turning
 - assertVisible: Exit

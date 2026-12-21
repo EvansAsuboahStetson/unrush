@@ -1,16 +1,20 @@
 # Unrush iOS
 
-A local-first iOS wellness app with Waiting Room, Perspective, Life in Slow Motion, and Enough. Use synthetic data for development and verification. The native interface uses an offline landscape, editorial typography, and Reduce Motion-aware transitions. The iOS release is gated on physical-device, content, legal and owner review. The web phase is held at the plan. See it differently opens one of 100 bundled questions (25 per perspective) at a time, with an atmospheric landscape, a horizontal swipe, Previous / Another question, and a motion-free path when Reduce Motion is enabled. The bundled sky and moon artwork is based on a fictional lake scene. The app has no runtime image-generation or network dependency. Finish works without writing or saving, and a fixed Exit is available throughout. “Write for a moment” opens a separate editor whose draft exists only in memory and clears when discarded, when leaving the exercise, or when backgrounded.
+Open **The Other Side** on Home and set your phone face down. Let the lake rain quietly or turn on Rain sound. Lift it whenever you like. **Start without turning** and **Clear the lake** give you the same pause without a gesture. No writing, account or timer to finish.
+
+Unrush is an offline iPhone app for adults. Use synthetic data for development and testing. This is a draft candidate. See [the release checklist](docs/release/lake-first.md).
 
 ## Unrush 1.0 · offline candidate
 
-Branch `codex/unrush-1-0` starts at `codex/notice-worlds` (f030b89). Quiet Together and the Railway client remain on the private development branch `codex/eclipse-duet`. Keep the private pilot installed as Unrush Dev. Never install a solo development build over a tester’s pilot. The solo production bundle is `com.unrush.app`.
+The lake-first candidate builds on `codex/living-score`. Quiet Together and the Railway client remain on the private development branch `codex/eclipse-duet`. Keep the private pilot installed as Unrush Dev. Never install a solo development build over a tester’s pilot. The solo production bundle is `com.unrush.app`.
 
 ### One Lake · iPhone preview
 
-On `codex/one-lake`, Home follows local time. Change sky switches between night and the current daylight scene (dusk at night) until the next time period. Tap **Set something down** or **Put the day down** and select a stone, knot, rain, lantern or boat. Write and Draw are optional. Done returns to the selector with the temporary draft. Only the paper boat offers explicit storage. To use the native face-down exercise or the separate tomorrow planner, start with **Just the rain** or **Close my day** before adding a draft. At night, Plan for tomorrow in the selector prepares the paper boat editor.
+Home leads with The Other Side. At night the same lake opens as **Put the day down**. Rain options holds the optional planner, durations, thunder and shoreline. A boat in the rain washes away. After the rain clears, a postcard preview is available. Notice the moment and See it differently sit below the main invitation. Change sky previews night or dusk.
 
-The Shore opens saved items through My waiting room. Swipe down to dive, then up to surface, or use the labelled buttons. Use the buttons with large type or a short display. Only a due boat replaces the main Home invitation. Shoreline pebbles use the existing opt-in local setting. Reduce Motion uses a still constellation. See [ADR 0020](docs/adr/0020-one-lake.md).
+**Set something down** offers a stone, knot, rain, lantern or paper boat. Write or draw if you like. Only the paper boat offers a save in this ritual. Saving a dated boat and choosing a reminder are separate actions.
+
+The Shore opens saved items through Saved thoughts. Swipe down to dive, then up to surface, or use the labelled buttons. Use the buttons with large type or a short display. Only a due boat replaces the main Home invitation. Shoreline pebbles use the existing opt-in local setting. Reduce Motion uses a still constellation. See [ADR 0024](docs/adr/0024-lake-first.md).
 
 One Lake verification on the isolated iOS 27.2 Release simulator passed the lake walkthrough and draft privacy flows with synthetic data. To repeat, run `maestro test --udid "$UNRUSH_SIMULATOR_ID" .maestro/one-lake.yaml` against `com.unrush.app`. For the privacy flow, use the same temporary bundle substitution as CI.
 
@@ -22,11 +26,11 @@ maestro test --udid "$UNRUSH_SIMULATOR_ID" "$flows/privacy.yaml"
 
 The encrypted storage check, 154 Jest tests and syntax checks for all 28 Maestro flows passed. The signed solo Release build installed on iPhone. Physical gesture, audio and haptic checks and the full Maestro run remain pending.
 
-The grounding worlds, perspective carousel and check-in remain available. “I need a moment” accepts one mood tap or Skip check-in. The next screen explains one suggestion. Choose another experience reveals the other three and Add a rating reveals the optional scale. Going back discards the selection and rating. Close my day requires no editor. Plan for tomorrow opens the editor when private storage is available. The four solo experiences, 100 questions, five release objects, six worlds, local sky, music, drawing sounds and haptics remain available.
+“I need a moment” accepts a mood or Skip check-in. The optional check-in can suggest the lake. Rain options offers Plan for tomorrow when private storage is available.
 
 ### Export saved thoughts
 
-Open The Shore → My waiting room and choose **Export all thoughts** or open a saved item and choose **Export this thought**. Save or discard pending edits first. Read the disclosure and tap **Choose folder**. In Files, browse to a folder and confirm with **Open**. Choose **On My iPhone** for a local copy. An exported file is unencrypted. A cloud or shared folder may make it accessible elsewhere. Deletion in Unrush never removes these copies.
+Open The Shore → Saved thoughts and choose **Export all thoughts** or open a saved item and choose **Export this thought**. Save or discard pending edits first. Read the disclosure and tap **Choose folder**. In Files, browse to a folder and confirm with **Open**. Choose **On My iPhone** for a local copy. An exported file is unencrypted. A cloud or shared folder may make it accessible elsewhere. Deletion in Unrush never removes these copies.
 
 The UTF-8 JSON document has `version: 1` and a `thoughts` array. Each entry has text, nextStep, status, origin, createdAt, updatedAt, handledAt, revisitAt and drawing. Dates are ISO timestamps or null. A drawing is null or an array of strokes with [x, y] coordinates from 0 to 1000. Export reads one saved record or a consistent snapshot of every open and handled item in creation order. It omits IDs, unsaved drafts, ratings and settings. No import or synchronization is provided. The document is assembled in memory. Large collections may require substantial memory.
 
@@ -102,17 +106,17 @@ On `codex/worlds-wait`, the Release build passed formatting, lint, strict typech
 
 From Home or check-in, pick Stone, Knot, Rain, Lantern or Paper boat. Write and Draw are optional and can be combined. Use a gesture or the equivalent button. The release returns directly to Home without asking for a rating. The system and in-app motion settings both skip animation. Exit and backgrounding discard unsaved work.
 
-A boat can always sail without saving. To keep words or a drawing, choose **Keep in Waiting Room**, review the contents and optional revisit time, then **Save thought**. A drawing alone appears as “Drawing”. The original is shown on its Waiting Room detail screen. Sketches are viewable there and removed with their thought. The editor can change the text and date. A sketch is limited to 64 strokes and 1,200 points. The artwork shows a short inscription while the confirmation editor shows the full text. See [ADR 0004](docs/adr/0004-set-something-down.md) for the encrypted schema upgrade.
+A boat can always sail without saving. To keep words or a drawing, choose **Keep on The Shore**, review the contents and optional revisit time, then **Save thought**. A drawing alone appears as “Drawing”. The original is shown on its Saved thoughts detail screen. Sketches are viewable there and removed with their thought. The editor can change the text and date. A sketch is limited to 64 strokes and 1,200 points. The artwork shows a short inscription while the confirmation editor shows the full text. See [ADR 0004](docs/adr/0004-set-something-down.md) for the encrypted schema upgrade.
 
 The artwork uses UIKit and Core Graphics in the local Expo module. After updating this native module, run `(cd ios && pod install --no-repo-update)` and rebuild the app. A JavaScript refresh alone cannot register the new view.
 
 ## The Return
 
-A kept paper boat can come back. Keeping a boat preselects Tomorrow. Select In 1 minute for a short return starting at Save thought. Custom dates and No date remain available. While Home is visible with a future boat, it rechecks every five seconds until a boat arrives. Returning to Home also checks immediately. Look for “A paper boat came back” below the moon. There is no notification, badge, count or overdue label, and Home never shows the boat's words or drawing. While dated boats are still out, only a faint light shows. Tap the boat, or leave it alone.
+A kept paper boat can come back. Keeping a boat preselects Tomorrow. Select In 1 minute for a short return starting at Save thought. Custom dates and No date remain available. While Home is visible with a future boat, it rechecks every five seconds until a boat arrives. Returning to Home also checks immediately. Look for “A paper boat came back” below the moon. A reminder needs a separate opt-in. There is no badge, count or overdue label, and Home never shows the boat's words or drawing. While dated boats are still out, only a faint light shows. Tap the boat, or leave it alone.
 
 Opening it unfolds the original thought and asks “What would you like to do with this now?”:
 
-- **I'm ready to handle it** brings it ashore into My waiting room, without a date and with an optional next step.
+- **I'm ready to handle it** brings it ashore into Saved thoughts, without a date and with an optional next step.
 - **I need more time** sails it back out to Later today, Tomorrow or a picked time.
 - **It doesn't feel as heavy anymore** keeps it under Handled.
 - **Let it go** deletes it only after a separate confirmation.
@@ -306,15 +310,15 @@ Local preview checks passed in Chrome at 320, 390 and 1366 CSS pixels, including
 
 ### Quiet ending preview
 
-On `codex/quiet-finish`, Home offers the four activities first, then the optional check-in. Exit returns home from Finish or a release scene. The finishing moon drifts while focused unless motion is reduced. No further tap is needed to complete the moment. My waiting room remains user-initiated. Rebuild with the solo instructions above and run `.maestro/solo-store.yaml` to capture the updated screens, including the empty lantern release. The site uses the same Home question and the message “An app designed to help you put your phone down.” This preview does not update the prior device archive.
+Exit returns home from Finish or a release scene. No further tap is needed to complete the exercise.
 
 ### The Other Side · content draft 14
 
-Tap the moon on Home. Turn the iPhone screen down on a stable surface for about half a second. Lift it at any time to reveal the clear lake. Start without turning and Clear the lake provide the same path without a gesture. Exit and Help leave the exercise. No writing, account, completion rating, stored motion history or saved exercise is involved.
+Tap The Other Side on Home. Turn the iPhone screen down on a stable surface for about half a second. Lift it at any time to reveal the clear lake. Start without turning and Clear the lake provide the same path without a gesture. Exit and Help leave the exercise. No writing, account, completion rating, stored motion history or saved exercise is involved.
 
 Rain sound starts off on each visit. Enable it before turning over. The app synthesizes one finite track locally and uses the iOS audio background mode only for this opt-in playback. It can continue through auto-lock and app switching. Ordinary music pauses during the exercise. Gentle haptics, if enabled, adds irregular light taps that slow near the end while active. The rain haptics choice survives Help and interruptions for this visit. Taps pause when the app is inactive and resume only during an ongoing rain. Reduce Motion keeps the lake still. Motion sampling stops while inactive. If lifted while locked, return to Unrush upright to reveal the lake. See [ADR 0014](docs/adr/0014-the-other-side.md) and [ADR 0015](docs/adr/0015-rain-reveal.md).
 
-Rain options keeps 90 seconds as the default and offers 1, 3 or 5 minutes. Leave something on the lake offers a stone or paper boat. The preview sits under the object choice. Close options keeps the selection and temporary draft. The artwork shows the first 64 characters. Neither object saves a thought or schedules a return.
+Rain defaults to 90 seconds. Options include 1, 3, 5, 15 and 30 minutes. Leave something on the lake offers a stone or paper boat. The preview sits under the object choice. Close options keeps the selection and temporary draft. The artwork shows the first 64 characters. Neither object saves a thought or schedules a return.
 
 A physical flip keeps the object on the lake until lift, even if the rain sound finishes first. With Start without turning, tap Clear the lake or let the timer finish. Only the visible clear lake releases the object. A stone gets one pulse with haptics enabled. The words disappear halfway through the departure, immediately for Reduce Motion, or earlier on deselection, lock, inactivity, blur or Exit. After lock the blank object can still leave. See [ADR 0016](docs/adr/0016-lake-release.md).
 
@@ -338,11 +342,11 @@ Draft 14 passed 133 tests in 29 suites, lint, formatting, strict TypeScript, str
 
 ### Living shore experiment · draft 15
 
-This branch supersedes draft 14 for The Other Side. From 8 PM to 5 AM local time, Put the day down selects a stone and 15 minutes, leaving sound off unless already enabled. Rain options offers six durations up to 30 minutes. At 15 and 30 minutes there is no closing sound. Distant thunder and touches use locally generated audio. Touch the water during audible rain for notes. Hold the moon at dusk or night to dim the scene. Exit remains available. Snow in December–February and petals in March–May use the local calendar without location access.
+This branch supersedes draft 14 for The Other Side. From 8 PM to 5 AM local time, Rain options offers 15 minutes with a stone, leaving sound off unless already enabled. Rain options offers six durations up to 30 minutes. At 15 and 30 minutes there is no closing sound. Distant thunder and touches use locally generated audio. Touch the water during audible rain for notes. Hold the moon at dusk or night to dim the scene. Exit remains available. Snow in December–February and petals in March–May use the local calendar without location access.
 
 A temporary drawing and the first 64 characters of an inscription wash away over 4.8 seconds during visible rain, immediately with Reduce Motion or on inactivity. Hold the stone for 2.8 seconds during rain to release with an exhale, or simply clear the lake. The postcard button opens the system share sheet with fixed text on bundled art. It never screenshots the screen.
 
-Enable Keep a shoreline in Rain options before choosing an object. Its 96-byte local texture fills with pebbles, lilies and minnows. Clearing the option deletes it. The separate Set something down → Paper boat → Keep in Waiting Room flow offers an optional generic local alert after saving a dated boat. No alert is requested by saving alone. See [ADR 0018](docs/adr/0018-living-shore.md).
+Enable Keep a shoreline in Rain options before choosing an object. Its 96-byte local texture fills with pebbles, lilies and minnows. Clearing the option deletes it. The separate Set something down → Paper boat → Keep on The Shore flow offers an optional generic local alert after saving a dated boat. No alert is requested by saving alone. See [ADR 0018](docs/adr/0018-living-shore.md).
 
 For Action Button or Back Tap, assign an Open URLs shortcut with `unrush:///other-side` after onboarding. No device setting is changed automatically.
 
@@ -361,7 +365,7 @@ Draft 15 passed 139 host tests across 30 suites, strict typechecking, lint, form
 
 ### Underwater Shoreline · draft 16
 
-Open The Other Side and tap **Shoreline** beside Help and Exit. Back returns to the current setup, including a temporary draft. The same control is available from Put the day down and after clearing the lake. Visiting never enables saving. Turn on Keep a shoreline to add a golden pebble for each subsequent stone release until the 96 spaces are filled. The natural lakebed is always visible. Disabling still requires confirmation. Backgrounding still clears temporary words and strokes.
+Open The Other Side → Rain options and tap **Shoreline** beside Help and Exit. Back returns to the current setup, including a temporary draft. The same control is available from Put the day down and after clearing the lake. Visiting never enables saving. Turn on Keep a shoreline to add a golden pebble for each subsequent stone release until the 96 spaces are filled. The natural lakebed is always visible. Disabling still requires confirmation. Backgrounding still clears temporary words and strokes.
 
 The underwater view uses bundled artwork and a native PassageView layer for fish, suspended particles, light shafts and saved stones. Motion stops when inactive or Reduce Motion is enabled. Share a lake postcard previews the fixed caption in the app and presents only a rendered lake image with that caption to the system share sheet.
 

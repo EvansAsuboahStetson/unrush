@@ -13,7 +13,7 @@ export default function CheckIn() {
       help={openHelp}
       start={(mood, rating, experience) => {
         app.startSession(mood, rating, experience);
-        router.replace(`/experience/${experience}`);
+        router.replace(experience === 'enough' ? '/other-side' : `/experience/${experience}`);
       }}
     />
   );

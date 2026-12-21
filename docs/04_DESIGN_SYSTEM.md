@@ -1,8 +1,8 @@
 # Visual language
 
-Design principle: warm, quiet, premium editorial rather than clinical dashboard. Large whitespace, one main action per screen, small number of secondary actions, no decorative badges. Working wordmark `unrush.` in lowercase. Original browser reference demonstrates direction, not required pixel match.
+Home uses one full-bleed local sky and lake. The moon is decorative. Use cream #fff3de on deep water #041b27, gold #ffda9f for icons and #112933 on the primary cream button. The iOS source of truth is src/ui/one-lake.tsx. Georgia headings sit above system text. Reserve 44 pt minimum touch targets and let large type scroll below fixed controls.
 
-## Tokens (proposed, verify contrast for final pairings)
+## Supporting screen tokens (verify contrast for final pairings)
 | Token | Light | Dark |
 |---|---|---|
 | background | #F6F5EF | #14241F |
@@ -22,5 +22,5 @@ Use system fonts (iOS SF Pro, web system stack); no remote font. Headline 32/40,
 `Screen`, `TopBar`, `PrimaryButton`, `QuietButton`, `ChoiceCard`, `RatingControl`, `TextField`, `DateChoice`, `ThoughtRow`, `TimerDisplay`, `EmptyState`, `InlineError`, `ConfirmDialog`, `PrivacyNotice`, `HelpLink`. States: default, pressed, focus, disabled, loading, error. Disabled controls explain why where needed. Spinner only for actual I/O; do not simulate delay. Screen width max 560 on web, desktop centered; waiting list may use 720. On iOS safe-area and keyboard avoidance, scroll content but no infinite list. Support 320 CSS px wide and 200% web zoom without horizontal scroll.
 
 ## Wireframes (text)
-Home: [unrush.] [Help / Settings] / heading / [I need a moment] / 2x2 choices on wide screens, one column at large type / [My waiting room].
-Exercise: [Back] [Help] / headline / short prompt / user action / primary / quiet skip. Finish: whitespace, simple circle mark, optional rating, return home. No stock photography required. Use original vector abstract leaf/circle only if it adds no distraction. App icon: simple concentric organic rings in warm sage, no text, verify Apple's current icon requirements.
+Home leads with a single cream The Other Side button and a short face-down invitation. Two lighter choices invite noticing or perspective. A returned boat can take priority without hiding the lake. The Shore holds Saved thoughts and the underwater view.
+Exercises keep Exit and Help reachable. Rain opens with the turn-over invitation, optional sound, Rain options and a button alternative. Offer a postcard only after clearing. Use still artwork with Reduce Motion. Never require audio, a gesture or a timer to finish.

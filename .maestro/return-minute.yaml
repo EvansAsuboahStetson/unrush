@@ -28,8 +28,8 @@ appId: com.unrush.app
 - tapOn: Paper boat
 - tapOn: Continue with the boat
 - scrollUntilVisible:
-    element: Keep in Waiting Room
-- tapOn: Keep in Waiting Room
+    element: Keep on The Shore
+- tapOn: Keep on The Shore
 - scrollUntilVisible:
     element: In 1 minute
 - tapOn: In 1 minute
@@ -39,7 +39,7 @@ appId: com.unrush.app
 - scrollUntilVisible:
     element: Save thought
 - tapOn: Save thought
-- assertVisible: Saved in your Waiting Room.
+- assertVisible: Saved on The Shore.
 - tapOn: Exit
 - assertVisible: What would help right now?
 - assertNotVisible: Synthetic one minute

@@ -99,7 +99,7 @@ export function Shore({
         <LakeLine>
           {deep ? (error ? getContent().otherSide.error : lakeCopy.pebbles) : lakeCopy.shoreHint}
         </LakeLine>
-        {!deep && <LakeAction label="My waiting room" primary press={list} />}
+        {!deep && <LakeAction label={lakeCopy.saved} primary press={list} />}
         <LakeAction
           label={deep ? lakeCopy.rise : lakeCopy.dive}
           icon={deep ? 'chevron-up' : 'chevron-down'}

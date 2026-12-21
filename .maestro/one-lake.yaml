@@ -55,7 +55,7 @@ appId: com.unrush.app
     end: 50%,26%
     duration: 500
 - tapOn:
-    text: My waiting room
+    text: Saved thoughts
     waitToSettleTimeoutMs: 500
 - assertVisible: Add a thought
 - tapOn:

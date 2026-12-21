@@ -10,24 +10,19 @@ copyFileSync('website/style.css', dir + 'style.css');
 write('sky.js', skyPhase.toString() + '\n' + read('website/sky.js'));
 const moments = [
   [
-    '05-lantern',
-    'Set something down',
-    'Write a few words, draw a shape, or let a lantern float away empty. Only the paper boat offers a choice to save.',
+    'lake',
+    'The Other Side',
+    'Tap once on Home. Rest your iPhone face down and let it rain in silence or with sound. Lift it whenever you like. You can also start and finish with the buttons.',
   ],
   [
-    '02-perspective',
-    'See it differently',
-    'Swipe through 100 questions until one gives you a different angle. You can leave it unanswered.',
-  ],
-  [
-    '08-stars',
+    'notice',
     'Notice the moment',
-    'Choose one of six little worlds. Follow the moon as time passes, with music or in silence.',
+    'Let a garden grow while you notice a texture nearby. Choose from six worlds and, if you like, let one word dissolve on the lake.',
   ],
   [
-    '06-close',
-    'Close my day',
-    'Leave one small step for tomorrow, or end the day without writing a thing.',
+    'perspective',
+    'See it differently',
+    'What would you want a friend to hear? Sit with a question or swipe to another. You can leave every question unanswered.',
   ],
 ];
 for (const [id] of moments) copyFileSync('website/screens/' + id + '.png', dir + id + '.png');
@@ -44,17 +39,17 @@ for (const page of pages) {
  ${header}
  <div class="scene" aria-hidden="true"><div class="night"></div><div class="dusk"></div><div class="day"></div><div class="shade"></div><div id="stars"></div><img class="moon" alt="" src="moon.png"></div>
  <div class="intro"><h1>The world can <em>wait.</em></h1>
- <p>An app designed to help you put your phone down.</p>
- <a class="cta" href="#app">Explore Unrush</a></div>
+ <p>Put your phone face down. Let it rain. Lift it when you like.</p>
+ <a class="cta" href="#app">Visit the lake</a></div>
  <div class="tools">
  <label class="picker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20M5 20h14M6 13a6 6 0 0 1 12 0M12 2v2M3 6l2 2M21 6l-2 2"/></svg><span id="phase">Local sky</span><i></i>
  <select aria-label="Choose a sky"><option value="auto">Local time</option><option value="dawn">Dawn</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
  <button id="motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>Pause motion</span></button>
  </div></section>
- <section id="app"><div class="choices"><small>Unrush for iPhone</small><h2>What would help<br> right now?</h2>
+ <section id="app"><div class="choices"><small>Unrush for iPhone</small><h2>One lake.<br> A moment away.</h2>
  ${moments.map(([id, name, copy], index) => `<details name="activity" ${index ? '' : 'open'}><summary>${name}</summary><p>${copy}</p><div class="phone"><img loading="lazy" src="${id}.png" alt="${name} in Unrush on iPhone"></div></details>`).join('')}
  </div></section>
- <section class="privacy"><h2>A little space of your own.</h2><p>Unrush works offline without an account. Writing is optional. Saved thoughts stay on your iPhone unless you choose to export a copy.</p><a href="privacy/index.html">Read the privacy policy</a></section></main><script src="sky.js"></script>`;
+ <section class="privacy"><h2>What stays on the shore?</h2><p>Rain washes away anything you write or draw. To keep a thought, choose Set something down and save a paper boat. Find it on The Shore. Reminders are off by default. Unrush works offline without an account.</p><a href="privacy/index.html">Read the privacy policy</a></section></main><script src="sky.js"></script>`;
   } else {
     mkdirSync(dir + page, { recursive: true });
     const blocks = read('docs/release/' + page + '-draft.md')

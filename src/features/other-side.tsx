@@ -164,6 +164,7 @@ function LakeObject({
 }
 
 export function OtherSideView({
+  plan,
   now = Date.now,
   tools,
   state,
@@ -175,6 +176,7 @@ export function OtherSideView({
   help,
 }: {
   now?: () => number;
+  plan?: () => void;
   tools?: ReturnType<typeof lakeTools>;
   state: LakeState;
   pulse?: () => void;
@@ -345,10 +347,10 @@ export function OtherSideView({
   }
   return (
     <Screen
-      title={clear ? copy.end : copy.title}
+      title={clear ? copy.end : phase === 'night' ? copy.night : copy.title}
       brand
       leadingControl={
-        (ready || clear) && !dim ? (
+        ((ready && options) || clear) && !dim ? (
           <Button label={copy.shoreTitle} onPress={() => dive(state.phase)} />
         ) : undefined
       }
@@ -453,11 +455,11 @@ export function OtherSideView({
       {clear && item && done && <Copy centered>{line}</Copy>}
       {!clear && !dim && (
         <View style={styles.panel}>
-          {ready && phase === 'night' && !options && (
+          {ready && phase === 'night' && options && !item && (
             <Button
               centered
               primary
-              label={copy.night}
+              label={copy.bedtime}
               onPress={() => {
                 setOptions(true);
                 setItem('stone');
@@ -481,7 +483,11 @@ export function OtherSideView({
             selected={state.sound}
             onPress={() => send(state.sound ? 'mute' : 'sound')}
           />
-          <Copy muted>{copy.detail.replace('{length}', length(state.seconds))}</Copy>
+          <Copy muted>
+            {state.sound || options
+              ? copy.detail.replace('{length}', length(state.seconds))
+              : copy.lockHint}
+          </Copy>
           {ready && (
             <Button
               quiet
@@ -494,6 +500,7 @@ export function OtherSideView({
           )}
           {ready && options && (
             <>
+              {!item && plan && <Button label={getContent().enough.title} onPress={plan} />}
               <Copy>{copy.length}</Copy>
               <View accessibilityRole="radiogroup" style={styles.row}>
                 {([60, 90, 180, 300, 900, 1800] as const).map((n) => (

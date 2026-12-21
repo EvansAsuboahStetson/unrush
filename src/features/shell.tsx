@@ -6,7 +6,6 @@ import { getContent } from '../content/registry';
 import { Moon } from '../ui/dream';
 import { wellness, experienceNames } from '../ui/copy';
 import { LakeSurface, LakeTitle, LakeLine, LakeAction, lakeCopy, lakeRow } from '../ui/one-lake';
-import { useSky } from '../ui/atmosphere';
 
 import { LakeBoat } from '../ui/lake';
 import { Button, Copy, Screen } from '../ui/primitives';
@@ -95,9 +94,8 @@ export function HomeView({
   trace?: number | null;
   openBoat?: (id: string) => void;
 }) {
-  const night = useSky().phase === 'night';
   const returned = lake?.returned;
-  const label = night ? getContent().otherSide.night : experienceNames.waiting;
+
   const enter = () => choose('waiting');
   return (
     <LakeSurface
@@ -110,7 +108,13 @@ export function HomeView({
       {ephemeral && <LakeLine>Not saved. Local storage is currently unavailable.</LakeLine>}
       <LakeTitle>{returned ? lakeCopy.arrived : 'What would help right now?'}</LakeTitle>
       {returned && <LakeAction label={lakeCopy.open} primary press={() => openBoat?.(returned)} />}
-      <LakeAction id="lake-entry" label={label} primary={!returned} press={enter} />
+      <LakeAction
+        id="lake-rain"
+        label={getContent().otherSide.title}
+        primary={!returned}
+        press={() => open('other-side')}
+      />
+      {!returned && <LakeLine>{getContent().otherSide.invitation}</LakeLine>}
       <View
         style={[
           lakeRow,
@@ -125,6 +129,7 @@ export function HomeView({
           press={() => choose('perspective')}
         />
       </View>
+      <LakeAction id="lake-entry" label={experienceNames.waiting} icon="feather" press={enter} />
       <View style={[lakeRow, { justifyContent: 'space-between' }]}>
         <LakeAction label="I need a moment" icon="wind" press={() => open('check-in')} />
         <LakeAction label={lakeCopy.shore} icon="anchor" press={() => open('shore')} />

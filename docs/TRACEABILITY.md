@@ -93,3 +93,7 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 | R10, R12, R13, R16, R18 | Draft 18 · Dedicated signature canvas and separate image and MP4 commands | `content.test.ts` checks explicit labels. `postcard.yaml` exercises strokes, undo, signature preview and video. | Check finger drawing and receiving app behavior on iPhone. |
 | R10, R12, R13, R16, R18 | Video postcard handwriting after the flip. Reduce Motion shows completed ink. | `verify-card-ink.swift` covers stroke order, distance, dots and the final hold. | Check video timing and Reduce Motion on iPhone. |
 | R09, R10, R12, R13, R16, R18 | [ADR 0020](adr/0020-one-lake.md) · Home, five objects, bedtime, Shore and returning boats | `shell.test.tsx`, `passage.test.tsx`, `boat-arrival.test.tsx`, `one-lake.yaml`, `passage-privacy.yaml` | Physical gesture, haptics, large text and VoiceOver review |
+
+## One Lake entrance · draft 19
+
+R02, R03, R05, R05a, R08, R12, R13 and R16 are covered by [ADR 0024](adr/0024-lake-first.md), shell, check-in, enough-finish, lake-release, waiting, passage, return and solo-release tests. The core, solo-controls, other-side and shore Maestro journeys cover the lake and optional planning. See [current evidence and remaining gates](release/lake-first.md).

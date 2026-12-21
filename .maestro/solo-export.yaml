@@ -12,8 +12,8 @@ appId: com.unrush.app
       - tapOn: Continue
 - tapOn: The Shore
 - scrollUntilVisible:
-    element: My waiting room
-- tapOn: My waiting room
+    element: Saved thoughts
+- tapOn: Saved thoughts
 - tapOn: Add a thought
 - tapOn:
     id: thought-input
@@ -26,7 +26,7 @@ appId: com.unrush.app
 - scrollUntilVisible:
     element: Save thought
 - tapOn: Save thought
-- tapOn: Back to waiting room
+- tapOn: Back to saved thoughts
 - tapOn: Export all thoughts
 - assertVisible: ".*unencrypted.*"
 - tapOn: Cancel export

@@ -143,7 +143,8 @@ test('bedtime offers a long timer without automatically enabling sound', async (
       }}
     />,
   );
-  await press('Put the day down');
+  await press('Rain options');
+  await press('15 minutes with a stone');
   expect(send).toHaveBeenCalledWith('900');
   expect(send).not.toHaveBeenCalledWith('sound');
   expect(screen.getByTestId('rain-draft')).toBeVisible();
@@ -176,11 +177,12 @@ test('Shoreline is reachable before release and from bedtime without saving or l
       }}
     />,
   );
+  await press('Rain options');
   await press('Shoreline');
   expect(art().scene).toBe('underwater');
   expect(shore.mock.calls).toEqual([['read']]);
   await press('Back');
-  await press('Put the day down');
+  await press('15 minutes with a stone');
   await fireEvent.changeText(screen.getByTestId('rain-draft'), 'Synthetic');
   await press('Shoreline');
   expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();

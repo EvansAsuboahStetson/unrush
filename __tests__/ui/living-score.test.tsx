@@ -19,10 +19,10 @@ test('a live Shore dive filters only opted-in music and leaving restores the sur
   );
   const view = await render(shore(true));
   const press = async (name: string) => fireEvent.press(screen.getByRole('button', { name }));
-  await fireEvent(screen.getByText('My waiting room'), 'touchStart');
+  await fireEvent(screen.getByText('Saved thoughts'), 'touchStart');
   expect(adapter.scoreActivity).not.toHaveBeenCalled();
   await press('Turn music on');
-  await fireEvent(screen.getByText('My waiting room'), 'touchStart');
+  await fireEvent(screen.getByText('Saved thoughts'), 'touchStart');
   expect(adapter.scoreActivity).toHaveBeenCalledWith();
   await press('Beneath the surface');
   expect(adapter.configureSound).toHaveBeenLastCalledWith(
