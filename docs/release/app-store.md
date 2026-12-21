@@ -12,13 +12,13 @@
 
 ## Promotional text
 
-Let a lantern drift away, follow a little light, or find a question worth sitting with. Take a quiet moment without creating an account.
+Open a lake, turn your phone over and let it rain. Lift it whenever you like.
 
 ## Description
 
-Some days you want to write it down. Other days you just want to watch a paper boat float away.
+Open The Other Side and set your iPhone face down. Rain sound is optional and can keep playing through screen lock. Lift your phone when you like, or use the buttons instead.
 
-Unrush gives you four ways to take a break. Pick one, or tap “I need a moment” for a suggestion. You can skip the check-in, leave a question unanswered, and finish whenever you like.
+At night the lake becomes Put the day down. Rain options includes a place to plan for tomorrow.
 
 **Set something down**
 Write, draw, or leave the page empty. Choose a stone, knot, rain, lantern, or paper boat. The boat lets you save something for later if you want to.
@@ -29,8 +29,8 @@ Look at a situation as a friend might, or imagine how it might feel with a littl
 **Notice the moment**
 Stir stars in a cup, listen to floating lights, or follow a patch of sunlight. Six interactive worlds offer a minute, three minutes, five minutes, or as long as you like.
 
-**Close my day**
-Stop here or leave one thought for tomorrow. You can return to saved thoughts in your Waiting Room.
+**The Shore**
+Return to Saved thoughts when you choose. A saved boat can come back on Home. A local reminder is optional.
 
 The sky follows your local time. Add rain or mist, turn on music, or keep things still and silent. The exercises work offline. Saved thoughts stay encrypted on your iPhone. There are no accounts, ads, or streaks.
 
@@ -38,9 +38,9 @@ Unrush is for adults and offers general wellness activities. It does not provide
 
 ## App Review notes draft
 
-No login or demo account is needed. Confirm adult eligibility on the welcome screen. Choose a card directly to bypass check-in. To try music, tap the speaker at the top of Home and turn up media volume. Music is off on a fresh visit. Try Notice the moment, then Start. Pause and End early are available.
+No login or demo account is needed. Confirm adult eligibility on the welcome screen. Tap The Other Side to try the lake without a check-in. To try music, tap the speaker at the top of Home and turn up media volume. Music is off on a fresh visit. Try Notice the moment, then Begin. Done remains available.
 
-To verify local saving, open Set something down, choose Write or Draw, add a sample, and choose Paper boat. Choose Keep in Waiting Room and confirm the save. My waiting room lets you inspect or delete it. Settings offers Delete all local data with confirmation. The app has no cloud sync or community features. The Help website opens only on request.
+To verify local saving, open Set something down, choose Write or Draw, add a sample, and choose Paper boat. Choose Keep on The Shore and confirm the save. The Shore → Saved thoughts lets you inspect or delete it. Settings offers Delete all local data with confirmation. The app has no cloud sync or community features. The Help website opens only on request.
 
 ## Before upload
 

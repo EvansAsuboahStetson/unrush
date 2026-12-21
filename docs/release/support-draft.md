@@ -4,7 +4,7 @@ Contact [monitored support email] for help with the iPhone app. Include your iOS
 
 ## How do I start without writing?
 
-Tap any of the four cards on Home. In Set something down you can choose an object immediately. In Close my day you can finish without opening an editor.
+Open The Other Side on Home. Turn your phone face down or tap Start without turning. Lift it or tap Clear the lake whenever you like. At night, Put the day down is the same lake. Exit is always available.
 
 ## Why is the app silent?
 
@@ -16,7 +16,11 @@ Enable Reduce Motion in Unrush Settings or in your iPhone’s Accessibility sett
 
 ## Where did my reflection go?
 
-See it differently never saves writing. In Set something down, only the paper boat offers saving. Choose Keep in Waiting Room and confirm. Leaving or backgrounding clears temporary drafts. Saved thoughts are available in My waiting room on the same phone.
+See it differently and The Other Side clear temporary writing. A boat in rain washes away. To save a boat, use Set something down → Paper boat → Keep on The Shore and confirm. Reopen it under The Shore → Saved thoughts.
+
+## Will my phone send a reminder?
+
+Only if you choose Remind me when it returns after saving a dated boat and allow notifications. The alert says “A paper boat has returned.” It does not include your words or drawing. You can turn off notifications for Unrush in iPhone Settings.
 
 ## How do I delete my data?
 
