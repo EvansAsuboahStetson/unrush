@@ -72,6 +72,7 @@ public final class UnrushPrivacyModule: Module {
         }
       } catch { promise.reject("SESSION_FAILED", "Audio is unavailable.") }
     }.runOnQueue(.main)
+    AsyncFunction("scoreActivity") { self.audio.activity() }.runOnQueue(.main)
     AsyncFunction("soundStatus") {
       self.audio.status()
     }.runOnQueue(.main)

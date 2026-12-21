@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { inkNote } from '../domain/music';
 
@@ -9,6 +10,7 @@ export type AudioAdapter = {
     ink: boolean,
     world: string,
   ) => Promise<string>;
+  scoreActivity?: () => Promise<void>;
   soundStatus: () => Promise<string>;
   playTone: (scene: string, pitch: number, length: number, pan: number) => Promise<void>;
   softTouch: () => Promise<void>;
@@ -145,7 +147,18 @@ export function MusicProvider({
         muted: active && (music || ink) && status === 'muted',
       }}
     >
-      {children}
+      <View
+        style={{ flex: 1 }}
+        onTouchStart={
+          active && music
+            ? () => {
+                void adapter.scoreActivity?.().catch(() => undefined);
+              }
+            : undefined
+        }
+      >
+        {children}
+      </View>
     </Sound.Provider>
   );
 }

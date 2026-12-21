@@ -30,18 +30,133 @@ import CoreMotion
 import AVFoundation
 import UIKit
 
+/// Main queue owns the graph. The serial worker only composes PCM, never
+/// running Swift synthesis or allocation inside an audio render callback.
+private final class LivingPlayer {
+  private let engine = AVAudioEngine()
+  private let node = AVAudioPlayerNode()
+  private let filter = AVAudioUnitEQ(numberOfBands: 1)
+  private let format = AVAudioFormat(standardFormatWithSampleRate: 22050, channels: 1)!
+  private let worker = DispatchQueue(label: "unrush.local.score", qos: .userInitiated)
+  private var composer = Score.Stream(seed: UInt32.random(in: .min ... .max))
+  private let now: () -> Date
+  private var phase = "", weather = "", world = ""
+  private var lastTouch = ProcessInfo.processInfo.systemUptime
+  private var running = false
+  private var filtering = 0
+  private var underwater = false
+  private var pending: [(String) -> Void] = []
+  private var starting = true
+
+  init(now: @escaping () -> Date = Date.init) {
+    self.now = now
+    engine.attach(node)
+    engine.attach(filter)
+    engine.connect(node, to: filter, format: format)
+    engine.connect(filter, to: engine.mainMixerNode, format: format)
+    let band = filter.bands[0]
+    band.filterType = .lowPass
+    band.frequency = 9800
+    band.bypass = false
+  }
+
+  var playing: Bool {
+    guard running, engine.isRunning, node.isPlaying, let time = node.lastRenderTime,
+      let position = node.playerTime(forNodeTime: time) else { return false }
+    return position.sampleTime > 0
+  }
+
+  func configure(_ phase: String, _ weather: String, _ world: String, ready: @escaping (String) -> Void) throws {
+    self.phase = phase
+    self.weather = weather
+    self.world = world
+    let deep = world == "underwater"
+    if underwater != deep {
+      underwater = deep
+      filtering += 1
+      let token = filtering
+      let from = filter.bands[0].frequency
+      let to: Float = deep ? 430 : 9800
+      for step in 1...20 {
+        DispatchQueue.main.asyncAfter(deadline: .now() + Double(step) * 0.035) { [weak self] in
+          guard let self, self.running, token == self.filtering else { return }
+          self.filter.bands[0].frequency = from * pow(to / from, Float(step) / 20)
+        }
+      }
+    }
+    if !starting { ready(playing ? "playing" : "stopped"); return }
+    if running { pending.append(ready); return }
+    try engine.start()
+    running = true
+    pending.append(ready)
+    enqueue(first: true)
+    enqueue(first: false)
+  }
+
+  func activity(_ scene: String = "") {
+    lastTouch = ProcessInfo.processInfo.systemUptime
+    if scene == "stone" || scene == "boat" {
+      worker.async { [weak self] in self?.composer.respond(scene) }
+    }
+  }
+
+  private func finish(_ result: String) {
+    starting = false
+    let replies = pending
+    pending = []
+    replies.forEach { $0(result) }
+  }
+
+  func stop() {
+    running = false
+    node.stop()
+    engine.stop()
+    finish("off")
+  }
+
+  private func enqueue(first: Bool) {
+    guard running else { return }
+    let sky = Score.Sky(phase: phase, weather: weather, world: world, date: now())
+    let idle = ProcessInfo.processInfo.systemUptime - lastTouch
+    worker.async { [weak self] in
+      guard let self else { return }
+      let pcm = self.composer.next(sky, idle: idle)
+      DispatchQueue.main.async { [weak self] in
+        guard let self, self.running else { return }
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: self.format, frameCapacity: AVAudioFrameCount(pcm.count)),
+          let channel = buffer.floatChannelData?[0] else {
+          self.finish("stopped")
+          self.stop()
+          return
+        }
+        buffer.frameLength = buffer.frameCapacity
+        pcm.withUnsafeBufferPointer { channel.update(from: $0.baseAddress!, count: $0.count) }
+        self.node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+          DispatchQueue.main.async { [weak self] in self?.enqueue(first: false) }
+        }
+        if first {
+          guard self.engine.isRunning else { self.finish("stopped"); self.stop(); return }
+          self.node.play()
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+            guard let self, self.running else { return }
+            self.finish(self.playing ? "playing" : "stopped")
+          }
+        }
+      }
+    }
+  }
+}
+
 // Playback is explicitly enabled by the user. Mix with other audio and
 // keep media volume and output routing under the user’s control.
 final class Soundscape: NSObject {
-  private var bed: AVAudioPlayer?
-  private var fading: AVAudioPlayer?
+  private var bed: LivingPlayer?
   private var notes: [AVAudioPlayer] = []
   private var accent: AVAudioPlayer?
-  private var generation = 0
   private var mix = ""
   private var drawing = false
   private var activated = false
-  private let renderer = DispatchQueue(label: "unrush.local.score", qos: .userInitiated)
+  func activity() { bed?.activity() }
 
   override init() {
     super.init()
@@ -60,11 +175,8 @@ final class Soundscape: NSObject {
     DispatchQueue.main.async { [weak self] in self?.stop() }
   }
   @objc func stop() {
-    generation += 1
     bed?.stop()
     bed = nil
-    fading?.stop()
-    fading = nil
     accent?.stop()
     accent = nil
     notes.forEach { $0.stop() }
@@ -79,7 +191,7 @@ final class Soundscape: NSObject {
   enum PlaybackFailure: Error { case unavailable }
   func status() -> String {
     if !activated { return "off" }
-    if !mix.isEmpty && bed?.isPlaying != true { return "stopped" }
+    if !mix.isEmpty && bed?.playing != true { return "stopped" }
     if AVAudioSession.sharedInstance().outputVolume == 0 { return "muted" }
     return mix.isEmpty ? "ready" : "playing"
   }
@@ -104,71 +216,38 @@ final class Soundscape: NSObject {
       notes.forEach { $0.stop() }
       notes = []
     }
-    let key = music ? phase + weather + world : ""
-    if key == mix && (!music || (bed?.isPlaying == true && (bed?.currentTime ?? 0) > 0)) {
-      completion(status())
-      return
-    }
-    generation += 1
-    let token = generation
-    mix = key
-    if !music {
+    mix = music ? phase + weather + world : ""
+    guard music else {
       bed?.stop()
       bed = nil
-      fading?.stop()
-      fading = nil
       accent?.stop()
       accent = nil
       completion(status())
       return
     }
-    renderer.async { [weak self] in
-      let data = Score.sky(phase, weather, world)
-      DispatchQueue.main.async {
-        guard let self, self.generation == token, UIApplication.shared.applicationState == .active
-        else {
+    let player = bed ?? LivingPlayer()
+    bed = player
+    do {
+      try player.configure(phase, weather, world) { [weak self, weak player] result in
+        guard let self, let player, self.bed === player, result != "off" else {
           completion("off")
           return
         }
-        guard let player = try? AVAudioPlayer(data: data) else {
+        if result == "stopped" {
           self.stop()
           completion("stopped")
-          return
-        }
-        player.numberOfLoops = -1
-        player.volume = self.bed == nil ? 0.75 : 0.05
-        guard player.prepareToPlay(), player.play() else {
-          self.stop()
-          completion("stopped")
-          return
-        }
-        self.fading?.stop()
-        self.fading = self.bed
-        self.fading?.setVolume(0, fadeDuration: 1.2)
-        self.bed = player
-        player.setVolume(0.9, fadeDuration: 1.2)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
-          guard let self, self.generation == token else {
-            completion("off")
-            return
-          }
-          guard player.isPlaying, player.currentTime > 0 else {
-            self.stop()
-            completion("stopped")
-            return
-          }
+        } else {
           completion(self.status())
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) { [weak self] in
-          guard let self, self.generation == token else { return }
-          self.fading?.stop()
-          self.fading = nil
-        }
       }
+    } catch {
+      stop()
+      throw error
     }
   }
   func sound(_ scene: String, _ pitch: Int, _ length: Double, _ pan: Double) throws {
     guard activated, UIApplication.shared.applicationState == .active else { return }
+    bed?.activity(scene)
     if scene.hasPrefix("world:") {
       guard !mix.isEmpty else { return }
       let instrument = String(scene.dropFirst(6))

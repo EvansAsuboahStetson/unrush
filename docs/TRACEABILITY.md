@@ -44,6 +44,9 @@ Host tests exercise deterministic behavior, native SQL statements against an in-
 
 ## Optional music and practice
 
+R10, R12, R13, R16, R18 · [The Living Score](adr/0023-living-score.md) uses the foreground Soundscape, Score.Stream and Shore. Verify with scripts/verify-score.swift, scripts/verify-other-side.swift, living-score.test.tsx and the soundscape and other-side Maestro flows. Listen for route changes, idle transitions and locked rain on hardware. Measure energy on device.
+
+
 | Requirement | Implementation | Verification | Remaining gate |
 |---|---|---|---|
 | R04, R13, R19 · Optional object exercises | `passage.tsx`, `PassageView.swift`, bundled draft 4 | `passage.test.tsx` and `content.test.ts` check the five question sets, skip and direct completion | Content and VoiceOver review |
