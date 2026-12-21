@@ -20,8 +20,21 @@ import Foundation
       var plain = Score.Stream(seed: 17)
       precondition(echo.next(dawn, idle: 0) != plain.next(dawn, idle: 0))
     }
+    let newMoon = Score.Sky(
+      phase: "night", weather: "Clear", world: "", date: Date(timeIntervalSince1970: 947_182_440))
+    let fullMoon = Score.Sky(
+      phase: "night", weather: "Clear", world: "",
+      date: Date(timeIntervalSince1970: 947_182_440 + 15 * 86400))
+    precondition(newMoon.fullness == 0 && fullMoon.fullness == 4)
+    for (index, days) in [0, 90, 180, 270].enumerated() {
+      let date = Date(timeIntervalSince1970: 1_704_067_200 + Double(days) * 86400)
+      precondition(Score.Sky(phase: "day", weather: "Rain", world: "", date: date).season == index)
+    }
     var quiet = Score.Stream(seed: 17)
+    _ = quiet.next(dawn, idle: 0)
+    _ = quiet.next(dawn, idle: 180)
     precondition(quiet.next(dawn, idle: 240).allSatisfy { $0 == 0 })
+    precondition(quiet.next(dawn, idle: 0).contains { abs($0) > 0.01 })
     func sample(_ phase: String, _ weather: String, _ world: String = "", days: Int = 0) -> Data {
       let sky = Score.Sky(
         phase: phase, weather: weather, world: world,
@@ -52,7 +65,13 @@ import Foundation
         }
       }
     }
-    for days in [90, 180, 270] { check(sample("day", "Clear", days: days)) }
+    for (name, days) in [("spring", 90), ("summer", 180), ("autumn", 270)] {
+      let audio = sample("day", "Clear", days: days)
+      check(audio)
+      if let directory = CommandLine.arguments.dropFirst().first {
+        try audio.write(to: URL(fileURLWithPath: directory).appendingPathComponent(name + ".wav"))
+      }
+    }
     for world in ["warm-drink", "sky", "texture", "sounds", "light", "unoccupied"] {
       let audio = sample("day", "Clear", world)
       check(audio)

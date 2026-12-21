@@ -1,3 +1,4 @@
+import { useMusic } from '../ui/music';
 import { useState, useEffect } from 'react';
 import { View, PanResponder, useWindowDimensions } from 'react-native';
 import type { Ink } from '../domain/ink';
@@ -34,6 +35,12 @@ export function Shore({
   list: () => void;
 }) {
   const [deep, dive] = useState(false);
+  const { setWorld } = useMusic();
+  useEffect(() => {
+    if (!live || !deep) return;
+    setWorld('underwater');
+    return () => setWorld('');
+  }, [deep, live, setWorld]);
   const [stones, set] = useState<Ink>([]);
   const [error, fail] = useState(false);
   const { height, fontScale } = useWindowDimensions();

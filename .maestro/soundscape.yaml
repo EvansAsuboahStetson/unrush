@@ -9,6 +9,12 @@ appId: com.unrush.app.dev
       - tapOn: Continue
 - tapOn: Turn music on
 - assertVisible: Turn music off
+- tapOn: The Shore
+- tapOn: Beneath the surface
+- assertVisible: Turn music off
+- tapOn: Return to the surface
+- assertVisible: Turn music off
+- tapOn: Exit
 - tapOn: Settings
 - tapOn: Mist
 - assertNotVisible: Sound is unavailable.*

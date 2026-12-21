@@ -152,13 +152,17 @@ swift scripts/verify-boat-rest.swift "$captures/a.png" "$captures/b.png"
 
 The Release simulator showed zero changed paper pixels after settling. Opening, relaunch and confirmed deletion passed. The clean app passed the artwork inspection. Physical power use needs a separate Instruments measurement.
 
-## Optional sound and guided practice
+## The Living Score and guided practice
+
+[The Living Score](docs/adr/0023-living-score.md) composes two seconds ahead using AVAudioEngine. A five-note theme changes with dawn, day, dusk and night. A local day and session seed vary timing, octave and answering phrases. Moon illumination changes the number of voices. December–February brings glass bells, March–May higher plucked tines, June–August lower plucked strings and September–November soft sustained tones. The calendar palette is the same worldwide. No location, recordings or internet are used.
+
+Try Change sky on Home or change the atmosphere in Settings. Give the next phrase a few seconds to arrive. All six Notice worlds have their own answering notes. On The Shore, choose Beneath the surface to hear the high frequencies fade, then return to restore them. In Set something down, a stone or boat leaves a short musical echo. After 25 seconds without touch the score starts to recede, reaching silence around three minutes. Touch wakes the next phrase while music stays enabled. The Other Side suspends the score and retains its own opt-in Rain sound, including the finite locked-screen track.
 
 Tap the speaker on Home, Notice the moment or Set something down for adaptive music and release sounds. In Draw, enable Drawing sounds separately. Higher strokes raise the pitch, slower strokes ring longer and left-to-right movement pans across the stereo field. Enable Gentle haptics in Settings → Sound and touch for one soft tap when a timed Notice the moment ends naturally. Returning to the completion screen or enabling haptics afterward won’t replay the tap. All three switches start off and reset on backgrounding. Music follows local time and the current Clear, Rain or Mist effect. Audio is synthesized locally in memory. After opt-in, music and drawing tones use media playback even in Silent Mode. Adjust media volume with the iPhone buttons and check the selected output in Control Center if audio is going to headphones. The speaker control indicates startup until the native playback clock advances. A zero-volume message clears when the volume comes back up.
 
 Choose an object → Explore to cycle three questions or try a two-step exercise. Touch the object or use the labeled buttons. Skip practice returns to the object. All five original gestures still work without opening Explore. See [ADR 0005](docs/adr/0005-optional-music.md).
 
-Check the original PCM score offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to the executable to export the twelve sky loops and six daylight world loops for review.
+Check the composer, seasonal palettes, buffer seams, release echoes and fade offline on macOS with the Xcode Swift toolchain. Pass an existing output directory to export twelve winter sky excerpts, three other seasonal examples and six daylight world excerpts for listening.
 
 ```sh
 score_dir="$(mktemp -d)"
