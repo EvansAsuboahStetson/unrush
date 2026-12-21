@@ -1,3 +1,4 @@
+import { LakeTrace } from '../ui/world-lake';
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { Experience, Lake } from '../../contracts/domain';
@@ -84,12 +85,14 @@ export function HomeView({
   focused = true,
   lake,
   openBoat,
+  trace,
 }: {
   choose: (value: Experience) => void;
   open: (value: Destination) => void;
   ephemeral?: boolean;
   focused?: boolean;
   lake?: Lake | null;
+  trace?: number | null;
   openBoat?: (id: string) => void;
 }) {
   const night = useSky().phase === 'night';
@@ -101,6 +104,7 @@ export function HomeView({
       focus={focused}
       help={() => open('help')}
       settings={() => open('settings')}
+      overlay={trace != null && !returned ? <LakeTrace index={trace} /> : undefined}
       hero={<LakeBoat lake={lake} open={openBoat} focused={focused} />}
     >
       {ephemeral && <LakeLine>Not saved. Local storage is currently unavailable.</LakeLine>}

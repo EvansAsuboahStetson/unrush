@@ -152,6 +152,15 @@ final class MomentWorld {
     if amount > 0 {
       c.setAlpha(amount)
       switch id {
+      case "warm-drink" where !mini:
+        // Keep the illustrated cup anchored. Only its stars follow a stir.
+        for i in 0..<44 {
+          let f = CGFloat(i)/44
+          let a = f*13 + turn + t
+          let x = cos(a)*f*98
+          let y = -35 + sin(a)*f*44
+          star(x, y, i%5 == 0 ? 3 : 1.4, gold)
+        }
       case "warm-drink": cup(c, p, t)
       case "sky": clouds(c, p, t)
       case "texture": garden(c, p, t, mini)
