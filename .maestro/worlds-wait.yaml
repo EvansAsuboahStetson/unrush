@@ -1,0 +1,34 @@
+appId: com.unrush.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "I am 18 or older|I need a moment"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: I am 18 or older
+    commands:
+      - tapOn: I am 18 or older
+      - tapOn: Continue
+- tapOn: Notice the moment
+- takeScreenshot: waiting-cup
+- tapOn: Notice a texture
+- takeScreenshot: waiting-garden
+- tapOn: Try face down
+- assertVisible: Lift phone
+- assertVisible: Exit
+- tapOn: Lift phone
+- extendedWaitUntil:
+    notVisible: Pause
+    timeout: 12000
+- assertVisible: Done
+- takeScreenshot: blooming-garden
+- tapOn: Done
+- tapOn:
+    text: Blue
+    waitToSettleTimeoutMs: 250
+- takeScreenshot: word-on-water
+- extendedWaitUntil:
+    visible: I need a moment
+    timeout: 20000
+- takeScreenshot: garden-trace

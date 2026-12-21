@@ -13,6 +13,8 @@ export type Trace = {
   };
 };
 type Props = ViewProps & {
+  watchPosture: boolean;
+  onPosture?: (event: { nativeEvent: { down: boolean } }) => void;
   liveWater: boolean;
   paperURI: string;
   scene: string;
@@ -22,6 +24,7 @@ type Props = ViewProps & {
   released: boolean;
   interactive: boolean;
   practice: number;
+  bloom: number;
   timedWorld: boolean;
   worldProgress: number;
   worldStill: boolean;
@@ -36,10 +39,12 @@ export function PassageArt({
   height = 250,
   released = false,
   practice = 0,
+  bloom = 0,
   timed = false,
   progress = 0,
   pulse = 0,
   onTrace,
+  onPosture,
   active = false,
 }: {
   scene: string;
@@ -48,10 +53,12 @@ export function PassageArt({
   height?: number;
   released?: boolean;
   practice?: number;
+  bloom?: number;
   timed?: boolean;
   progress?: number;
   pulse?: number;
   onTrace?: (event: Trace) => void;
+  onPosture?: Props['onPosture'];
   active?: boolean;
 }) {
   const reduced = useReducedMotion();
@@ -59,6 +66,8 @@ export function PassageArt({
   const paper = boat ? Image.resolveAssetSource(require('../../assets/washi.jpg')) : null;
   const canvas = (
     <Canvas
+      watchPosture={!!onPosture}
+      onPosture={onPosture}
       liveWater={boat && active && !reduced}
       paperURI={paper?.uri ?? ''}
       style={{ height, width: '100%' }}
@@ -71,6 +80,7 @@ export function PassageArt({
       motion={!reduced && active}
       released={released}
       practice={practice}
+      bloom={bloom}
       timedWorld={timed}
       worldProgress={progress}
       worldStill={reduced}

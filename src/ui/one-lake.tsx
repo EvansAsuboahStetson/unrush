@@ -34,6 +34,7 @@ export function LakeAction({
   door,
   id,
   compact,
+  pill,
   selected,
   caption,
 }: {
@@ -45,6 +46,7 @@ export function LakeAction({
   door?: boolean;
   id?: string;
   compact?: boolean;
+  pill?: boolean;
   selected?: boolean;
   caption?: string;
 }) {
@@ -60,6 +62,14 @@ export function LakeAction({
         primary && s.primary,
         (door || compact) && s.door,
         selected && s.selected,
+        pill && {
+          width: '98%',
+          backgroundColor: '#173849aa',
+          borderWidth: 1,
+          borderColor: '#ffda9666',
+          borderRadius: 28,
+          minHeight: 50,
+        },
         pressed && { opacity: 0.68 },
       ]}
     >
@@ -146,6 +156,9 @@ export function LakeSurface({
   settings,
   hero,
   below,
+  notice,
+  overlay,
+  quiet,
   burst = false,
   small = false,
 }: {
@@ -156,6 +169,9 @@ export function LakeSurface({
   settings?: () => void;
   hero?: ReactNode;
   below?: ReactNode;
+  notice?: boolean;
+  overlay?: ReactNode;
+  quiet?: boolean;
   burst?: boolean;
   small?: boolean;
 }) {
@@ -174,19 +190,21 @@ export function LakeSurface({
       >
         <Image
           accessible={false}
-          source={below ? require('../../assets/underwater.jpg') : photos[phase]}
+          source={below ? require('../../assets/underwater.jpg') : photos[notice ? 'night' : phase]}
           style={s.photo}
         />
         {below ?? (
           <>
-            <View
-              style={[
-                s.moon,
-                { top: small ? '11%' : '17%', transform: [{ scale: small ? 0.78 : 1.3 }] },
-              ]}
-            >
-              <Moon drift={live} />
-            </View>
+            {!notice && (
+              <View
+                style={[
+                  s.moon,
+                  { top: small ? '11%' : '17%', transform: [{ scale: small ? 0.78 : 1.3 }] },
+                ]}
+              >
+                <Moon drift={live} />
+              </View>
+            )}
             <Lights key={String(burst)} burst={burst} live={live} />
             <WeatherLayer focused={live} />
           </>
@@ -201,25 +219,30 @@ export function LakeSurface({
             },
           ]}
         />
+        {overlay}
       </View>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={s.header}>
           <Text style={s.logo} maxFontSizeMultiplier={1.25}>
             unrush.
           </Text>
-          <LakeAction label="Help" icon="help-circle" onlyIcon press={help} />
-          <LakeAction
-            label={
-              audio.music
-                ? audio.playing || audio.muted
-                  ? 'Turn music off'
-                  : 'Cancel music start'
-                : 'Turn music on'
-            }
-            icon={audio.music ? 'volume-2' : 'volume-x'}
-            onlyIcon
-            press={() => audio.toggle('music')}
-          />
+          {!quiet && (
+            <>
+              <LakeAction label="Help" icon="help-circle" onlyIcon press={help} />
+              <LakeAction
+                label={
+                  audio.music
+                    ? audio.playing || audio.muted
+                      ? 'Turn music off'
+                      : 'Cancel music start'
+                    : 'Turn music on'
+                }
+                icon={audio.music ? 'volume-2' : 'volume-x'}
+                onlyIcon
+                press={() => audio.toggle('music')}
+              />
+            </>
+          )}
           {settings && (
             <>
               <LakeAction
@@ -239,15 +262,17 @@ export function LakeSurface({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={s.scroll}
         >
-          <View style={{ flexGrow: 1, minHeight: fontScale > 1.25 ? 64 : height * 0.115 }} />
+          <View
+            style={{ flexGrow: 1, minHeight: notice ? 0 : fontScale > 1.25 ? 64 : height * 0.115 }}
+          />
           {hero}
-          <View style={[s.content, (fontScale > 1.25 || height < 730) && s.backing]}>
-            {audio.muted && (
+          <View style={[s.content, !quiet && (fontScale > 1.25 || height < 730) && s.backing]}>
+            {!quiet && audio.muted && (
               <LakeLine>
                 Media volume is at zero. Use the iPhone volume buttons to turn it up.
               </LakeLine>
             )}
-            {audio.error && (
+            {!quiet && audio.error && (
               <LakeLine>Sound is unavailable. Check your audio output and try again.</LakeLine>
             )}
             {children}

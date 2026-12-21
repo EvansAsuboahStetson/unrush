@@ -55,7 +55,7 @@ R10, R12, R13 · Playback follow-up. The native session checks player startup an
 
 | Requirement | Implementation | Verification | Remaining review |
 | --- | --- | --- | --- |
-| R07, R13, R16 | `slow.tsx`, `worlds.ts`, `MomentWorld.swift`, `PassageView.swift` | `worlds.test.ts`, `slow.test.tsx`, Maestro worlds, worlds-touch and worlds-reduced-motion | Physical gestures, VoiceOver, largest text and lock/return |
+| R07, R13, R16 | `slow.tsx`, `worlds.ts`, `world-lake.tsx`, `notice-word.tsx`, `MomentWorld.swift`, `PassageView.swift`, ADR 0022 | `worlds.test.ts`, `slow.test.tsx`, Maestro slow, worlds, worlds-wait, worlds-touch and worlds-reduced-motion | Physical gestures, VoiceOver, largest text and lock/return |
 | R10, R12, R18 | Opt-in `music.tsx`, local `Score.swift` and `Soundscape.swift` | `music.test.tsx`, `verify-score.swift` | Listen on device, check interruptions and routing |
 | R19 | Bundled invitations and reflection prompts, draft 5 | Structural validation and release rejection | Expert review |
 

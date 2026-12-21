@@ -21,6 +21,7 @@ appId: com.unrush.app.dev
 - assertVisible: A universe in a cup
 - scrollUntilVisible:
     element: Start
+- tapOn: Timer
 - tapOn: 1 minute
 - tapOn:
     text: Start
@@ -94,6 +95,7 @@ appId: com.unrush.app.dev
     text: Listen to what is here
     waitToSettleTimeoutMs: 450
 - assertVisible: The invisible orchestra
+- tapOn: Timer
 - tapOn:
     text: 3 minutes
     waitToSettleTimeoutMs: 450
