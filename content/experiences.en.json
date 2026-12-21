@@ -1,6 +1,26 @@
 {
   "schemaVersion": 1,
   "contentVersion": "1.0.0-draft.18",
+  "oneLake": {
+    "shore": "The Shore",
+    "shoreHint": "A place for the things you chose to keep.",
+    "dive": "Beneath the surface",
+    "rise": "Return to the surface",
+    "below": "The shoreline",
+    "pebbles": "No words. No dates. Just pebbles.",
+    "hold": "Hold the stone",
+    "lift": "Lift your finger whenever you’re ready.",
+    "begin": {
+      "stone": "Continue with the stone",
+      "knot": "Continue with the knot",
+      "rain": "Continue with rain",
+      "lantern": "Continue with the lantern",
+      "boat": "Continue with the boat"
+    },
+    "rain": "Just the rain",
+    "arrived": "A boat has come back.",
+    "open": "Open the boat"
+  },
   "otherSide": {
     "title": "The Other Side",
     "prompt": "Turn your phone over.\nLet it rain for a while.",
@@ -466,7 +486,7 @@
     "minute": "In 1 minute",
     "arrival": "A paper boat has come back. Open it when you're ready.",
     "question": "What would you like to do with this now?",
-    "keepNotice": "Your boat will appear on Home when its time comes. No reminder is sent.",
+    "keepNotice": "Your boat will appear on Home when its time comes. A reminder is optional.",
     "choices": {
       "ready": "I'm ready to handle it",
       "time": "I need more time",

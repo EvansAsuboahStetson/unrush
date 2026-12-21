@@ -21,6 +21,7 @@ appId: com.unrush.app.dev
 - assertVisible: A universe in a cup
 - scrollUntilVisible:
     element: Start
+- tapOn: 1 minute
 - tapOn:
     text: Start
     waitToSettleTimeoutMs: 450

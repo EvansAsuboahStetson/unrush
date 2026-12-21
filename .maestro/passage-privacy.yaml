@@ -2,7 +2,7 @@ appId: com.unrush.app.dev
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "I am 18 or older|Set something down"
+    visible: "I am 18 or older|I need a moment"
     timeout: 30000
 - runFlow:
     when:
@@ -10,7 +10,8 @@ appId: com.unrush.app.dev
     commands:
       - tapOn: I am 18 or older
       - tapOn: Continue
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 # Clear also appears for text. Prove the stroke registered before typing.
 - tapOn: Draw
 - assertVisible:

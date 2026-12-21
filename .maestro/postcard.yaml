@@ -2,7 +2,7 @@ appId: com.unrush.app
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "I am 18 or older|The Other Side"
+    visible: "I am 18 or older|I need a moment"
     timeout: 30000
 - runFlow:
     when:
@@ -10,7 +10,9 @@ appId: com.unrush.app
     commands:
       - tapOn: I am 18 or older
       - tapOn: Continue
-- tapOn: The Other Side
+- tapOn:
+    id: lake-entry
+- tapOn: Just the rain
 - assertVisible: Exit
 - tapOn: Start without turning
 - assertVisible: Exit

@@ -37,6 +37,7 @@ test.each([
   const { save, exit } = await setup();
   expect(screen.queryByLabelText('Thought')).toBeNull();
   await press(name);
+  await fireEvent.press(screen.getByTestId('lake-continue'));
   expect(screen.getByRole('button', { name: 'Exit' })).toBeVisible();
   await press(action);
   expect(screen.queryByText('Return home')).toBeNull();
@@ -49,7 +50,9 @@ test('writing stays temporary until the separate boat confirmation', async () =>
   const { save } = await setup();
   await press('Write');
   await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic note');
+  await press('Done');
   await press('Paper boat');
+  await press('Continue with the boat');
   await press('Keep in Waiting Room');
   expect(save).not.toHaveBeenCalled();
   await press('Save thought');
@@ -63,7 +66,9 @@ test('a sketch can sail without saving or be kept by explicit confirmation', asy
   const pad = screen.getByTestId('touch-surface');
   await fireEvent(pad, 'trace', { nativeEvent: { phase: 'begin', x: 0.4, y: 0.2 } });
   await fireEvent(pad, 'trace', { nativeEvent: { phase: 'end', x: 0.4, y: 0.2 } });
+  await press('Done');
   await press('Paper boat');
+  await press('Continue with the boat');
   await press('Keep in Waiting Room');
   await press('Cancel');
   expect(save).not.toHaveBeenCalled();
@@ -79,7 +84,9 @@ test('a swipe on the boat discards a written draft without opening the editor', 
   const { save } = await setup();
   await press('Write');
   await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic boat');
+  await press('Done');
   await press('Paper boat');
+  await press('Continue with the boat');
   const art = screen.getByTestId('touch-surface');
   await fireEvent(art, 'trace', { nativeEvent: { phase: 'begin', x: 0.2, y: 0.5 } });
   await fireEvent(art, 'trace', { nativeEvent: { phase: 'end', x: 0.9, y: 0.5 } });
@@ -92,6 +99,7 @@ test.each(['Stone', 'Knot', 'Rain', 'Lantern', 'Paper boat'])(
   async (name) => {
     const { save } = await setup();
     await press(name);
+    await fireEvent.press(screen.getByTestId('lake-continue'));
     await press('Explore');
     const question = screen.getByText(/\?$/).props.children;
     await press('Another question');
@@ -150,11 +158,13 @@ test('keeping a boat defaults to tomorrow and explains the voluntary return', as
   const { save } = await setup();
   await press('Write');
   await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic boat');
+  await press('Done');
   await press('Paper boat');
+  await press('Continue with the boat');
   await press('Keep in Waiting Room');
   expect(screen.getByRole('radio', { name: 'Tomorrow' })).toBeSelected();
   expect(
-    screen.getByText('Your boat will appear on Home when its time comes. No reminder is sent.'),
+    screen.getByText('Your boat will appear on Home when its time comes. A reminder is optional.'),
   ).toBeVisible();
   await press('Save thought');
   expect(save.mock.calls[0][0].revisitAt).toEqual(expect.any(String));
@@ -164,7 +174,9 @@ test('a one-minute boat starts its minute at explicit save', async () => {
   const { save } = await setup();
   await press('Write');
   await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic one minute');
+  await press('Done');
   await press('Paper boat');
+  await press('Continue with the boat');
   await press('Keep in Waiting Room');
   await fireEvent.press(screen.getByRole('radio', { name: 'In 1 minute' }));
   expect(save).not.toHaveBeenCalled();
@@ -179,7 +191,9 @@ test('a boat alert requires a second choice and passes only the return time', as
   const { save, remind } = await setup();
   await press('Write');
   await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic boat');
+  await press('Done');
   await press('Paper boat');
+  await press('Continue with the boat');
   await press('Keep in Waiting Room');
   await press('Save thought');
   expect(remind).not.toHaveBeenCalled();
@@ -187,4 +201,30 @@ test('a boat alert requires a second choice and passes only the return time', as
   expect(remind.mock.calls).toEqual([[Date.parse(save.mock.calls[0][0].revisitAt)]]);
   await press('Cancel reminder');
   expect(remind).toHaveBeenLastCalledWith(null);
+});
+
+test('the first stone releases into stars without a draft or save', async () => {
+  const { save } = await setup();
+  await press('Continue with the stone');
+  expect(screen.getByText('Hold the stone')).toBeVisible();
+  const pad = screen.getByTestId('touch-surface');
+  for (const phase of ['begin', 'end'])
+    await fireEvent(pad, 'trace', { nativeEvent: { phase, x: 0.5, y: 0.5 } });
+  expect(screen.getByTestId('constellation', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(save).not.toHaveBeenCalled();
+});
+test('previewing a boat or a lantern keeps the same draft until the person releases it', async () => {
+  const { save } = await setup();
+  await press('Lantern');
+  expect(screen.getByText('Continue with the lantern')).toBeVisible();
+  await press('Write');
+  await fireEvent.changeText(screen.getByLabelText('Thought'), 'Synthetic dusk');
+  await press('Done');
+  await press('Paper boat');
+  await press('Write');
+  expect(screen.getByDisplayValue('Synthetic dusk')).toBeVisible();
+  await press('Done');
+  await press('Continue with the boat');
+  await press('Sail without saving');
+  expect(save).not.toHaveBeenCalled();
 });

@@ -487,6 +487,10 @@ final class PassageView: ExpoView {
     let dx: CGFloat = held ? (touchX - 0.5) * 100 : 0
     let dy: CGFloat = held ? (touchY - 0.5) * 85 : 0
     let step = CGFloat(practice)
+    if scene == "stone" && released {
+      c.setAlpha(max(0, 1 - p))
+      if p >= 1 { return }
+    }
     let warm = scene == "lantern"
     let light = warm ? gold : ice
     glow(c, 0, 0, 122, light.withAlphaComponent(0.16 + step * 0.055))
@@ -542,22 +546,33 @@ final class PassageView: ExpoView {
       ice.setStroke()
       stone.stroke()
       stone.addClip()
+      if let mineral = CGGradient(
+        colorsSpace: CGColorSpaceCreateDeviceRGB(),
+        colors: [UIColor(red: 0.74, green: 0.71, blue: 0.64, alpha: 1).cgColor,
+                 UIColor(red: 0.31, green: 0.35, blue: 0.39, alpha: 1).cgColor,
+                 UIColor(red: 0.04, green: 0.09, blue: 0.14, alpha: 1).cgColor] as CFArray,
+        locations: [0, 0.45, 1]) {
+        c.drawRadialGradient(mineral, startCenter: CGPoint(x: -22, y: -53), startRadius: 0,
+          endCenter: CGPoint(x: -22, y: -53), endRadius: 110, options: [.drawsAfterEndLocation])
+      }
+      if held || practice == 2 {
+        c.saveGState()
+        c.setShadow(offset: .zero, blur: 7, color: gold.cgColor)
+        c.setStrokeColor(gold.cgColor)
+        c.setLineWidth(1.3)
+        c.addLines(between: [CGPoint(x: -30,y: -56),CGPoint(x: -8,y: -19),
+                             CGPoint(x: -14,y: -6),CGPoint(x: 20,y: 54)])
+        c.addLines(between: [CGPoint(x: -14,y: -6),CGPoint(x: -42,y: 4),CGPoint(x: -58,y: 35)])
+        c.addLines(between: [CGPoint(x: -8,y: -19),CGPoint(x: 24,y: -28),CGPoint(x: 38,y: -49)])
+        c.strokePath()
+        c.restoreGState()
+      }
       glow(c, -25, -55, 100, ice.withAlphaComponent(0.68))
       glow(c, 44, 47, 65, gold.withAlphaComponent(0.34))
       for i in 0..<420 {
         let x = CGFloat((i * 113) % 151) - 75
         let y = CGFloat((i * 89) % 123) - 61 + sin(x * 0.15) * 3
         dot(x, y, CGFloat(1 + i % 4) * 0.23, (i % 2 == 0 ? ice : gold).withAlphaComponent(0.17))
-      }
-      c.setShadow(offset: .zero, blur: held || practice == 2 ? 7 : 2, color: gold.cgColor)
-      for i in 0..<7 {
-        let x = CGFloat(i * 23 - 70)
-        c.move(to: CGPoint(x: x, y: -60))
-        c.addLine(to: CGPoint(x: x - 8, y: -35))
-        c.addLine(to: CGPoint(x: x + 6, y: -29))
-        c.addLine(to: CGPoint(x: x - 1, y: -19))
-        c.setStrokeColor(gold.withAlphaComponent(held || practice == 2 ? 1 : 0.55).cgColor)
-        c.strokePath()
       }
     case "knot":
       let loosen = max(p, practice == 2 ? 0.43 : 0)

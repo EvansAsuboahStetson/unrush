@@ -22,6 +22,8 @@ appId: com.unrush.app.dev
 - assertVisible: A moment for yourself.
 - assertNotVisible: Return home
 - tapOn: Exit
+- tapOn:
+    id: lake-entry
 - tapOn: Close my day
 - assertNotVisible:
     id: thought-input

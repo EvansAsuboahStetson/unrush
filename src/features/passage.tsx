@@ -1,3 +1,5 @@
+import { LakeSurface, LakeAction, LakeTitle, LakeLine, lakeRow, lakeCopy } from '../ui/one-lake';
+import { useSky } from '../ui/atmosphere';
 import { useRef, useState, useEffect } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import type { ThoughtInput } from '../../contracts/domain';
@@ -13,7 +15,17 @@ import { ThoughtEditor } from './thought-editor';
 const content = getContent().waiting;
 type Scene = keyof typeof content.scenes;
 const objects: Scene[] = ['stone', 'knot', 'rain', 'lantern', 'boat'];
+const symbols = {
+  stone: 'circle',
+  knot: 'link',
+  rain: 'cloud-rain',
+  lantern: 'sun',
+  boat: 'send',
+} as const;
 type Props = {
+  rain?: () => void;
+  closeDay?: () => void;
+  drop?: () => void;
   remind?: (at: number | null) => Promise<boolean>;
   now: () => number;
   save: (input: ThoughtInput, at: number) => Promise<void>;
@@ -26,6 +38,9 @@ type Props = {
 };
 
 export function Passage({
+  rain,
+  closeDay,
+  drop,
   remind,
   now,
   save,
@@ -67,6 +82,7 @@ export function Passage({
   useEffect(() => () => clearTimeout(animationClear.current), []);
   function release(saved = false) {
     if (scene) audio.release(scene);
+    if (scene === 'stone') drop?.();
     tracing.current = false;
     // The native artwork fades the inscription over the first half of the release.
     const clear = () => {
@@ -86,6 +102,7 @@ export function Passage({
     }
     const first = phase === 'begin';
     if (first) {
+      if (scene === 'stone' && !pad && !explore) audio.touch();
       origin.current = [x, y];
       tracing.current = !pad || ink.length < 64;
     }
@@ -142,6 +159,142 @@ export function Passage({
       />
     </View>
   );
+  const night = useSky().phase === 'night';
+  function play(id: Scene) {
+    Keyboard.dismiss();
+    edit(undefined);
+    guide(false);
+    ask(0);
+    practice(-1);
+    select(id);
+    setStage('play');
+  }
+  if (stage === 'choose' && !editor) {
+    const selected = scene ?? 'stone';
+    return (
+      <LakeSurface
+        small
+        focus={focus && active}
+        exit={exit}
+        help={help}
+        hero={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={'Begin with ' + content.scenes[selected].name}
+            onPress={() => play(selected)}
+          >
+            <PassageArt
+              scene={selected}
+              height={205}
+              active={focus && active}
+              ink={ink}
+              words={text}
+            />
+          </Pressable>
+        }
+      >
+        <LakeTitle>{night ? lake.night : content.title}</LakeTitle>
+        <View style={lakeRow}>
+          {objects.map((id) => (
+            <LakeAction
+              key={id}
+              compact
+              icon={symbols[id]}
+              label={content.scenes[id].name}
+              caption={id === 'boat' ? 'Boat' : undefined}
+              selected={id === selected}
+              press={() => select(id)}
+            />
+          ))}
+        </View>
+        {allowText && (
+          <View style={lakeRow}>
+            <LakeAction icon="edit-2" label="Write" press={() => edit('write')} />
+            <LakeAction icon="feather" label="Draw" press={() => edit('draw')} />
+            {hasDraft && (
+              <LakeAction
+                label="Clear"
+                press={() => {
+                  write('');
+                  draw([]);
+                }}
+              />
+            )}
+          </View>
+        )}
+        <LakeAction
+          primary
+          id="lake-continue"
+          label={lakeCopy.begin[selected]}
+          press={() => play(selected)}
+        />
+        {!hasDraft && (
+          <View style={lakeRow}>
+            {rain && <LakeAction icon="cloud-rain" label={lakeCopy.rain} press={rain} />}
+            {closeDay && <LakeAction icon="moon" label="Close my day" press={closeDay} />}
+          </View>
+        )}
+        {night && !hasDraft && allowText && canSave && (
+          <LakeAction
+            icon="send"
+            label="Plan for tomorrow"
+            press={() => {
+              select('boat');
+              edit('write');
+            }}
+          />
+        )}
+        {hasDraft && <LakeLine>Only the paper boat offers a choice to save.</LakeLine>}
+      </LakeSurface>
+    );
+  }
+  if (current && ((stage === 'play' && !explore) || stage === 'done')) {
+    const stone = scene === 'stone';
+    return (
+      <LakeSurface
+        small={!done}
+        burst={done && stone}
+        focus={focus && active}
+        exit={exit}
+        help={help}
+        hero={art(false)}
+      >
+        {done ? (
+          <>
+            <LakeTitle>A moment for yourself.</LakeTitle>
+            {!stone && <LakeLine>{current.end}</LakeLine>}
+            <LakeLine>Nothing was saved.</LakeLine>
+            <LakeLine>{"You're free to put your phone down."}</LakeLine>
+            <LakeAction label="Done" press={exit} />
+          </>
+        ) : (
+          <>
+            <LakeTitle>{stone ? lakeCopy.hold : current.name}</LakeTitle>
+            <LakeLine>{stone ? lakeCopy.lift : current.hint}</LakeLine>
+            <LakeAction primary label={current.action} press={() => release()} />
+            {scene === 'boat' && hasDraft && (
+              <Button
+                label="Keep in Waiting Room"
+                disabled={!canSave}
+                onPress={() => setStage('confirm')}
+              />
+            )}
+            {scene === 'boat' && !hasDraft && (
+              <LakeLine>To keep a boat, add words or a drawing first.</LakeLine>
+            )}
+            {scene === 'boat' && !canSave && <LakeLine>Local storage is unavailable.</LakeLine>}
+            <View style={lakeRow}>
+              <LakeAction label="Explore" press={() => guide(true)} />
+              <LakeAction label="Choose again" press={() => setStage('choose')} />
+            </View>
+            {rain && !hasDraft && (
+              <LakeAction label={lakeCopy.rain} icon="cloud-rain" press={rain} />
+            )}
+          </>
+        )}
+      </LakeSurface>
+    );
+  }
   return (
     <Screen
       title={
@@ -220,36 +373,19 @@ export function Passage({
               />
             </>
           )}
-          <View style={styles.row}>
-            {objects.map((id) => (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                accessibilityLabel={content.scenes[id].name}
-                style={({ pressed }) => [
-                  styles.tile,
-                  id === 'boat' && styles.wide,
-                  pressed && styles.pressed,
-                ]}
-                onPress={() => {
-                  Keyboard.dismiss();
-                  guide(false);
-                  ask(0);
-                  practice(-1);
-                  select(id);
-                  setStage('play');
-                }}
-              >
-                <PassageArt scene={id} height={74} />
-                <Copy>{content.scenes[id].name}</Copy>
-              </Pressable>
-            ))}
-          </View>
+          <Button
+            primary
+            label="Done"
+            onPress={() => {
+              Keyboard.dismiss();
+              edit(undefined);
+            }}
+          />
           <Copy muted>Only the paper boat offers a choice to save.</Copy>
           <Copy muted>{content.safety}</Copy>
         </>
       )}
-      {current && (stage === 'play' || done) && (
+      {current && (stage === 'play' || stage === 'saved') && (
         <>
           {art(false)}
           {explore && step < 0 ? (
@@ -275,12 +411,10 @@ export function Passage({
                 }}
               />
             </>
-          ) : done ? (
+          ) : (
             <>
-              <Copy editorial>
-                {stage === 'saved' ? 'Saved in your Waiting Room.' : current.end}
-              </Copy>
-              {stage === 'saved' && date && remind && (
+              <Copy editorial>Saved in your Waiting Room.</Copy>
+              {date && remind && (
                 <>
                   <Copy muted>
                     {bell === 'on' ? lake.bellDone : bell === 'error' ? lake.error : lake.bellHint}
@@ -299,26 +433,7 @@ export function Passage({
                   />
                 </>
               )}
-              {stage === 'done' && <Copy muted>Nothing was saved.</Copy>}
               <Copy>{"You're free to put your phone down."}</Copy>
-            </>
-          ) : (
-            <>
-              <Copy>{current.hint}</Copy>
-              <Button primary label={current.action} onPress={() => release()} />
-              {scene === 'boat' && hasDraft && (
-                <Button
-                  label="Keep in Waiting Room"
-                  disabled={!canSave}
-                  onPress={() => setStage('confirm')}
-                />
-              )}
-              {scene === 'boat' && !hasDraft && (
-                <Copy muted>To keep a boat, add words or a drawing first.</Copy>
-              )}
-              {scene === 'boat' && !canSave && <Copy muted>Local storage is unavailable.</Copy>}
-              <Button label="Explore" onPress={() => guide(true)} />
-              <Button quiet label="Choose again" onPress={() => setStage('choose')} />
             </>
           )}
         </>
@@ -350,19 +465,6 @@ export function Passage({
 }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-  tile: {
-    flexGrow: 1,
-    flexBasis: '46%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 24,
-    paddingVertical: 9,
-    backgroundColor: '#081C2A99',
-    borderWidth: 1,
-    borderColor: '#D3F3FF55',
-  },
-  wide: { flexBasis: '100%' },
-  pressed: { backgroundColor: '#395666' },
   pad: {
     borderRadius: 22,
     borderWidth: 1,
@@ -370,5 +472,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#0C203787',
     overflow: 'hidden',
   },
-  art: { borderRadius: 36, backgroundColor: '#061B2933', overflow: 'hidden' },
+  art: { borderRadius: 36, overflow: 'hidden' },
 });

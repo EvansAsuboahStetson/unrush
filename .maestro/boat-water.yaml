@@ -8,10 +8,13 @@ appId: com.unrush.app
     commands:
       - tapOn: I am 18 or older
       - tapOn: Continue
-- tapOn: Set something down
+- tapOn:
+    id: lake-entry
 - scrollUntilVisible:
     element: Paper boat
 - tapOn: Paper boat
+- tapOn:
+    id: lake-continue
 - assertVisible: Sail without saving
 - takeScreenshot: afloat
 - startRecording: voyage

@@ -1,3 +1,4 @@
+import { shoreInk } from './shore';
 import { postcardScene } from '../domain/postcard';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -312,18 +313,7 @@ export function OtherSideView({
     </>
   );
   if (visit === state.phase) {
-    const stones: Ink = map.flatMap((v, i) =>
-      v
-        ? [
-            [
-              [120 + (i % 12) * 66 + (v % 32), 652 + Math.floor(i / 12) * 39 + (v % 19)] as [
-                number,
-                number,
-              ],
-            ],
-          ]
-        : [],
-    );
+    const stones = shoreInk(map);
     return (
       <Screen
         key="below"

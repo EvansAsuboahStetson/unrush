@@ -10,6 +10,7 @@ appId: com.unrush.app
     commands:
       - tapOn: I am 18 or older
       - tapOn: Continue
+- tapOn: The Shore
 - scrollUntilVisible:
     element: My waiting room
 - tapOn: My waiting room

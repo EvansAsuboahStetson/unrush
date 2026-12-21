@@ -24,11 +24,11 @@ test('a boat arrives while Home remains open and checks stop after arrival', asy
   jest.useFakeTimers({ now: 0 });
   try {
     const view = await render(<Home />);
-    expect(screen.queryByText('A paper boat came back')).toBeNull();
+    expect(screen.queryByText('A boat has come back.')).toBeNull();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(65000);
     });
-    expect(screen.getByText('A paper boat came back')).toBeVisible();
+    expect(screen.getByText('A boat has come back.')).toBeVisible();
     const calls = mockApp.deps.repository.lake.mock.calls.length;
     await act(async () => {
       await jest.advanceTimersByTimeAsync(60000);
@@ -53,7 +53,7 @@ test('background stops checks and resuming rechecks a now-due boat', async () =>
     expect(lake).toHaveBeenCalledTimes(1);
     mockApp.canSave = true;
     await view.rerender(<Home />);
-    expect(screen.getByText('A paper boat came back')).toBeVisible();
+    expect(screen.getByText('A boat has come back.')).toBeVisible();
     await view.unmount();
   } finally {
     mockApp.canSave = true;

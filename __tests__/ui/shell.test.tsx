@@ -1,3 +1,4 @@
+import { SkyProvider } from '../../src/ui/atmosphere';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { WelcomeView, HomeView } from '../../src/features/shell';
 
@@ -15,11 +16,11 @@ test('T01/T12: Home offers every core experience and an optional check-in', asyn
   await render(<HomeView choose={choose} open={jest.fn()} />);
   for (const name of [
     'I need a moment',
-    'Set something down',
+    'Put the day down',
     'See it differently',
     'Notice the moment',
-    'Close my day',
-    'My waiting room',
+    'The Shore',
+    'Change sky',
     'Settings',
     'Help',
   ]) {
@@ -27,4 +28,28 @@ test('T01/T12: Home offers every core experience and an optional check-in', asyn
   }
   await fireEvent.press(screen.getByRole('button', { name: 'See it differently' }));
   expect(choose).toHaveBeenCalledWith('perspective');
+});
+
+test('Home leads to real saved boats through The Shore', async () => {
+  const open = jest.fn();
+  await render(<HomeView open={open} choose={jest.fn()} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'The Shore' }));
+  expect(open).toHaveBeenCalledWith('shore');
+  expect(screen.queryByText('My waiting room')).toBeNull();
+});
+
+test('the sky switch returns to local time and the same lake entrance', async () => {
+  const choose = jest.fn();
+  const now = () => new Date(2026, 8, 3, 13).getTime();
+  await render(
+    <SkyProvider active now={now}>
+      <HomeView open={jest.fn()} choose={choose} />
+    </SkyProvider>,
+  );
+  expect(screen.getByText('Set something down')).toBeVisible();
+  await fireEvent.press(screen.getByLabelText('Change sky'));
+  await fireEvent.press(screen.getByText('Put the day down'));
+  expect(choose).toHaveBeenCalledWith('waiting');
+  await fireEvent.press(screen.getByLabelText('Change sky'));
+  expect(screen.getByText('Set something down')).toBeVisible();
 });

@@ -75,6 +75,13 @@ function NewThought({ direct, tomorrow }: { direct?: boolean; tomorrow: boolean 
   if (!tomorrow && !direct)
     return (
       <Passage
+        rain={() => router.push('/other-side')}
+        closeDay={() => router.push('/experience/enough')}
+        drop={() => {
+          void lakeTools()
+            .shore('drop')
+            .catch(() => undefined);
+        }}
         remind={async (at) => {
           if (!id.current) return false;
           if (at === null) {
